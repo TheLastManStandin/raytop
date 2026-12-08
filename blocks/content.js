@@ -2,6 +2,7 @@ import {
   arrows, asset, escape, icon, inform, link, mountDialog, mountRail, picture, placeholderLink,
 } from './shared.js';
 import { mountLeadDialog, renderLeadDialog } from './interactive.js';
+import { mountPhotoStrip, renderPhotoStrip } from './photo-strip.js';
 import { mountTeam, renderTeam } from './team.js';
 import {
   contact, footerDocuments, footerLinks, footerProducts, headerLinks,
@@ -249,14 +250,6 @@ function renderAbout({ data }) {
   </div>`;
 }
 
-function renderPhotoStrip({ data }) {
-  return `<div class="photo-strip-content" aria-label="Примеры работ Raytop">
-    ${data.items.slice(0, 2).map(image => picture(image)).join('')}
-    <div><img src="${asset('mark.svg')}" width="24" height="24" alt=""><p>${e(data.note)}</p></div>
-    ${data.items.slice(2).map(image => picture(image)).join('')}
-  </div>`;
-}
-
 function industryImages(images, amount) {
   const picked = [...images];
   for (let index = picked.length - 1; index > 0; index--) {
@@ -414,7 +407,7 @@ export const contentBlocks = {
   clients: { render: renderClients },
   guarantees: { render: renderGuarantees },
   about: { render: renderAbout },
-  'photo-strip': { render: renderPhotoStrip },
+  'photo-strip': { render: renderPhotoStrip, mount: mountPhotoStrip },
   industries: { render: renderIndustries, mount: mountIndustries },
   portfolio: { render: renderPortfolio },
   reviews: { render: renderReviews, mount: mountReviews },

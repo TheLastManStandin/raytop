@@ -88,7 +88,7 @@ export const blocks = [
       prompt: ['Нужен проект, которого нет у других?', 'Мы берём задачи, где стандартные подрядчики разводят руками'],
       catalog: shop,
       calculation: 'price',
-      backgroundVideo: { file: 'backgroundvideo.mp4', poster: 'backgroundvideo-poster.webp' },
+      backgroundVideo: { file: 'backgroundvideo2.mp4', poster: 'backgroundvideo2-poster.webp' },
     },
   },
   {
