@@ -278,8 +278,22 @@ export const blocks = [
     },
   },
   {
-    id: 'energy', type: 'placeholder', data: {
-      title: 'Калькулятор энергосбережения', message: 'Расчёт появится в следующей версии.', dark: true,
+    id: 'energy', type: 'energy', data: {
+      title: 'Калькулятор энергосбережения',
+      image: 'energy-lobby.webp',
+      signText: 'RAYTOP',
+      types: [
+        { id: 'sign', label: 'Вывеска' },
+        { id: 'ceiling', label: 'Потолок' },
+        { id: 'box', label: 'Световой короб' },
+        { id: 'contour', label: 'Контурная подсветка' },
+      ],
+      modes: [
+        { label: 'Эконом', intensity: 0.48 },
+        { label: 'Стандарт', intensity: 0.83 },
+        { label: 'Максимум', intensity: 1 },
+      ],
+      defaults: { type: 'ceiling', temperature: 4500, brightness: 1, hue: 180, hours: 8, days: 250 },
     },
   },
   {
