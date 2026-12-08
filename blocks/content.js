@@ -56,6 +56,22 @@ export function mountHeader(root) {
       button.focus();
     }
   });
+
+  let previousY = Math.max(0, window.scrollY);
+  window.addEventListener('scroll', () => {
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    const y = Math.max(0, Math.min(window.scrollY, maxY));
+    if (y === 0) {
+      root.removeAttribute('data-hidden');
+    } else if (Math.abs(y - previousY) >= 8) {
+      const goingDown = y > previousY;
+      root.toggleAttribute('data-hidden', goingDown);
+      if (goingDown) close();
+    } else {
+      return;
+    }
+    previousY = y;
+  }, { passive: true });
 }
 
 function footerColumn(title, links) {
@@ -98,36 +114,75 @@ function renderHero({ data }, visible) {
       </div>
     </div>
     </div>
-    ${media ? `<button class="hero-media-toggle" type="button" aria-label="Воспроизвести фоновое видео" data-playing="false">
-      ${icon('play', 'hero-play-icon')}${icon('pause', 'hero-pause-icon')}
-    </button>` : ''}`;
+    ${media ? `<div class="hero-media-controls">
+      <button class="hero-media-toggle" type="button" aria-label="Воспроизвести фоновое видео" data-playing="false">
+        ${icon('play', 'hero-play-icon')}${icon('pause', 'hero-pause-icon')}
+      </button>
+      <button class="hero-sound-toggle" type="button" data-muted="true">
+        ${icon('volume', 'hero-volume-icon')}${icon('mute', 'hero-mute-icon')}
+        <span>Включить звук</span>
+      </button>
+    </div>` : ''}`;
 }
 
 function mountHero(root) {
   const video = root.querySelector('[data-hero-video]');
   if (!video) return;
-  const control = root.querySelector('.hero-media-toggle');
+  const controls = root.querySelector('.hero-media-controls');
+  const control = controls.querySelector('.hero-media-toggle');
+  const sound = controls.querySelector('.hero-sound-toggle');
+  const soundLabel = sound.querySelector('span');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const play = () => {
+  let wantsPlayback = !reducedMotion.matches;
+  let inView = false;
+  video.muted = reducedMotion.matches;
+
+  const play = async () => {
     if (!video.hasAttribute('src')) video.src = video.dataset.heroVideo;
-    video.muted = true;
-    video.play().catch(() => {});
+    try {
+      await video.play();
+    } catch (error) {
+      if (error.name === 'NotAllowedError' && !video.muted && wantsPlayback && inView) {
+        video.muted = true;
+        await video.play().catch(() => {});
+      }
+    }
   };
   const updateControl = () => {
     control.dataset.playing = String(!video.paused);
     control.setAttribute('aria-label', video.paused ? 'Воспроизвести фоновое видео' : 'Приостановить фоновое видео');
   };
   control.addEventListener('click', () => {
-    if (video.paused) play();
+    wantsPlayback = video.paused;
+    if (wantsPlayback) play();
     else video.pause();
+  });
+  sound.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (!video.muted && video.paused) {
+      wantsPlayback = true;
+      play();
+    }
   });
   video.addEventListener('play', updateControl);
   video.addEventListener('pause', updateControl);
-  video.addEventListener('error', () => { control.hidden = true; });
-  reducedMotion.addEventListener('change', event => {
-    if (event.matches) video.pause();
+  video.addEventListener('volumechange', () => {
+    sound.dataset.muted = String(video.muted);
+    soundLabel.textContent = video.muted ? 'Включить звук' : 'Выключить звук';
   });
-  if (!reducedMotion.matches) play();
+  video.addEventListener('error', () => { controls.hidden = true; });
+  reducedMotion.addEventListener('change', event => {
+    if (event.matches) {
+      wantsPlayback = false;
+      video.pause();
+    }
+  });
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!inView) video.pause();
+    else if (wantsPlayback) play();
+  });
+  observer.observe(root);
 }
 
 function renderProducts({ data }) {

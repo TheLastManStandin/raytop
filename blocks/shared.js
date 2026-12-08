@@ -10,6 +10,8 @@ const icons = {
   right: '<path d="M1 12h21m-8-8 8 8-8 8"/>',
   play: '<path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M8 5v14m8-14v14" stroke-width="2.5"/>',
+  volume: '<path d="M12 5 7 9H3v6h4l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
+  mute: '<path d="M12 5 7 9H3v6h4l5 4zM16 9l5 6m0-6-5 6"/>',
   telegram: '<path d="M2 10.5 22 3l-4 18-6-5-3 3 .5-5 9-8-11 7z" fill="currentColor" stroke="none"/>',
   messenger: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m.2 14a4.2 4.2 0 1 0-4-2.8l-.6 2.4 2.3-.6c.7.6 1.5 1 2.3 1"/>',
   phone: '<path d="M7 3 4 5c0 8 7 15 15 15l2-3-5-3-2 2c-3-1-5-3-6-6l2-2z" fill="currentColor" stroke="none"/>',

@@ -38,7 +38,7 @@ for (const block of visibleBlocks) {
 
 if (location.hash) {
   try {
-    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
   } catch {
     // A malformed fragment still leaves the home page usable.
   }
