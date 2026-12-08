@@ -13,7 +13,7 @@ function renderProject(project) {
   const route = new URL('https://www.google.com/maps/dir/');
   route.searchParams.set('api', '1');
   route.searchParams.set('destination', position.join(','));
-  const imagePath = image.includes('/') ? image : asset(image);
+  const imagePath = image.includes('/') ? image.replace(/^\/assets\//, 'assets/') : asset(image);
   const alt = demo ? `Пример вывески «${title}»` : `Вывеска «${title}»`;
 
   return `

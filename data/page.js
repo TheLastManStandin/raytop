@@ -1,6 +1,6 @@
 export const shop = 'https://ray-top.ru/shop/';
 const catalog = 'https://ray-top.ru';
-const unavailable = '/404.html';
+const unavailable = '404.html';
 
 export const contact = {
   address: 'Москва, Лихоборская наб., д. 11',

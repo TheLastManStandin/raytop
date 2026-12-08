@@ -1,8 +1,8 @@
 const entity = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, character => entity[character]);
-export const asset = name => `/assets/${name}`;
-export const placeholderLink = '/404.html';
+export const asset = name => `assets/${name}`;
+export const placeholderLink = '404.html';
 
 const icons = {
   diagonal: '<path d="M5 19 19 5M8 5h11v11"/>',

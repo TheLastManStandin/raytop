@@ -1,5 +1,5 @@
 import {
-  arrows, escape, icon, inform, link, mountDialog, mountRail, picture, placeholderLink,
+  arrows, asset, escape, icon, inform, link, mountDialog, mountRail, picture, placeholderLink,
 } from './shared.js';
 import { mountLeadDialog, renderLeadDialog } from './interactive.js';
 import {
@@ -21,7 +21,7 @@ function social() {
 }
 
 function brand(visible) {
-  return `<a class="brand" href="#${visible.has('hero') ? 'hero' : 'content'}" aria-label="Raytop — главная"><img src="/assets/mark.svg" alt="" width="24" height="24">RAYTOP</a>`;
+  return `<a class="brand" href="#${visible.has('hero') ? 'hero' : 'content'}" aria-label="Raytop — главная"><img src="${asset('mark.svg')}" alt="" width="24" height="24">RAYTOP</a>`;
 }
 
 const anchorLinks = (links, visible) => links.filter(([, id]) => visible.has(id))
@@ -200,7 +200,7 @@ function renderAbout({ data }) {
 function renderPhotoStrip({ data }) {
   return `<div class="photo-strip-content" aria-label="Примеры работ Raytop">
     ${data.items.slice(0, 2).map(image => picture(image)).join('')}
-    <div><img src="/assets/mark.svg" width="24" height="24" alt=""><p>${e(data.note)}</p></div>
+    <div><img src="${asset('mark.svg')}" width="24" height="24" alt=""><p>${e(data.note)}</p></div>
     ${data.items.slice(2).map(image => picture(image)).join('')}
   </div>`;
 }
@@ -288,7 +288,7 @@ function mountReviews(root, { data }) {
       const item = data.items[Number(button.dataset.review)];
       title.textContent = item.name;
       content.innerHTML = `${item.video
-        ? `<video controls playsinline src="${e(item.video)}" poster="/assets/${e(item.image)}"></video>`
+        ? `<video controls playsinline src="${e(item.video)}" poster="${e(asset(item.image))}"></video>`
         : `${picture(item.image, '', 'review-poster')}<p class="muted">Видео готовится</p>`}
         <p>${e(item.quote)}</p><small>${e(item.role)}</small>`;
     });
