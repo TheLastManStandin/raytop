@@ -1,0 +1,251 @@
+@import url('../vendor/leaflet/leaflet.css');
+
+.map-block {
+  color: var(--ink);
+}
+
+.map-block__heading {
+  margin: 0 auto clamp(1.5rem, 3vw, 2.75rem);
+  max-inline-size: 58rem;
+  text-align: center;
+}
+
+.map-block__label {
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.map-block__title {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.35vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.map-block__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%);
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.map-block__surface {
+  position: relative;
+  isolation: isolate;
+  min-block-size: clamp(27rem, 42vw, 39rem);
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: #e8e8e5;
+}
+
+.map-block__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.map-block__canvas[inert] {
+  visibility: hidden;
+}
+
+.map-block .leaflet-tile-pane {
+  filter: grayscale(1);
+}
+
+.map-block .leaflet-control-zoom a {
+  width: 42px;
+  height: 42px;
+  line-height: 42px;
+  color: var(--ink);
+}
+
+.map-block .leaflet-control-attribution {
+  background: #fff;
+  color: var(--ink);
+}
+
+.map-block .leaflet-control-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.map-block__status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.map-block__status[hidden] {
+  display: none;
+}
+
+.map-block__panel {
+  min-inline-size: 0;
+}
+
+.map-block__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0 0 0.875rem;
+  padding: 0;
+  list-style: none;
+}
+
+.map-block__choice {
+  min-block-size: 44px;
+  border: 1px solid #d5d5d2;
+  border-radius: 1.5rem;
+  padding: 0.45rem 0.85rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.map-block__choice:hover {
+  border-color: var(--ink);
+}
+
+.map-block__choice[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.map-block__card {
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: #f3f3f1;
+}
+
+.map-block__photo {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  background: #e8e8e5;
+  object-fit: cover;
+  object-position: center 24%;
+}
+
+.map-block__details {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.map-block__project-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.7vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.map-block__address {
+  margin: 0.5rem 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+.map-block__demo {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.map-block__route {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  border-radius: 1.5rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.map-block__route:hover {
+  text-decoration: underline;
+}
+
+.map-block__route svg {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.map-block__pin {
+  position: relative;
+  display: block;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.map-block__pin::before,
+.map-block__pin::after {
+  position: absolute;
+  content: '';
+}
+
+.map-block__pin::before {
+  inset: 5px 8px auto;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--ink);
+  transform: rotate(-45deg);
+}
+
+.map-block__pin::after {
+  inset: 11px 14px auto;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+.map-block__pin[aria-pressed='true']::before {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--ink);
+}
+
+.map-block__choice:focus-visible,
+.map-block__route:focus-visible,
+.map-block__pin:focus-visible,
+.map-block .leaflet-control a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.map-block__announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.map-block__empty {
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .map-block__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-block__surface {
+    min-block-size: clamp(18rem, 70vw, 25rem);
+  }
+}

@@ -1,0 +1,82 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
+const port = Number(process.env.PORT ?? 4173);
+const hostname = process.env.HOST ?? '127.0.0.1';
+const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css']);
+const publicDirectories = new Set(['assets', 'blocks', 'data', 'vendor']);
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+function publicPath(pathname) {
+  if (pathname === '/') return 'index.html';
+  if (publicFiles.has(pathname)) return pathname.slice(1);
+  const parts = pathname.slice(1).split('/');
+  if (parts.some(part => !part || part.startsWith('.') || part.includes('\\'))) return null;
+  if (!publicDirectories.has(parts[0]) || !types[extname(pathname)]) return null;
+  return parts.join('/');
+}
+
+const server = http.createServer(async (request, response) => {
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    response.writeHead(405, { Allow: 'GET, HEAD' }).end();
+    return;
+  }
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  } catch {
+    response.writeHead(400).end();
+    return;
+  }
+
+  const relative = publicPath(pathname);
+  let file = relative && resolve(root, relative);
+  let content;
+  let status = pathname === '/404.html' ? 404 : 200;
+  if (file?.startsWith(resolve(root) + sep)) {
+    try {
+      content = await readFile(file);
+    } catch (error) {
+      if (!['ENOENT', 'EISDIR', 'ENOTDIR'].includes(error.code)) {
+        response.writeHead(500).end();
+        return;
+      }
+    }
+  }
+
+  if (!content) {
+    status = 404;
+    file = resolve(root, '404.html');
+    content = await readFile(file);
+  }
+
+  response.writeHead(status, {
+    'Content-Type': types[extname(file)],
+    'Content-Length': content.length,
+    'X-Content-Type-Options': 'nosniff',
+  });
+  response.end(request.method === 'HEAD' ? undefined : content);
+});
+
+server.listen(port, hostname, () => {
+  console.log(`Raytop: http://${hostname}:${server.address().port}`);
+});
