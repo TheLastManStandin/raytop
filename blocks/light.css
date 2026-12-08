@@ -1,0 +1,195 @@
+.block--light {
+  padding: clamp(36px, 5vw, 72px) 0 clamp(42px, 6vw, 84px);
+  color: #fff;
+  background: var(--ink);
+  color-scheme: dark;
+}
+.light-heading { margin-bottom: clamp(18px, 2.4vw, 34px); }
+.light-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1672 / 941;
+  max-width: 1672px;
+  margin-inline: auto;
+  border-radius: var(--radius);
+  background: #312e2b;
+  container-type: inline-size;
+  --light-color: #ffeed9;
+  --light-intensity: .83;
+  --light-face-strength: 83%;
+  --light-face: color-mix(in srgb, var(--light-color) var(--light-face-strength), #70665b);
+}
+.light-scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.light-scene__photo { object-fit: cover; }
+.light-scene__spill,
+.light-scene__reflection { background: var(--light-color); mix-blend-mode: screen; pointer-events: none; }
+.light-scene__spill { opacity: calc(var(--light-intensity) * .68); mask-image: var(--light-spill-mask, none); }
+.light-scene__reflection { display: none; }
+.light-scene__face { position: absolute; inset: 0; background: var(--light-face); }
+.light-scene__sign { display: none; }
+
+.light-scene__raster { display: none; pointer-events: none; }
+.light-scene[data-raster] .light-scene__raster { display: block; }
+.light-scene[data-raster] :is(.light-scene__spill, .light-scene__reflection, .light-scene__fixture) { display: none; }
+.light-scene__raster--body { background: var(--light-raster-body, none) center / 100% 100% no-repeat; }
+.light-scene__raster--surface {
+  background: var(--light-color);
+  opacity: var(--light-intensity);
+  mask: var(--light-raster-surface) center / 100% 100% no-repeat alpha;
+}
+.light-scene__raster--spill {
+  background: var(--light-color);
+  mix-blend-mode: screen;
+  opacity: calc(var(--light-intensity) * .68);
+  mask: var(--light-raster-spill, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat alpha;
+}
+
+/* Coordinates follow the same frame as the lobby photograph. */
+.light-scene[data-type="ceiling"] {
+  --light-spill-mask: radial-gradient(ellipse 42% 42% at 24% 32%, #0006, transparent 90%),
+    radial-gradient(ellipse 45% 45% at 84% 26%, #0005, transparent 93%),
+    radial-gradient(ellipse 40% 24% at 48% 87%, #0004, transparent 91%);
+}
+[data-type="ceiling"] .light-scene__face {
+  clip-path: polygon(20.93% 0, 82.66% 0, 59.81% 43.26%, 41.56% 43.26%);
+  background: radial-gradient(ellipse 57% 47% at 53% 24%, #fff3, transparent 94%),
+    linear-gradient(180deg, #0001, transparent 13%, #0000 39%, #0002 45%),
+    var(--light-face);
+}
+[data-type="ceiling"] .light-scene__reflection {
+  display: block;
+  clip-path: polygon(41% 46%, 60.5% 46%, 57.4% 52.3%, 44% 52.3%);
+  mask-image: linear-gradient(90deg, transparent 40%, #000 43%, #000 57%, transparent 62%);
+  opacity: calc(var(--light-intensity) * .23);
+}
+
+.light-scene[data-type="sign"] {
+  --light-spill-mask: radial-gradient(ellipse 21% 15% at 26% 38%, #0009, transparent 94%);
+}
+[data-type="sign"] .light-scene__face { display: none; }
+[data-type="sign"] .light-scene__sign {
+  position: absolute;
+  top: 31%;
+  left: 16%;
+  display: block;
+  font-size: 4.7cqw;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.065em;
+  color: var(--light-face);
+  text-shadow: -1px 1px #34312c, -2px 2px #34312c, 0 0 .4em var(--light-color);
+  transform: perspective(350px) rotateY(25deg) skewY(13deg);
+}
+
+.light-scene[data-type="box"] {
+  --light-spill-mask: radial-gradient(ellipse 28% 22% at 49% 24%, #0009, transparent 96%),
+    radial-gradient(ellipse 25% 19% at 48% 83%, #0005, transparent 95%);
+}
+[data-type="box"] .light-scene__fixture::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(#1b1a19 15%, #58514a 25%, #222 48%);
+  clip-path: polygon(36% 16%, 64% 16%, 57.6% 34.8%, 42.8% 34.8%, 36.1% 23%);
+}
+[data-type="box"] .light-scene__face {
+  clip-path: polygon(36.8% 22.8%, 63.1% 22.8%, 57.4% 34.2%, 43% 34.2%);
+  background: radial-gradient(ellipse 22% 12% at 50% 27%, #fff3, transparent 88%), var(--light-face);
+}
+
+.light-scene[data-type="contour"] {
+  --light-spill-mask: radial-gradient(ellipse 21% 12% at 50% 40%, #0009, transparent 96%),
+    radial-gradient(ellipse 25% 21% at 25% 8%, #0007, transparent 97%),
+    radial-gradient(ellipse 25% 21% at 77% 8%, #0007, transparent 97%);
+}
+[data-type="contour"] .light-scene__fixture {
+  filter: drop-shadow(0 0 .45cqw var(--light-color));
+}
+[data-type="contour"] .light-scene__face {
+  clip-path: polygon(20.93% 0, 41.56% 43.26%, 59.81% 43.26%, 82.66% 0,
+    82.05% 0, 59.55% 42.77%, 41.81% 42.77%, 21.53% 0);
+}
+
+.light-controls {
+  display: grid;
+  grid-template-columns: minmax(270px, 1.12fr) 1.23fr 1.05fr .91fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+.light-control {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0;
+  min-width: 0;
+  min-height: 114px;
+  margin: 0;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 16px;
+  background: #262626;
+}
+.light-control__heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 27px; }
+.light-control__title { font-size: 15px; line-height: 1.18; }
+.light-control__value, .light-rgb { color: #ddd; font-size: 12px; white-space: nowrap; }
+.light-types { display: grid; grid-template-columns: max-content 1fr; column-gap: 12px; }
+.light-types label, .light-rgb { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.light-types label { min-height: 30px; font-size: 13px; }
+.light-rgb { min-height: 29px; }
+.light-types input, .light-rgb input { flex: none; margin: 0; accent-color: var(--yellow); }
+.light-types input {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.light-types input:checked { background: radial-gradient(circle, var(--yellow) 0 46%, transparent 52%); }
+.light-range {
+  --light-track: linear-gradient(to right, var(--yellow) var(--light-progress, 50%), #fafafa var(--light-progress, 50%));
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 29px;
+  margin: auto 0 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.light-range--hue {
+  --light-track: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #07f, #f0f, #f00);
+  margin-bottom: 15px;
+}
+.light-range::-webkit-slider-runnable-track { height: 6px; border-radius: 100px; background: var(--light-track); }
+.light-range::-moz-range-track { height: 6px; border-radius: 100px; background: var(--light-track); }
+.light-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 19px;
+  height: 19px;
+  margin-top: -6.5px;
+  border: 5px solid var(--yellow);
+  border-radius: 50%;
+  outline: 1px solid #fff8;
+  background: #292929;
+}
+.light-range::-moz-range-thumb { box-sizing: border-box; width: 19px; height: 19px; border: 5px solid var(--yellow); border-radius: 50%; outline: 1px solid #fff8; background: #292929; }
+.light-ticks { display: flex; justify-content: space-between; gap: 2px; color: #b7b7b7; font-size: 11px; }
+.block--light :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+
+@media (max-width: 1040px) {
+  .light-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .light-scene { border-radius: 13px; }
+  .light-controls { margin-top: 12px; }
+  .light-control { min-height: 100px; padding: 9px 10px; }
+  .light-control--types, .light-control--rgb { grid-column: 1 / -1; }
+  .light-control--rgb { min-height: 84px; }
+  .light-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .light-types label, .light-rgb, .light-range { min-height: 44px; }
+  .light-range--hue { margin-bottom: 0; }
+}
+@media (max-width: 360px) {
+  .light-control:not(.light-control--types) { grid-column: 1 / -1; }
+}

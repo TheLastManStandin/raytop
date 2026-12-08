@@ -273,14 +273,9 @@ export const blocks = [
     },
   },
   {
-    id: 'light', type: 'placeholder', visible: false, data: {
-      title: 'Интерактивный конфигуратор света', message: 'Конфигуратор появится в следующей версии.', dark: true,
-    },
-  },
-  {
-    id: 'energy', type: 'energy', data: {
-      title: 'Калькулятор энергосбережения',
-      image: 'energy-lobby.webp',
+    id: 'light', type: 'light', data: {
+      title: 'Интерактивный конфигуратор света',
+      image: 'light-lobby.webp',
       signText: 'RAYTOP',
       types: [
         { id: 'sign', label: 'Вывеска' },
@@ -293,7 +288,12 @@ export const blocks = [
         { label: 'Стандарт', intensity: 0.83 },
         { label: 'Максимум', intensity: 1 },
       ],
-      defaults: { type: 'ceiling', temperature: 4500, brightness: 1, hue: 180, hours: 8, days: 250 },
+      defaults: { type: 'ceiling', temperature: 4500, brightness: 1, hue: 180 },
+    },
+  },
+  {
+    id: 'energy', type: 'placeholder', data: {
+      title: 'Калькулятор энергосбережения', message: 'Расчёт появится в следующей версии.', dark: true,
     },
   },
   {
