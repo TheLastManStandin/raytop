@@ -69,11 +69,29 @@ const server = http.createServer(async (request, response) => {
     content = await readFile(file);
   }
 
-  response.writeHead(status, {
-    'Content-Type': types[extname(file)],
-    'Content-Length': content.length,
+  const contentType = types[extname(file)];
+  const headers = {
+    'Content-Type': contentType,
     'X-Content-Type-Options': 'nosniff',
-  });
+  };
+  if (status === 200 && contentType.startsWith('video/')) {
+    headers['Accept-Ranges'] = 'bytes';
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
+    if (range && (range[1] || range[2])) {
+      const length = content.length;
+      const start = range[1] ? Number(range[1]) : Math.max(0, length - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), length - 1) : length - 1;
+      if (start > end) {
+        response.writeHead(416, { ...headers, 'Content-Range': `bytes */${length}` }).end();
+        return;
+      }
+      headers['Content-Range'] = `bytes ${start}-${end}/${length}`;
+      status = 206;
+      content = content.subarray(start, end + 1);
+    }
+  }
+  headers['Content-Length'] = content.length;
+  response.writeHead(status, headers);
   response.end(request.method === 'HEAD' ? undefined : content);
 });
 

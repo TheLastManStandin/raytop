@@ -8,6 +8,7 @@ export const contact = {
   phone: '+7 (995) 000 55-22',
   telephone: '+79950005522',
   email: 'signspro@mail.ru',
+  telegram: 'https://t.me/raytopru',
 };
 
 export const headerLinks = [
@@ -87,6 +88,7 @@ export const blocks = [
       prompt: ['Нужен проект, которого нет у других?', 'Мы берём задачи, где стандартные подрядчики разводят руками'],
       catalog: shop,
       calculation: 'price',
+      backgroundVideo: { file: 'backgroundvideo.mp4', poster: 'backgroundvideo-poster.webp' },
     },
   },
   {
@@ -110,7 +112,15 @@ export const blocks = [
   },
   {
     id: 'clients', type: 'clients', data: {
-      items: ['INVITRO', 'RUDN University', 'sbw', 'ЛЕПИМ И ВАРИМ', 'NOVIKOV', 'avgvst', 'ДЫМЗАВОД'],
+      items: [
+        { name: 'INVITRO', logo: 'clients/invitro.webp', url: 'https://www.invitro.ru/' },
+        { name: 'РУДН', logo: 'clients/rudn.webp', url: 'https://www.rudn.ru/' },
+        { name: 'SBW', logo: 'clients/sbw.webp', url: 'https://sbw.ru/' },
+        { name: 'Лепим и варим', logo: 'clients/lepimivarim.webp', url: 'https://lepimivarim.ru/' },
+        { name: 'Novikov Group', logo: 'clients/novikov.webp', url: 'https://www.novikovgroup.ru/' },
+        { name: 'Avgvst', logo: 'clients/avgvst.webp', url: 'https://jewelry-in-august.com/' },
+        { name: 'Дымзавод', logo: 'clients/dymzavod.webp', url: 'https://dymzavod.ru/' },
+      ],
     },
   },
   {
@@ -131,7 +141,11 @@ export const blocks = [
         { variant: 'deadline', title: '3D-проект и финансовая гарантия дедлайна',
           details: ['Разрабатываем 3–5 вариантов макета с примеркой на ваш фасад', 'Фиксируем точную дату сдачи в договоре'],
           note: 'Компенсация за каждый день задержки прописана в договоре',
-          milestones: [['Макет', '1–2 дня'], ['Цех', '5–10 дней'], ['Монтаж', '1 день']] },
+          milestones: [
+            { label: 'Макет', duration: '1–2 дня', guideHeight: 61, badgeHeight: 30, color: 'pale' },
+            { label: 'Цех', duration: '5–10 дней', guideHeight: 100, badgeHeight: 66, color: 'bright' },
+            { label: 'Монтаж', duration: '1 день', guideHeight: 32, badgeHeight: 18, color: 'cream' },
+          ] },
         { variant: 'metric', metric: '24', unit: 'часа', title: 'Гарантийный выезд и ремонт на месте',
           text: '12 месяцев гарантии. Незначительные сбои устраняем за 2 часа, сложные вопросы закрываем за 1–2 дня.' },
       ],
@@ -253,6 +267,8 @@ export const blocks = [
           bio: 'Отвечает за техническую часть проекта и проектирование конструкций.' },
         { name: 'Михаил Копен', role: 'Менеджер проектов', image: 'team-mikhail.webp',
           bio: 'Ведёт проекты и координирует работу команды.' },
+        { name: 'Дмитрий Санников', role: 'Руководитель монтажных работ', image: 'team-dmitry.webp',
+          portraitShape: 'circle', bio: 'Отвечает за установку конструкций любой сложности на объектах.' },
       ],
     },
   },

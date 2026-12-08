@@ -2,6 +2,7 @@ import {
   arrows, asset, escape, icon, inform, link, mountDialog, mountRail, picture, placeholderLink,
 } from './shared.js';
 import { mountLeadDialog, renderLeadDialog } from './interactive.js';
+import { mountTeam, renderTeam } from './team.js';
 import {
   contact, footerDocuments, footerLinks, footerProducts, headerLinks,
 } from '../data/page.js';
@@ -15,7 +16,7 @@ const heading = (label, text, muted = '') => `<header class="section-intro">
 
 function social() {
   return `<div class="social-links">
-    <a href="${placeholderLink}" aria-label="Telegram">${icon('telegram')}</a>
+    <a href="${e(contact.telegram)}" aria-label="Telegram">${icon('telegram')}</a>
     <a href="${placeholderLink}" aria-label="Мессенджер">${icon('messenger')}</a>
   </div>`;
 }
@@ -82,7 +83,12 @@ export function renderFooter(visible) {
 }
 
 function renderHero({ data }, visible) {
-  return `<div class="hero-body wrap">
+  const media = data.backgroundVideo;
+  return `${media ? `<div class="hero-media" aria-hidden="true">
+    <video muted loop playsinline preload="none" data-hero-video="${e(asset(media.file))}"
+      ${media.poster ? `poster="${e(asset(media.poster))}"` : ''}></video>
+    </div>` : ''}
+    <div class="hero-body wrap">
     <div class="hero-intro"><h1>${e(data.title)}</h1><p>${lines(data.lines)}</p></div>
     <div class="hero-actions"><p>${lines(data.prompt)}</p>
       <div class="hero-buttons">
@@ -90,7 +96,37 @@ function renderHero({ data }, visible) {
         ${visible.has(data.calculation) ? link('Рассчитать стоимость', `#${data.calculation}`, 'black', false) : ''}
       </div>
     </div>
-  </div>`;
+    </div>
+    ${media ? `<button class="hero-media-toggle" type="button" aria-label="Воспроизвести фоновое видео" data-playing="false">
+      ${icon('play', 'hero-play-icon')}${icon('pause', 'hero-pause-icon')}
+    </button>` : ''}`;
+}
+
+function mountHero(root) {
+  const video = root.querySelector('[data-hero-video]');
+  if (!video) return;
+  const control = root.querySelector('.hero-media-toggle');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const play = () => {
+    if (!video.hasAttribute('src')) video.src = video.dataset.heroVideo;
+    video.muted = true;
+    video.play().catch(() => {});
+  };
+  const updateControl = () => {
+    control.dataset.playing = String(!video.paused);
+    control.setAttribute('aria-label', video.paused ? 'Воспроизвести фоновое видео' : 'Приостановить фоновое видео');
+  };
+  control.addEventListener('click', () => {
+    if (video.paused) play();
+    else video.pause();
+  });
+  video.addEventListener('play', updateControl);
+  video.addEventListener('pause', updateControl);
+  video.addEventListener('error', () => { control.hidden = true; });
+  reducedMotion.addEventListener('change', event => {
+    if (event.matches) video.pause();
+  });
+  if (!reducedMotion.matches) play();
 }
 
 function renderProducts({ data }) {
@@ -154,7 +190,24 @@ function mountServices(root, { data }) {
 }
 
 function renderClients({ data }) {
-  return `<div class="wrap clients-line" aria-label="Клиенты Raytop">${data.items.map(item => `<span>${e(item)}</span>`).join('')}</div>`;
+  return `<nav class="wrap clients-line" aria-label="Сайты клиентов Raytop">
+    ${data.items.map(({ name, logo, url }) => `<a class="client-sign" href="${e(url)}" target="_blank" rel="noopener">
+      ${picture(logo, name)}
+    </a>`).join('')}
+  </nav>`;
+}
+
+function deadlineChart(milestones) {
+  const percentage = value => Math.max(0, Math.min(100, Number(value) || 0));
+  return `<figure class="milestones" aria-label="Сроки этапов работы">
+    <ol class="milestones-plot">
+      ${milestones.map(({ label, duration, guideHeight, badgeHeight, color }) => `
+        <li class="milestone" style="--guide-height:${percentage(guideHeight)}%;--badge-height:${percentage(badgeHeight)}%">
+          <span class="milestone-label">${e(label)}</span>
+          <span class="milestone-duration milestone-duration--${e(color)}">${e(duration)}</span>
+        </li>`).join('')}
+    </ol>
+  </figure>`;
 }
 
 function renderGuarantees({ data }) {
@@ -171,8 +224,7 @@ function renderGuarantees({ data }) {
           ${card.details ? `<ul>${card.details.map(detail => `<li>${e(detail)}</li>`).join('')}</ul>` : ''}
           ${card.note ? `<p class="guarantee-note">${e(card.note)}</p>` : ''}
         </div>
-        ${card.milestones ? `<div class="milestones">${card.milestones.map(([label, duration]) =>
-          `<div><span class="chip">${e(duration)}</span><span>${e(label)}</span></div>`).join('')}</div>` : ''}
+        ${card.milestones ? deadlineChart(card.milestones) : ''}
       </article>`).join('')}
     </div>
   </div>`;
@@ -322,52 +374,6 @@ function renderPartners({ data }) {
   </div>`;
 }
 
-function teamCards(items, index) {
-  const current = items[index];
-  const rest = items.map((item, itemIndex) => ({ item, itemIndex })).filter(entry => entry.itemIndex !== index);
-  const card = (item, itemIndex, selected = false) => `<button type="button" class="team-person"
-    data-team-person="${itemIndex}" aria-pressed="${selected}" aria-label="${e(item.name)}">
-    ${picture(item.image)}
-    <span><strong>${e(item.name)}</strong><small>${e(item.role)}</small></span>
-    ${selected ? '' : icon('diagonal')}
-  </button>`;
-  return `<article class="team-feature">${card(current, index, true)}
-    <div class="team-bio" aria-live="polite">
-      ${current.tag ? `<span class="chip">${e(current.tag)}</span>` : ''}
-      <p>${e(current.bio)}</p>
-    </div>
-  </article>${rest.map(({ item, itemIndex }) => card(item, itemIndex)).join('')}`;
-}
-
-function renderTeam({ data }) {
-  return `<div class="wrap">
-    <header class="block-heading"><h2>${e(data.title)}</h2>${arrows('Листать сотрудников')}</header>
-    <div class="team-grid">${teamCards(data.items, 0)}</div>
-  </div>`;
-}
-
-function mountTeam(root, { data }) {
-  const grid = root.querySelector('.team-grid');
-  let active = 0;
-  const setActive = index => {
-    active = index;
-    grid.innerHTML = teamCards(data.items, index);
-  };
-  root.querySelectorAll('[data-rail-step]').forEach(button => {
-    button.addEventListener('click', () => {
-      setActive((active + Number(button.dataset.railStep) + data.items.length) % data.items.length);
-    });
-  });
-  grid.addEventListener('click', event => {
-    const button = event.target.closest('[data-team-person]');
-    if (!button) return;
-    const index = Number(button.dataset.teamPerson);
-    if (index === active) return;
-    setActive(index);
-    grid.querySelector(`[data-team-person="${index}"]`)?.focus({ preventScroll: true });
-  });
-}
-
 function renderArticles({ data }) {
   return `<div class="wrap">
     <header class="block-heading"><h2>${e(data.title)}</h2>${arrows('Листать статьи')}</header>
@@ -402,7 +408,7 @@ function renderContacts({ data, id }) {
 }
 
 export const contentBlocks = {
-  hero: { render: renderHero },
+  hero: { render: renderHero, mount: mountHero },
   products: { render: renderProducts, mount: mountRail },
   services: { render: renderServices, mount: mountServices },
   clients: { render: renderClients },

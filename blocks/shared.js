@@ -9,6 +9,7 @@ const icons = {
   left: '<path d="M23 12H2m8-8-8 8 8 8"/>',
   right: '<path d="M1 12h21m-8-8 8 8-8 8"/>',
   play: '<path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="2.5"/>',
   telegram: '<path d="M2 10.5 22 3l-4 18-6-5-3 3 .5-5 9-8-11 7z" fill="currentColor" stroke="none"/>',
   messenger: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m.2 14a4.2 4.2 0 1 0-4-2.8l-.6 2.4 2.3-.6c.7.6 1.5 1 2.3 1"/>',
   phone: '<path d="M7 3 4 5c0 8 7 15 15 15l2-3-5-3-2 2c-3-1-5-3-6-6l2-2z" fill="currentColor" stroke="none"/>',
@@ -34,6 +35,31 @@ export function arrows(label) {
   </div>`;
 }
 
+export function mountSwipe(track, step) {
+  let touchStart;
+  let swipedUntil = 0;
+  track.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') touchStart = [event.clientX, event.clientY];
+  });
+  track.addEventListener('pointerup', event => {
+    if (!touchStart) return;
+    const dx = event.clientX - touchStart[0];
+    const dy = event.clientY - touchStart[1];
+    touchStart = undefined;
+    if (Math.abs(dx) >= 32 && Math.abs(dx) > Math.abs(dy)) {
+      swipedUntil = performance.now() + 350;
+      step(dx < 0 ? 1 : -1);
+    }
+  });
+  track.addEventListener('pointercancel', () => { touchStart = undefined; });
+  track.addEventListener('click', event => {
+    if (performance.now() < swipedUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+}
+
 export function mountRail(root) {
   const track = root.querySelector('[data-rail]');
   if (!track) return;
@@ -41,8 +67,6 @@ export function mountRail(root) {
   const next = root.querySelector('[data-rail-step="1"]');
   const canRotate = () => track.hasAttribute('data-wrap-fit') && track.children.length > 1;
   let position = 0;
-  let touchStart;
-  let swipedUntil = 0;
   const cardPositions = () => {
     const max = Math.max(0, track.scrollWidth - track.clientWidth);
     const start = track.firstElementChild?.offsetLeft ?? 0;
@@ -75,23 +99,7 @@ export function mountRail(root) {
   resize.observe(track);
   previous?.addEventListener('click', () => step(-1));
   next?.addEventListener('click', () => step(1));
-  track.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch') touchStart = [event.clientX, event.clientY];
-  });
-  track.addEventListener('pointerup', event => {
-    if (!touchStart) return;
-    const dx = event.clientX - touchStart[0];
-    const dy = event.clientY - touchStart[1];
-    touchStart = undefined;
-    if (Math.abs(dx) >= 32 && Math.abs(dx) > Math.abs(dy)) {
-      swipedUntil = performance.now() + 350;
-      step(dx < 0 ? 1 : -1);
-    }
-  });
-  track.addEventListener('pointercancel', () => { touchStart = undefined; });
-  track.addEventListener('click', event => {
-    if (performance.now() < swipedUntil) event.preventDefault();
-  }, true);
+  mountSwipe(track, step);
   track.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();

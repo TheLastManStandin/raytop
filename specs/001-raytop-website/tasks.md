@@ -60,6 +60,13 @@
 - [x] T019 Собрать и проверить в браузере артефакт для пути GitHub Pages через `build-pages.mjs`, `index.html` и `404.html`.
 - [x] T020 Включить GitHub Pages через Actions и настроить деплой из `main` в `.github/workflows/pages.yml`. Сценарий проверки опубликованной версии описан в `specs/001-raytop-website/quickstart.md`.
 
+## 10. Уточнения первого экрана, услуг и команды
+
+- [x] T021 Оптимизировать видео и добавить управление воспроизведением в `assets/backgroundvideo.mp4`, `blocks/content.js`, `styles.css` и `serve.mjs`.
+- [x] T022 Связать логотипы из `assets/clients/` с сайтами компаний и обновить ссылки Telegram в `data/page.js` и `blocks/content.js`.
+- [x] T023 Воссоздать график дедлайна по Figma через общую ось и направляющие в `blocks/content.js`, `data/page.js` и `styles.css`.
+- [x] T024 Добавить четвёртую карточку и плавную циклическую прокрутку в `blocks/team.js`, `data/page.js` и `styles.css`.
+
 ## Порядок выполнения
 
 Основа определяет контракт для всех сценариев. Карта и формы реализуются в параллельных
