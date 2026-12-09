@@ -278,7 +278,10 @@ export const blocks = [
       image: 'light-lobby.webp',
       signText: 'RAYTOP',
       types: [
-        { id: 'sign', label: 'Вывеска' },
+        {
+          id: 'sign', label: 'Вывеска',
+          layers: { surface: 'light/sign-surface.webp', spill: 'light/sign-spill.webp' },
+        },
         { id: 'ceiling', label: 'Потолок', layers: { surface: 'light/ceiling-surface.webp' } },
         { id: 'box', label: 'Световой короб' },
         { id: 'contour', label: 'Контурная подсветка' },
