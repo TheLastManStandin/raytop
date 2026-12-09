@@ -2,12 +2,14 @@ import { blocks } from './data/page.js';
 import { contentBlocks, mountHeader, renderFooter, renderHeader } from './blocks/content.js';
 import { mountAccordion, mountPrice, renderAccordion, renderPrice } from './blocks/interactive.js';
 import { mountMap, renderMap } from './blocks/map.js';
+import { mountLight, renderLight } from './blocks/light.js';
 
 const registry = {
   ...contentBlocks,
   price: { render: renderPrice, mount: mountPrice },
   accordion: { render: renderAccordion, mount: mountAccordion },
   map: { render: renderMap, mount: mountMap },
+  light: { render: renderLight, mount: mountLight },
 };
 
 const visibleBlocks = blocks.filter(block => block.visible !== false && Object.hasOwn(registry, block.type));

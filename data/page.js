@@ -273,8 +273,22 @@ export const blocks = [
     },
   },
   {
-    id: 'light', type: 'placeholder', visible: false, data: {
-      title: 'Интерактивный конфигуратор света', message: 'Конфигуратор появится в следующей версии.', dark: true,
+    id: 'light', type: 'light', data: {
+      title: 'Интерактивный конфигуратор света',
+      image: 'light-lobby.webp',
+      signText: 'RAYTOP',
+      types: [
+        { id: 'sign', label: 'Вывеска' },
+        { id: 'ceiling', label: 'Потолок', layers: { surface: 'light/ceiling-surface.webp' } },
+        { id: 'box', label: 'Световой короб' },
+        { id: 'contour', label: 'Контурная подсветка' },
+      ],
+      modes: [
+        { label: 'Эконом', intensity: 0.48 },
+        { label: 'Стандарт', intensity: 0.83 },
+        { label: 'Максимум', intensity: 1 },
+      ],
+      defaults: { type: 'ceiling', temperature: 4500, brightness: 1, hue: 180 },
     },
   },
   {
