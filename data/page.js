@@ -280,7 +280,7 @@ export const blocks = [
       types: [
         {
           id: 'sign', label: 'Вывеска',
-          layers: { surface: 'light/sign-surface.webp', spill: 'light/sign-spill.webp' },
+          layers: { surface: 'light/sign-surface.webp' },
         },
         { id: 'ceiling', label: 'Потолок', layers: { surface: 'light/ceiling-surface.webp' } },
         { id: 'box', label: 'Световой короб' },
