@@ -279,7 +279,7 @@ export const blocks = [
       signText: 'RAYTOP',
       types: [
         { id: 'sign', label: 'Вывеска' },
-        { id: 'ceiling', label: 'Потолок' },
+        { id: 'ceiling', label: 'Потолок', layers: { surface: 'light/ceiling-surface.webp' } },
         { id: 'box', label: 'Световой короб' },
         { id: 'contour', label: 'Контурная подсветка' },
       ],

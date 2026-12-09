@@ -9,7 +9,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  aspect-ratio: 1672 / 941;
+  aspect-ratio: 16 / 9;
   max-width: 1672px;
   margin-inline: auto;
   border-radius: var(--radius);
