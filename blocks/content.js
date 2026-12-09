@@ -57,20 +57,29 @@ export function mountHeader(root) {
     }
   });
 
-  let previousY = Math.max(0, window.scrollY);
+  const viewport = document.scrollingElement;
+  const touch = matchMedia('(pointer: coarse)');
+  let extremeY = Math.max(0, viewport.scrollTop);
+  let hidden = false;
   window.addEventListener('scroll', () => {
-    const maxY = document.documentElement.scrollHeight - window.innerHeight;
-    const y = Math.max(0, Math.min(window.scrollY, maxY));
+    const maxY = viewport.scrollHeight - viewport.clientHeight;
+    const y = Math.max(0, Math.min(viewport.scrollTop, maxY));
+    const threshold = touch.matches ? 24 : 8;
     if (y === 0) {
+      hidden = false;
+      extremeY = 0;
       root.removeAttribute('data-hidden');
-    } else if (Math.abs(y - previousY) >= 8) {
-      const goingDown = y > previousY;
-      root.toggleAttribute('data-hidden', goingDown);
-      if (goingDown) close();
-    } else {
       return;
     }
-    previousY = y;
+
+    // Measure a reversal from the furthest position reached, including short gestures.
+    extremeY = hidden ? Math.max(extremeY, y) : Math.min(extremeY, y);
+    if (Math.abs(y - extremeY) < threshold) return;
+
+    hidden = !hidden;
+    extremeY = y;
+    root.toggleAttribute('data-hidden', hidden);
+    if (hidden) close();
   }, { passive: true });
 }
 
