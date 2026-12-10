@@ -1,24 +1,16 @@
-import { arrows, escape, icon, mountSwipe, picture } from './shared.js';
+import { arrows, asset, escape, mountSwipe, picture } from './shared.js';
 
-const visibleCount = 3;
-const transitionMs = 440;
-
-function biography(member) {
-  return `${member.tag ? `<span class="chip">${escape(member.tag)}</span>` : ''}
-    ${member.bio ? `<p>${escape(member.bio)}</p>` : ''}`;
-}
-
-function slide(member, index) {
-  const hidden = index >= visibleCount;
-  return `<article class="team-slide" data-team-slot="${index}"${hidden ? ' inert aria-hidden="true"' : ''}>
-    <button class="team-person" type="button" data-team-person="${index}" aria-pressed="${index === 0}">
-      ${picture(member.image, '', member.portraitShape === 'circle' ? 'team-portrait team-portrait--circle' : 'team-portrait')}
-      <span class="team-person-label"><strong>${escape(member.name)}</strong>
-        ${member.role ? `<small>${escape(member.role)}</small>` : ''}
-      </span>
-      ${icon('diagonal', 'team-person-arrow')}
-    </button>
-    <div class="team-bio" aria-hidden="${index !== 0}">${biography(member)}</div>
+function slide(member) {
+  return `<article class="team-slide">
+    <div class="team-portrait-frame">
+      ${picture(member.image, '', 'team-portrait')}
+      ${member.video ? `<video class="team-portrait team-portrait--video" data-team-video="${escape(asset(member.video))}"
+        preload="auto" muted playsinline aria-hidden="true"></video>` : ''}
+    </div>
+    <h3 class="team-name">${escape(member.name)}</h3>
+    ${member.role ? `<p class="team-role">${escape(member.role)}</p>` : ''}
+    ${member.tag ? `<span class="chip">${escape(member.tag)}</span>` : ''}
+    ${member.bio ? `<p class="team-bio">${escape(member.bio)}</p>` : ''}
   </article>`;
 }
 
@@ -27,81 +19,152 @@ export function renderTeam({ data }) {
   return `<div class="wrap">
     <header class="block-heading"><h2>${escape(title)}</h2>${items.length > 1 ? arrows('Листать сотрудников') : ''}</header>
     ${items.length ? `
-      <div class="team-window" role="group" aria-label="Сотрудники">${items.map(slide).join('')}</div>
-      <div class="team-mobile-bio">${biography(items[0])}</div>
+      <div class="team-window" role="group" aria-label="Сотрудники"${items.length > 1 ? ' tabindex="0"' : ''}>
+        <div class="team-track" style="--team-items: ${items.length}">${items.map(slide).join('')}</div>
+      </div>
       <p class="visually-hidden" data-team-status aria-live="polite"></p>` : ''}
   </div>`;
 }
 
-export function mountTeam(root, { data }) {
-  const window = root.querySelector('.team-window');
-  if (!window || data.items.length < 2) return;
-  const slides = [...window.querySelectorAll('.team-slide')];
-  const mobileBio = root.querySelector('.team-mobile-bio');
-  const status = root.querySelector('[data-team-status]');
+function preparePortraitVideo(video) {
+  if (!video.src) video.src = video.dataset.teamVideo;
+}
+
+function mountPortraitVideo(video, reducedMotion) {
+  const portrait = video.closest('.team-portrait-frame');
+  let hovered = false;
+
+  const stop = () => {
+    hovered = false;
+    video.pause();
+    video.removeAttribute('data-playing');
+  };
+
+  portrait.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || reducedMotion.matches || portrait.closest('[inert]')) return;
+    hovered = true;
+    preparePortraitVideo(video);
+    if (video.currentTime > 0) video.currentTime = 0;
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') stop();
+    });
+  });
+  portrait.addEventListener('pointerleave', stop);
+  portrait.addEventListener('pointercancel', stop);
+  video.addEventListener('playing', () => {
+    if (hovered) video.setAttribute('data-playing', '');
+  });
+  video.addEventListener('error', stop);
+  video.addEventListener('transitionend', event => {
+    if (event.propertyName === 'opacity' && !hovered && video.currentTime > 0) video.currentTime = 0;
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) stop();
+  });
+  return stop;
+}
+
+function mountPortraitVideos(viewport, reducedMotion) {
+  const videos = [...viewport.querySelectorAll('[data-team-video]')];
+  const stops = new Map(videos.map(video => [video.closest('.team-slide'), mountPortraitVideo(video, reducedMotion)]));
+  if (videos.length) {
+    const hover = matchMedia('(any-hover: hover)');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      if (hover.matches && !reducedMotion.matches) videos.forEach(preparePortraitVideo);
+      observer.disconnect();
+    }, { rootMargin: '700px 0px' });
+    observer.observe(viewport);
+  }
+  return stops;
+}
+
+export function mountTeam(root) {
+  const viewport = root.querySelector('.team-window');
+  if (!viewport) return;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let active = 0;
-  let moving = false;
+  const stopPortrait = mountPortraitVideos(viewport, reducedMotion);
+  const track = viewport.firstElementChild;
+  if (track.children.length < 2) return;
+  const status = root.querySelector('[data-team-status]');
+  let animation;
   let queued = 0;
 
-  const cycle = index => (index + slides.length) % slides.length;
-  const position = (element, slot) => {
-    element.dataset.teamSlot = String(slot);
-    const visible = slot >= 0 && slot < visibleCount;
-    element.inert = !visible;
-    if (visible) element.removeAttribute('aria-hidden');
-    else element.setAttribute('aria-hidden', 'true');
-    element.querySelector('button').setAttribute('aria-pressed', String(slot === 0));
-    element.querySelector('.team-bio').setAttribute('aria-hidden', String(slot !== 0));
+  const visibleCount = () => Number(getComputedStyle(track).getPropertyValue('--team-columns'));
+  const syncVisibility = () => {
+    const count = visibleCount();
+    [...track.children].forEach((card, index) => {
+      card.inert = index >= count;
+      if (card.inert) {
+        card.setAttribute('aria-hidden', 'true');
+        stopPortrait.get(card)?.();
+      } else {
+        card.removeAttribute('aria-hidden');
+      }
+    });
   };
-  const snap = callback => {
-    window.classList.add('team-window--instant');
-    callback();
-    window.getBoundingClientRect();
-    window.classList.remove('team-window--instant');
-  };
-  const advance = steps => {
-    queued += steps;
-    if (moving || !queued) return;
+
+  const advance = step => {
+    queued += step;
+    if (animation || !queued) return;
     const direction = Math.sign(queued);
     queued -= direction;
-    const previous = active;
-    active = cycle(active + direction);
-    moving = true;
+    const forward = direction > 0;
+    const card = forward ? track.firstElementChild : track.lastElementChild;
+    const rotate = () => {
+      stopPortrait.get(card)?.();
+      if (forward) track.append(card);
+      else track.prepend(card);
+      syncVisibility();
+      status.textContent = track.firstElementChild.querySelector('.team-name').textContent;
+    };
+    if (reducedMotion.matches) {
+      rotate();
+      if (queued) queueMicrotask(() => advance(0));
+      return;
+    }
 
-    // On a backward step the incoming card starts just outside the left edge.
-    if (direction < 0) snap(() => position(slides[active], -1));
-    const focused = document.activeElement?.closest('[data-team-person]');
-    const focusedSlide = window.contains(focused) ? slides[Number(focused.dataset.teamPerson)] : undefined;
-    slides.forEach((element, index) => {
-      position(element, direction > 0 && index === previous ? -1 : cycle(index - active));
+    const [first, second] = track.children;
+    const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    // Keep a static copy across the seam until the real card moves into place.
+    let copy;
+    if (!forward || track.children.length <= visibleCount()) {
+      copy = card.cloneNode(true);
+      copy.querySelector('video')?.remove();
+      copy.querySelector('img')?.setAttribute('loading', 'eager');
+      copy.inert = true;
+      copy.setAttribute('aria-hidden', 'true');
+      if (forward) track.append(copy);
+      else track.prepend(copy);
+    }
+    const offsets = forward ? [0, -stride] : [-stride, 0];
+    animation = track.animate(offsets.map(offset => ({ transform: `translateX(${offset}px)` })), {
+      duration: 440, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both',
     });
-    if (focusedSlide?.inert) slides[active].querySelector('button').focus({ preventScroll: true });
-
-    const member = data.items[active];
-    mobileBio.innerHTML = biography(member);
-    status.textContent = member.name;
-
-    const settle = () => {
-      if (direction > 0) snap(() => position(slides[previous], cycle(previous - active)));
-      moving = false;
+    animation.onfinish = () => {
+      copy?.remove();
+      animation.cancel();
+      animation = undefined;
+      rotate();
       advance(0);
     };
-    if (reducedMotion.matches) settle();
-    else setTimeout(settle, transitionMs + 24);
   };
 
+  syncVisibility();
+  new ResizeObserver(() => {
+    if (animation) animation.finish();
+    else syncVisibility();
+  }).observe(viewport);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) animation?.finish();
+  });
   root.querySelectorAll('[data-rail-step]').forEach(button => {
     button.addEventListener('click', () => advance(Number(button.dataset.railStep)));
   });
-  window.addEventListener('click', event => {
-    const button = event.target.closest('[data-team-person]');
-    if (button && !moving) advance(cycle(Number(button.dataset.teamPerson) - active));
-  });
-  window.addEventListener('keydown', event => {
+  viewport.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     advance(event.key === 'ArrowRight' ? 1 : -1);
   });
-  mountSwipe(window, advance);
+  mountSwipe(viewport, advance);
 }
