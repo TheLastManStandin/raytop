@@ -2,12 +2,14 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { projects } from './portfolio/projects.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? '127.0.0.1';
 const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css']);
-const publicDirectories = new Set(['assets', 'blocks', 'data', 'vendor']);
+const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'vendor']);
+const portfolioRoutes = new Set(['portfolio', ...projects.map(project => `portfolio/${project.id}`)]);
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -28,6 +30,7 @@ const types = {
 
 function publicPath(pathname) {
   if (pathname === '/') return 'index.html';
+  if (portfolioRoutes.has(pathname.slice(1).replace(/\/(?:index\.html)?$/, ''))) return 'portfolio/index.html';
   if (publicFiles.has(pathname)) return pathname.slice(1);
   const parts = pathname.slice(1).split('/');
   if (parts.some(part => !part || part.startsWith('.') || part.includes('\\'))) return null;

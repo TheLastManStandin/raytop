@@ -1,5 +1,7 @@
 import { escape, icon, inform, mountDialog, picture } from './shared.js';
 
+export { demoForm, mountDemoForm };
+
 const number = new Intl.NumberFormat('ru-RU');
 const contactFields = [
   { name: 'name', label: 'Имя', autocomplete: 'name', placeholder: 'Иван Иванов', required: true },

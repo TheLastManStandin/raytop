@@ -200,7 +200,10 @@ function renderProducts({ data }) {
     <div class="rail product-rail" data-rail aria-label="Категории продукции">
       ${data.items.map(item => `<a class="product-card" href="${e(item.url)}">
         ${picture(item.image)}
-        <span class="product-card-label">${e(item.title)}${icon('diagonal')}</span>
+        <span class="product-card-label">
+          <span class="product-card-title">${e(item.title)}${icon('diagonal')}</span>
+          ${item.text ? `<span class="product-card-copy">${e(item.text)}</span>` : ''}
+        </span>
       </a>`).join('')}
     </div>
   </div>`;
@@ -324,14 +327,17 @@ function industryImages(images, amount) {
 }
 
 function renderIndustries({ data, id }) {
+  const firstText = e(data.items[0]?.text);
+  const copyId = e(`${id}-description`);
   return `<div class="wrap industry-layout">
-    <div class="industry-menu" aria-label="Направления бизнеса">
-      ${data.items.map((item, index) => `<button type="button" data-industry="${index}" aria-pressed="${index === 0}">
+    <div class="industry-menu" role="group" aria-label="Направления бизнеса">
+      ${data.items.map((item, index) => `<button type="button" data-industry="${index}" aria-pressed="${index === 0}" aria-controls="${copyId}">
         ${e(item.title)}${icon('diagonal')}
-      </button>`).join('')}
+      </button>${index === 0 ? `<p class="industry-menu-copy" data-industry-menu-copy aria-hidden="true">${firstText}</p>` : ''}`).join('')}
     </div>
     <div class="industry-detail">
       <h2>${e(data.title)}</h2>
+      <p class="industry-copy" id="${copyId}" data-industry-copy role="status">${firstText}</p>
       <div class="industry-photos" data-industry-photos aria-live="polite">${picture(data.images[0], 'Пример вывески Raytop')}</div>
       <h3>${e(data.prompt)}</h3><p>${e(data.description)}</p>
       <button class="button button--yellow" type="button" data-dialog-open>Оставить заявку${icon('diagonal')}</button>
@@ -342,6 +348,8 @@ function renderIndustries({ data, id }) {
 
 function mountIndustries(root, { data }) {
   const photos = root.querySelector('[data-industry-photos]');
+  const copy = root.querySelector('[data-industry-copy]');
+  const menuCopy = root.querySelector('[data-industry-menu-copy]');
   let active = 0;
   const buttons = [...root.querySelectorAll('[data-industry]')];
   buttons.forEach((button, index) => {
@@ -350,7 +358,11 @@ function mountIndustries(root, { data }) {
       buttons[active].setAttribute('aria-pressed', 'false');
       active = index;
       button.setAttribute('aria-pressed', 'true');
-      photos.innerHTML = industryImages(data.images, data.items[index].imagesCount);
+      const { text, imagesCount } = data.items[index];
+      copy.textContent = text ?? '';
+      menuCopy.textContent = text ?? '';
+      button.after(menuCopy);
+      photos.innerHTML = industryImages(data.images, imagesCount);
     });
   });
   mountLeadDialog(root);
@@ -360,8 +372,8 @@ function renderPortfolio({ data }) {
   return `<div class="wrap">
     <h2 class="display-title">${e(data.title)}</h2>
     <div class="portfolio-grid">${data.items.map(item => `
-      <a class="case-card" href="${placeholderLink}">
-        ${picture(item.image)}
+      <a class="case-card${item.image ? '' : ' case-card--text'}" href="${e(item.url ?? placeholderLink)}">
+        ${item.image ? picture(item.image) : ''}
         <div><h3>${e(item.title)}</h3><p>${e(item.text)}</p>${icon('diagonal')}</div>
       </a>`).join('')}</div>
   </div>`;

@@ -1,6 +1,8 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escape } from './blocks/shared.js';
+import { projects } from './portfolio/projects.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
@@ -14,16 +16,26 @@ if (basePath && !/^\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+$/.test(basePath)) {
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
 
-for (const name of ['assets', 'blocks', 'data', 'vendor', 'main.js', 'styles.css']) {
+for (const name of ['assets', 'blocks', 'data', 'portfolio', 'vendor', 'main.js', 'styles.css']) {
   await cp(join(root, name), join(output, name), { recursive: true });
 }
 
-for (const name of ['index.html', '404.html']) {
+for (const name of ['index.html', '404.html', 'portfolio/index.html']) {
   const html = await readFile(join(root, name), 'utf8');
   if (!html.includes('<base href="/">')) {
     throw new Error(`The site root is missing from ${name}`);
   }
-  await writeFile(join(output, name), html.replace('<base href="/">', `<base href="${basePath}/">`));
+  const builtHtml = html.replace('<base href="/">', `<base href="${basePath}/">`);
+  await writeFile(join(output, name), builtHtml);
+  if (name === 'portfolio/index.html') {
+    for (const project of projects) {
+      const directory = join(output, 'portfolio', project.id);
+      await mkdir(directory);
+      const projectHtml = builtHtml.replace('<title>Портфолио — RAYTOP</title>',
+        `<title>${escape(project.title)} — RAYTOP</title>`);
+      await writeFile(join(directory, 'index.html'), projectHtml);
+    }
+  }
 }
 
 await writeFile(join(output, '.nojekyll'), '');
