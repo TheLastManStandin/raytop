@@ -16,18 +16,23 @@ function renderSection(entry, visible, portfolioCurrent) {
     <button type="button" class="site-nav__toggle" data-dropdown aria-controls="${panel}" aria-expanded="false">
       ${escape(entry.label)}<span class="site-nav__chevron" aria-hidden="true"></span>
     </button>
-    <div id="${panel}" class="site-subnav" hidden>
-      ${renderMenuLink(entry.overview, homeSection(entry.id))}
-      <ul class="site-subnav__list">
-        ${entry.items.filter(item => !item.section || visible.has(item.section))
-          .map(item => `<li>${renderMenuLink(item.label, item.href ?? homeSection(item.section))}</li>`).join('')}
-      </ul>
+    <div id="${panel}" class="site-subnav" inert>
+      <div class="site-subnav__clip">
+        <div class="site-subnav__content">
+          ${renderMenuLink(entry.overview, homeSection(entry.id))}
+          <ul class="site-subnav__list">
+            ${entry.items.filter(item => !item.section || visible.has(item.section))
+              .map(item => `<li>${renderMenuLink(item.label, item.href ?? homeSection(item.section))}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
     </div>
   </li>`;
 }
 
 function renderHeader(visible, portfolioCurrent) {
   const address = `<span>${escape(contact.address)}</span><span>Ежедневно с 9:00 до 19:00</span>`;
+  const phone = `<a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>`;
   const messengers = `<div class="social-links">
     <a href="${escape(contact.telegram)}" aria-label="Telegram">${icon('telegram')}</a>
     ${contact.max
@@ -40,10 +45,10 @@ function renderHeader(visible, portfolioCurrent) {
     <nav id="site-nav" class="site-nav" aria-label="Главная навигация">
       <ul class="site-nav__list">${headerLinks.filter(item => item.href || visible.has(item.id))
         .map(item => renderSection(item, visible, portfolioCurrent)).join('')}</ul>
-      <div class="site-nav__contacts"><div class="header-address">${address}</div>${messengers}</div>
+      <div class="site-nav__contacts"><div class="header-address">${address}</div>${phone}${messengers}</div>
     </nav>
     ${messengers}
-    <a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>
+    ${phone}
     <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
       <span></span><span></span><span class="visually-hidden">Меню</span>
     </button>
@@ -52,16 +57,17 @@ function renderHeader(visible, portfolioCurrent) {
 
 export function mountHeader(root, visible, { portfolioCurrent } = {}) {
   root.innerHTML = renderHeader(visible, portfolioCurrent);
-  const mobile = matchMedia('(max-width: 1400px)');
   const menuButton = root.querySelector('.menu-toggle');
   const nav = root.querySelector('.site-nav');
+  const firstItem = nav.querySelector('.site-nav__item > :is(a, button)');
   const dropdowns = [...nav.querySelectorAll('[data-dropdown]')];
   const isExpanded = button => button.getAttribute('aria-expanded') === 'true';
   const panelOf = button => root.querySelector(`#${button.getAttribute('aria-controls')}`);
+  const isVisible = element => element.getClientRects().length > 0;
 
   const setExpanded = (button, expanded) => {
     button.setAttribute('aria-expanded', String(expanded));
-    panelOf(button).hidden = !expanded;
+    panelOf(button).inert = !expanded;
   };
   const closeDropdowns = () => dropdowns.forEach(button => setExpanded(button, false));
   const closeMenu = () => {
@@ -73,13 +79,12 @@ export function mountHeader(root, visible, { portfolioCurrent } = {}) {
     if (isExpanded(menuButton)) closeMenu();
     else {
       menuButton.setAttribute('aria-expanded', 'true');
-      nav.querySelector('.site-nav__item > :is(a, button)')?.focus();
+      firstItem?.focus();
     }
   });
   dropdowns.forEach(button => button.addEventListener('click', () => {
     const expanded = !isExpanded(button);
-    closeDropdowns();
-    if (expanded) setExpanded(button, true);
+    dropdowns.forEach(item => setExpanded(item, item === button && expanded));
   }));
 
   root.addEventListener('click', event => {
@@ -91,7 +96,23 @@ export function mountHeader(root, visible, { portfolioCurrent } = {}) {
   root.addEventListener('focusout', event => {
     if (event.relatedTarget && !root.contains(event.relatedTarget)) closeMenu();
   });
-  mobile.addEventListener('change', closeMenu);
+  let compact = isVisible(menuButton);
+  const layout = new ResizeObserver(() => {
+    const focused = document.activeElement;
+    const nextCompact = isVisible(menuButton);
+    const dropdown = dropdowns.find(isExpanded);
+    if (nextCompact !== compact) {
+      compact = nextCompact;
+      closeMenu();
+    }
+    if (root.contains(focused) && (!isVisible(focused) || focused.closest('[inert]'))) {
+      const target = compact ? menuButton : dropdown || firstItem;
+      target?.focus({ preventScroll: true });
+    }
+  });
+  for (const element of root.querySelectorAll('.menu-toggle, .site-header > .header-phone, .site-header > .social-links')) {
+    layout.observe(element);
+  }
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     const dropdown = dropdowns.find(isExpanded);
