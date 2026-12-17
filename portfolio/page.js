@@ -1,8 +1,7 @@
-import { renderFooter } from '../blocks/content.js';
-import { mountHeader } from '../blocks/header.js';
-import { demoForm, mountDemoForm } from '../blocks/interactive.js';
+import { contactFields, demoForm, mountDemoForm } from '../blocks/forms.js';
+import { mountPageShell, scrollToFragment } from '../blocks/page-shell.js';
 import { asset, escape, icon, picture } from '../blocks/shared.js';
-import { blocks } from '../data/page.js';
+import { projectUrl } from '../data/portfolio.js';
 import { mountPhotoCarousel, renderPhotoCarousel } from './gallery.js';
 import { projects } from './projects.js';
 
@@ -64,7 +63,7 @@ function renderPortfolio() {
     <h1 class="display-title">Портфолио</h1>
     <div class="portfolio-page__projects">${projects.map(project => `
       <article class="portfolio-project" id="${escape(project.id)}">
-        <a href="portfolio/${escape(project.id)}/">
+        <a href="${escape(projectUrl(project.id))}">
           ${picture(project.hero.file, '', 'portfolio-project__image')}
           <div class="portfolio-project__caption"><h2>${escape(project.title)}</h2>${icon('diagonal')}</div>
           <p>${escape(project.description)}</p>
@@ -97,8 +96,7 @@ function renderCase(project) {
         button: 'Рассчитать стоимость',
         success: 'Расчёт оформлен в демонстрационном режиме. Данные не отправляются.',
         fields: [
-          { name: 'name', label: 'Имя', autocomplete: 'name', placeholder: 'Как к вам обращаться', required: true },
-          { name: 'phone', label: 'Телефон', type: 'tel', autocomplete: 'tel', placeholder: '+7-912-000-00-00', required: true },
+          ...contactFields('Как к вам обращаться'),
           { name: 'email', label: 'Почта', type: 'email', autocomplete: 'email', placeholder: 'name@example.com' },
           { name: 'project', label: 'Задача', placeholder: 'Что нужно изготовить' },
         ],
@@ -110,22 +108,14 @@ function renderCase(project) {
 const prefix = new URL('portfolio/', document.baseURI).pathname;
 const slug = location.pathname.startsWith(prefix) ? location.pathname.slice(prefix.length).split('/')[0] : '';
 const project = projects.find(item => item.id === slug);
-const visibleIds = new Set(blocks.filter(block => block.visible !== false).map(block => block.id));
-document.querySelector('#footer').innerHTML = renderFooter(visibleIds);
-mountHeader(document.querySelector('#header'), visibleIds, { portfolioCurrent: project ? 'location' : 'page' });
+mountPageShell({ portfolioCurrent: project ? 'location' : 'page' });
 
 document.querySelector('#content').innerHTML = project ? renderCase(project) : renderPortfolio();
 if (project) {
   document.title = `${project.title} — RAYTOP`;
-  document.querySelector('.skip-link').setAttribute('href', `portfolio/${project.id}/#content`);
+  document.querySelector('.skip-link').setAttribute('href', `${projectUrl(project.id)}#content`);
   mountDemoForm(document.querySelector('[data-demo-form="portfolio-lead"]'), project.id);
   document.querySelectorAll('[data-portfolio-gallery]').forEach(mountPhotoCarousel);
 }
 
-if (location.hash) {
-  try {
-    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
-  } catch {
-    // Keep the portfolio usable when the URL contains an invalid fragment.
-  }
-}
+scrollToFragment();

@@ -1,12 +1,10 @@
 import {
   arrows, asset, escape, icon, inform, link, mountDialog, mountRail, picture, placeholderLink,
 } from './shared.js';
-import { mountLeadDialog, renderLeadDialog } from './interactive.js';
+import { renderContacts } from './contacts.js';
+import { mountLeadDialog, renderLeadDialog } from './forms.js';
 import { mountPhotoStrip, renderPhotoStrip } from './photo-strip.js';
 import { mountTeam, renderTeam } from './team.js';
-import {
-  contact, footerDocuments, footerLinks, footerProducts,
-} from '../data/page.js';
 
 const e = escape;
 const lines = values => values.map(e).join('<br> ');
@@ -14,45 +12,6 @@ const heading = (label, text, muted = '') => `<header class="section-intro">
   <p class="eyebrow">${e(label)}</p>
   <h2>${e(text)}${muted ? ` <span class="muted">${e(muted)}</span>` : ''}</h2>
 </header>`;
-
-function social() {
-  return `<div class="social-links">
-    <a href="${e(contact.telegram)}" aria-label="Telegram">${icon('telegram')}</a>
-    <a href="${placeholderLink}" aria-label="Мессенджер">${icon('messenger')}</a>
-  </div>`;
-}
-
-function brand(visible) {
-  return `<a class="brand" href="#${visible.has('hero') ? 'hero' : 'content'}" aria-label="Raytop — главная"><img src="${asset('mark.svg')}" alt="" width="24" height="24">RAYTOP</a>`;
-}
-
-const anchorLinks = (links, visible) => links.filter(([, id, href]) => href || visible.has(id))
-  .map(([label, id, href]) => `<a href="${e(href ?? `#${id}`)}">${e(label)}</a>`).join('');
-
-function footerColumn(title, links) {
-  return `<div class="footer-column"><h3>${e(title)}</h3>${links}</div>`;
-}
-
-export function renderFooter(visible) {
-  const links = items => items.map(([title, url]) => `<a href="${e(url)}">${e(title)}</a>`).join('');
-  return `<footer class="footer">
-    <div class="wrap footer-grid">
-      <div class="footer-identity">
-        ${brand(visible)}
-        <p>Кастомное производство световых решений<br>полного цикла в Москве</p>
-        <a class="footer-phone" href="tel:${e(contact.telephone)}">${e(contact.phone)}</a>
-        <small>Ежедневно с 9:00 до 19:00 по Мск</small>
-        ${social()}
-        <p>${e(contact.address)}</p>
-        <a href="mailto:${e(contact.email)}">${e(contact.email)}</a>
-      </div>
-      ${footerColumn('Компания', anchorLinks(footerLinks, visible))}
-      ${footerColumn('Продукция', links(footerProducts))}
-      ${footerColumn('Документы', links(footerDocuments))}
-      <p class="footer-copyright">© 2026 RAYTOP. Производство наружной рекламы.</p>
-    </div>
-  </footer>`;
-}
 
 function renderHero({ data }, visible) {
   const media = data.backgroundVideo;
@@ -233,8 +192,8 @@ function renderAbout({ data }) {
     <div class="about-split about-stats">
       <div></div>
       <div>
-        <div class="stats-line">${data.stats.map(([value, name]) =>
-          `<div><strong>${e(value)}</strong><span>${e(name)}</span></div>`).join('')}</div>
+        <div class="stats-line">${data.stats.map(({ value, title }) =>
+          `<div><strong>${e(value)}</strong><span>${e(title)}</span></div>`).join('')}</div>
         <p>${e(data.statement)} <span class="muted">${e(data.detail)}</span></p>
         <p class="about-note">${e(data.note)}</p>
       </div>
@@ -381,28 +340,6 @@ function renderArticles({ data }) {
 
 function renderSeoText({ data }) {
   return `<p class="wrap">${e(data.text)}</p>`;
-}
-
-function renderContacts({ data, id }) {
-  return `<div class="wrap contact-grid">
-    <div class="contact-card">
-      <span class="chip">Контакты</span>
-      <div>
-        <div class="contact-item"><small>Адрес</small><span>${e(data.address)}</span></div>
-        <div class="contact-item"><small>Режим работы</small><span>${e(data.hours)}</span><div>Ежедневно</div></div>
-        <div class="contact-item"><small>Телефон</small><a href="tel:${e(data.telephone)}">${e(data.phone)}</a></div>
-        <div class="contact-item"><small>Электронная почта</small><a href="mailto:${e(data.email)}">${e(data.email)}</a></div>
-        <small>Социальные сети</small>
-        ${social()}
-      </div>
-    </div>
-    <div class="contact-map">${picture(data.map, 'Карта проезда к производству Raytop')}</div>
-    <div class="excursion-card">
-      <h2>${e(data.title)}</h2><p>${e(data.text)}</p>
-      <button class="button button--black" type="button" data-dialog-open>Записаться на экскурсию${icon('diagonal')}</button>
-    </div>
-    ${renderLeadDialog({ ...data.excursion, id: `${id}-excursion` })}
-  </div>`;
 }
 
 export const contentBlocks = {

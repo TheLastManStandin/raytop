@@ -1,4 +1,5 @@
-import { contact, headerLinks } from '../data/page.js';
+import { contact } from '../data/contact.js';
+import { headerLinks } from '../data/navigation.js';
 import { asset, escape, icon } from './shared.js';
 
 const homeSection = id => `./#${id}`;
@@ -32,7 +33,7 @@ function renderSection(entry, visible, current) {
 
 export function renderHeader(visible, { portfolioCurrent, articlesCurrent } = {}) {
   const current = { portfolio: portfolioCurrent, articles: articlesCurrent };
-  const address = `<span>${escape(contact.address)}</span><span>Ежедневно с 9:00 до 19:00</span>`;
+  const address = `<span>${escape(contact.address)}</span><span>${escape(contact.dailyHours)}</span>`;
   const phone = `<a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>`;
   const messengers = `<div class="social-links">
     <a href="${escape(contact.telegram)}" aria-label="Telegram">${icon('telegram')}</a>

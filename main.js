@@ -1,23 +1,6 @@
 import { blocks } from './data/page.js';
-import { contentBlocks, renderFooter } from './blocks/content.js';
-import { mountHeader } from './blocks/header.js';
-import { mountAccordion, mountPrice, renderAccordion, renderPrice } from './blocks/interactive.js';
-import { mountMap, renderMap } from './blocks/map.js';
-import { mountLight, renderLight } from './blocks/light.js';
-
-const registry = {
-  ...contentBlocks,
-  price: { render: renderPrice, mount: mountPrice },
-  accordion: { render: renderAccordion, mount: mountAccordion },
-  map: { render: renderMap, mount: mountMap },
-  light: { render: renderLight, mount: mountLight },
-};
-
-const visibleBlocks = blocks.filter(block => block.visible !== false && Object.hasOwn(registry, block.type));
-const visibleIds = new Set(visibleBlocks.map(block => block.id));
-const header = document.querySelector('#header');
-const main = document.querySelector('main');
-const footer = document.querySelector('#footer');
+import { mountPageShell, scrollToFragment } from './blocks/page-shell.js';
+import { mountSections } from './blocks/sections.js';
 
 document.addEventListener('error', event => {
   const image = event.target;
@@ -25,23 +8,6 @@ document.addEventListener('error', event => {
   image.classList.add('image-unavailable');
 }, true);
 
-footer.innerHTML = renderFooter(visibleIds);
-mountHeader(header, visibleIds);
-
-for (const block of visibleBlocks) {
-  const { render, mount } = registry[block.type];
-  const section = document.createElement('section');
-  section.id = block.id;
-  section.className = `block block--${block.type}`;
-  section.innerHTML = render(block, visibleIds);
-  main.append(section);
-  mount?.(section, block);
-}
-
-if (location.hash) {
-  try {
-    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
-  } catch {
-    // A malformed fragment still leaves the home page usable.
-  }
-}
+mountPageShell();
+mountSections(document.querySelector('main'), blocks);
+scrollToFragment();

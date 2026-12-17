@@ -1,13 +1,7 @@
-import { escape, icon, inform, mountDialog, picture } from './shared.js';
-
-export { demoForm, mountDemoForm };
+import { choice, contactFields, demoForm, mountDemoForm } from './forms.js';
+import { escape, icon, picture } from './shared.js';
 
 const number = new Intl.NumberFormat('ru-RU');
-const contactFields = [
-  { name: 'name', label: 'Имя', autocomplete: 'name', placeholder: 'Иван Иванов', required: true },
-  { name: 'phone', label: 'Телефон', type: 'tel', autocomplete: 'tel', placeholder: '+7-912-000-00-00', required: true },
-];
-const demoNote = 'Демонстрационная форма. Данные не отправляются.';
 const priceDefaults = {
   title: 'Рассчитайте стоимость вывески под ваш бюджет за 1 минуту',
   description: 'Выберите ключевые параметры вашей конструкции. Мы подберём 2–3 варианта исполнения (от базового до премиального) и пришлём расчёт в удобный мессенджер без навязчивых звонков.',
@@ -85,10 +79,6 @@ function priceData(data = {}) {
   };
 }
 
-function choice(option) {
-  return typeof option === 'object' ? option : { label: option, value: option };
-}
-
 function priceChoices(id, key, group) {
   const options = group.options.map(choice);
   const selected = options.find(option => String(option.value) === String(group.value)) ?? options[0];
@@ -126,46 +116,6 @@ function priceRange(estimate, factor = 1) {
   return `от ${min} до ${max} ₽`;
 }
 
-function renderField(field, autofocus = false) {
-  const { name, label = name, type = 'text', placeholder, required = false } = field;
-  const inputAttributes = `name="${escape(name)}" data-demo-control${required ? ' required' : ''}${autofocus ? ' autofocus' : ''}`;
-  const textAttributes = ` placeholder="${escape(placeholder)}"${field.autocomplete ? ` autocomplete="${escape(field.autocomplete)}"` : ''}`;
-  let input;
-  if (type === 'select') {
-    input = `<select class="rt-demo-form__control" ${inputAttributes}>
-      ${placeholder ? `<option value="">${escape(placeholder)}</option>` : ''}
-      ${(field.options ?? []).map(option => {
-        const { value, label } = choice(option);
-        return `<option value="${escape(value)}">${escape(label)}</option>`;
-      }).join('')}
-    </select>`;
-  } else if (type === 'file') {
-    input = `<span class="rt-demo-form__control rt-demo-form__file">
-      <input type="file" ${inputAttributes}${field.accept ? ` accept="${escape(field.accept)}"` : ''}>
-      <span data-demo-filename aria-hidden="true">${escape(placeholder ?? 'Выбрать файл')}</span>
-    </span>`;
-  } else if (type === 'textarea') {
-    input = `<textarea class="rt-demo-form__control" ${inputAttributes}${textAttributes}></textarea>`;
-  } else {
-    input = `<input class="rt-demo-form__control" type="${escape(type)}" ${inputAttributes}${textAttributes}>`;
-  }
-  return `<div class="rt-demo-form__field">
-    <label>
-      <span>${escape(label)}</span>
-      ${input}
-    </label>
-    <span class="rt-demo-form__error" data-demo-error hidden></span>
-  </div>`;
-}
-
-function demoForm({ kind, fields, button, success, autofocus = false }) {
-  return `<form class="rt-demo-form" data-demo-form="${escape(kind)}" data-demo-success="${escape(success)}" novalidate>
-    ${fields.map((field, index) => renderField(field, autofocus && index === 0)).join('')}
-    <button class="button button--black rt-demo-form__submit" type="submit">${escape(button)}${icon('diagonal')}</button>
-    <p class="rt-demo-form__note">${demoNote}</p>
-  </form>`;
-}
-
 export function renderPrice(block) {
   const { id } = block;
   const data = priceData(block.data);
@@ -177,7 +127,7 @@ export function renderPrice(block) {
     placeholder: 'Выбрать мессенджер',
     options: data.channels,
   };
-  const fields = [...contactFields, channel];
+  const fields = [...contactFields(), channel];
   const attachment = { name: 'attachment', label: 'Прикрепите смету', type: 'file', accept: '.pdf,image/*' };
 
   return `<div class="rt-price">
@@ -225,73 +175,6 @@ export function renderPrice(block) {
       </div>
     </div>
   </div>`;
-}
-
-function fieldError(input) {
-  if (input.validity.valueMissing || (input.name === 'name' && input.required && !input.value.trim())) {
-    if (input.name === 'name') return 'Введите имя.';
-    if (input.type === 'tel') return 'Введите телефон.';
-    return 'Заполните это поле.';
-  }
-  if (input.type === 'tel' && input.value) {
-    const phone = input.value.trim();
-    if (!/^\+?[0-9() .-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g, ''))) {
-      return 'Введите телефон из 10–15 цифр.';
-    }
-  }
-  return input.validationMessage;
-}
-
-function mountDemoForm(form, id, onSuccess) {
-  const controls = [...form.querySelectorAll('[data-demo-control]')].map((input, index) => {
-    const field = input.closest('.rt-demo-form__field');
-    const error = field.querySelector('[data-demo-error]');
-    error.id = `${id}-error-${index + 1}`;
-    const setError = message => {
-      error.hidden = !message;
-      error.textContent = message;
-      if (message) {
-        input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', error.id);
-      } else {
-        input.removeAttribute('aria-invalid');
-        input.removeAttribute('aria-describedby');
-      }
-    };
-    input.addEventListener('input', () => {
-      if (!error.hidden) setError(fieldError(input));
-    });
-
-    const filename = field.querySelector('[data-demo-filename]');
-    const emptyFilename = filename?.textContent;
-    if (filename) {
-      input.addEventListener('change', () => {
-        filename.textContent = input.files[0]?.name ?? emptyFilename;
-      });
-    }
-    return { input, setError, filename, emptyFilename };
-  });
-
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    let firstInvalid;
-    for (const { input, setError } of controls) {
-      const message = fieldError(input);
-      setError(message);
-      if (message) firstInvalid ??= input;
-    }
-    if (firstInvalid) {
-      firstInvalid.focus();
-      return;
-    }
-
-    form.reset();
-    for (const { filename, emptyFilename } of controls) {
-      if (filename) filename.textContent = emptyFilename;
-    }
-    onSuccess?.();
-    inform(form.dataset.demoSuccess);
-  });
 }
 
 export function mountPrice(root, block) {
@@ -399,26 +282,4 @@ export function mountAccordion(root, _block) {
       entries[destination].button.focus();
     });
   });
-}
-
-export function renderLeadDialog({
-  id = 'lead-dialog',
-  title = 'Оставить заявку',
-  success = 'Демонстрационная заявка принята. Данные не отправлены.',
-  description = '',
-  fields = contactFields,
-} = {}) {
-  return `<dialog class="rt-lead-dialog" id="${escape(id)}" aria-labelledby="${escape(id)}-title"${description ? ` aria-describedby="${escape(id)}-description"` : ''}>
-    <button class="rt-lead-dialog__close" type="button" data-dialog-close aria-label="Закрыть окно">×</button>
-    <h2 id="${escape(id)}-title">${escape(title)}</h2>
-    ${description ? `<p id="${escape(id)}-description">${escape(description)}</p>` : ''}
-    ${demoForm({ kind: id, fields, button: 'Отправить', success, autofocus: true })}
-  </dialog>`;
-}
-
-export function mountLeadDialog(root) {
-  const dialog = root.querySelector('.rt-lead-dialog');
-  if (!dialog) return;
-  mountDialog(root);
-  mountDemoForm(dialog.querySelector('[data-demo-form]'), dialog.id, () => dialog.close());
 }

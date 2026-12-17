@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { renderArticlesPage } from './articles/render.mjs';
 import { escape } from './blocks/shared.js';
 import { articles } from './data/articles.js';
+import { projectUrl } from './data/portfolio.js';
 import { projects } from './portfolio/projects.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -31,7 +32,7 @@ for (const name of ['index.html', '404.html', 'portfolio/index.html']) {
   await writeFile(join(output, name), builtHtml);
   if (name === 'portfolio/index.html') {
     for (const project of projects) {
-      const directory = join(output, 'portfolio', project.id);
+      const directory = join(output, projectUrl(project.id));
       await mkdir(directory);
       const projectHtml = builtHtml.replace('<title>Портфолио — RAYTOP</title>',
         `<title>${escape(project.title)} — RAYTOP</title>`);

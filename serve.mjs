@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articleSlug, renderArticlesPage } from './articles/render.mjs';
+import { projectUrl } from './data/portfolio.js';
 import { projects } from './portfolio/projects.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -10,7 +11,7 @@ const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? '127.0.0.1';
 const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css', '/articles/articles.css', '/articles/page.js']);
 const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'vendor']);
-const portfolioRoutes = new Set(['portfolio', ...projects.map(project => `portfolio/${project.id}`)]);
+const portfolioRoutes = new Set(['portfolio', ...projects.map(project => projectUrl(project.id).slice(0, -1))]);
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',

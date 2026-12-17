@@ -1,3 +1,4 @@
+import { projectSummaries } from '../data/portfolio.js';
 import { additionalProjects } from './additional-projects.js';
 import { galleries } from './gallery-images.js';
 
@@ -6,12 +7,7 @@ const situationCenterGallery = galleries['moscow-situation-center'];
 
 export const projects = [
   {
-    id: 'ordynka-theatre',
-    title: 'Комплексное оформление фасада для Театра на Малой Ордынке',
-    place: 'Малая Ордынка, Москва',
-    date: 'Ноябрь 2026',
-    hero: { file: 'portfolio/ordynka-theatre.webp', alt: 'Фасад театра с новой вывеской и световым козырьком' },
-    description: 'Обновили фасад театра. Оформили козырёк лайтбоксами с управляемой RGB-подсветкой, установили торцевую вывеску и навигационные маячки вдоль здания.',
+    ...projectSummaries.get('ordynka-theatre'),
     sections: [
       {
         id: 'task',
@@ -75,12 +71,7 @@ export const projects = [
     ],
   },
   {
-    id: 'moscow-situation-center',
-    title: 'Подвесные лайтбоксы для Ситуационного центра Москвы',
-    place: 'Москва, 2-я Брестская улица, 6',
-    date: 'Август 2026',
-    hero: { file: 'portfolio/moscow-situation-center.webp', alt: 'Овальный световой лайтбокс над залом Ситуационного центра Москвы' },
-    description: 'Спроектировали, изготовили и смонтировали два масштабных подвесных лайтбокса для Единого ситуационного центра комплекса градостроительной политики и строительства города Москвы.',
+    ...projectSummaries.get('moscow-situation-center'),
     sections: [
       {
         id: 'task',

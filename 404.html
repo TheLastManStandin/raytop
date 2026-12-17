@@ -32,10 +32,9 @@
   </main>
   <script type="module">
     import { mountHeader } from './blocks/header.js';
-    import { blocks } from './data/page.js';
+    import { homeSectionIds } from './data/home-layout.js';
 
-    const visibleIds = new Set(blocks.filter(block => block.visible !== false).map(block => block.id));
-    mountHeader(document.querySelector('#header'), visibleIds);
+    mountHeader(document.querySelector('#header'), homeSectionIds);
   </script>
 </body>
 </html>

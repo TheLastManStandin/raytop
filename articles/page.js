@@ -1,5 +1,5 @@
+import { mountLeadDialog } from '../blocks/forms.js';
 import { mountHeader } from '../blocks/header.js';
-import { mountLeadDialog } from '../blocks/interactive.js';
 
 mountHeader(document.querySelector('#header'));
 

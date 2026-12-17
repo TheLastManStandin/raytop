@@ -1,15 +1,15 @@
 import { readFile } from 'node:fs/promises';
-import { renderFooter } from '../blocks/content.js';
+import { renderFooter } from '../blocks/footer.js';
+import { renderLeadDialog } from '../blocks/forms.js';
 import { renderHeader } from '../blocks/header.js';
-import { renderLeadDialog } from '../blocks/interactive.js';
 import { escape, icon, link, picture } from '../blocks/shared.js';
 import { articles } from '../data/articles.js';
-import { blocks, contact } from '../data/page.js';
+import { contact } from '../data/contact.js';
+import { homeSectionIds } from '../data/home-layout.js';
 
 const label = 'Экспертные статьи';
 const catalogUrl = 'articles/';
 const introduction = 'Как выбрать вывеску, сравнить сметы и спланировать освещение до начала ремонта. Делимся опытом производства и монтажа.';
-const visibleIds = new Set(blocks.filter(block => block.visible !== false).map(block => block.id));
 const bySlug = new Map(articles.map(article => [article.slug, article]));
 const siteLinks = [
   ['Услуги', './#services'], ['Для бизнеса', './#industries'],
@@ -160,9 +160,9 @@ export async function renderArticlesPage(slug = '', base = '/') {
 <body>
   <noscript><div><img src="https://mc.yandex.ru/watch/114999630" style="position:absolute; left:-9999px;" alt=""></div></noscript>
   <a class="skip-link" href="${url}#content">Перейти к содержанию</a>
-  <div id="header">${renderHeader(visibleIds, { articlesCurrent: article ? 'location' : 'page' })}</div>
+  <div id="header">${renderHeader(homeSectionIds, { articlesCurrent: article ? 'location' : 'page' })}</div>
   <main id="content" class="expert-page" tabindex="-1">${body}</main>
-  <div id="footer">${renderFooter(visibleIds)}</div>
+  <div id="footer">${renderFooter(homeSectionIds)}</div>
   <div id="site-status" class="site-status" role="status" aria-live="polite"></div>
 </body>
 </html>`;

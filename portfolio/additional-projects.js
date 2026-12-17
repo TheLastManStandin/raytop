@@ -1,13 +1,9 @@
+import { projectSummaries } from '../data/portfolio.js';
 import { galleries } from './gallery-images.js';
 
 export const additionalProjects = [
   {
-    id: 'school-21',
-    title: 'Передвижная инсталляция «Школа 21» для Сбера',
-    place: 'Москва',
-    date: 'Декабрь 2026',
-    hero: { file: 'portfolio/school-21.webp', alt: 'Объёмная цифра 21 и надпись «Школа» на чёрной платформе с логотипом Сбера', portrait: true },
-    description: 'Создали передвижную инсталляцию для «Школы 21» Сбера. Платформа на колёсах позволяет перемещать её между учебными и событийными площадками.',
+    ...projectSummaries.get('school-21'),
     sections: [
       {
         id: 'task',
@@ -59,12 +55,7 @@ export const additionalProjects = [
     ],
   },
   {
-    id: 'avgvst',
-    title: 'Комплексное световое оформление салона AVGVST',
-    place: 'Москва, Столешников переулок',
-    date: 'Декабрь 2025',
-    hero: { file: 'portfolio/avgvst.webp', alt: 'Световые ячейки в потолке торгового зала салона AVGVST' },
-    description: 'Разработали пять световых систем для салона, от ячеистого потолка торгового зала до лайтбоксов в VIP-зоне и мастерской.',
+    ...projectSummaries.get('avgvst'),
     sections: [
       {
         id: 'task',
@@ -119,12 +110,7 @@ export const additionalProjects = [
     ],
   },
   {
-    id: 'tearsof',
-    title: 'Оформление кофейни-бутика TearsOF',
-    place: 'Москва, Большая Никитская улица, 49',
-    date: 'Июнь 2024',
-    hero: { file: 'portfolio/tearsof.webp', alt: 'Торговый зал TearsOF со световыми коробами над витринами' },
-    description: 'Создали световое оформление кофейни-бутика с медиа-лайтбоксом над баром и подсветкой в духе VHS-эстетики бренда.',
+    ...projectSummaries.get('tearsof'),
     sections: [
       {
         id: 'task',
@@ -173,11 +159,7 @@ export const additionalProjects = [
     ],
   },
   {
-    id: 'liga-stavok-portal',
-    title: 'Медиаэкран-«Портал» для «Лиги Ставок»',
-    place: 'Москва, две локации',
-    hero: { file: 'portfolio/liga-stavok-portal.webp', alt: 'Круглый уличный медиаэкран «Портал» с зелёной контурной подсветкой', portrait: true },
-    description: 'Спроектировали и изготовили интерактивные «порталы» для «Лиги Ставок», объединившие две локации Москвы.',
+    ...projectSummaries.get('liga-stavok-portal'),
     sections: [
       {
         id: 'task',
