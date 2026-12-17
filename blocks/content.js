@@ -265,34 +265,13 @@ function renderClients({ data }) {
   </nav>`;
 }
 
-function deadlineChart(milestones) {
-  const percentage = value => Math.max(0, Math.min(100, Number(value) || 0));
-  return `<figure class="milestones" aria-label="Сроки этапов работы">
-    <ol class="milestones-plot">
-      ${milestones.map(({ label, duration, guideHeight, badgeHeight, color }) => `
-        <li class="milestone" style="--guide-height:${percentage(guideHeight)}%;--badge-height:${percentage(badgeHeight)}%">
-          <span class="milestone-label">${e(label)}</span>
-          <span class="milestone-duration milestone-duration--${e(color)}">${e(duration)}</span>
-        </li>`).join('')}
-    </ol>
-  </figure>`;
-}
-
 function renderGuarantees({ data }) {
   return `<div class="wrap">
-    ${heading(data.label, data.title)}
-    <div class="guarantee-grid">${data.cards.map(card => `
-      <article class="guarantee-card guarantee-card--${e(card.variant)}">
-        ${card.image ? picture(card.image, '', 'guarantee-photo') : ''}
-        ${card.tag ? `<span class="chip">${e(card.tag)}</span>` : ''}
-        <div class="guarantee-content">
-          ${card.metric ? `<p class="guarantee-metric">${e(card.metric)} <span>${e(card.unit)}</span></p>` : ''}
-          <h3>${e(card.title)}</h3>
-          ${card.text ? `<p>${e(card.text)}</p>` : ''}
-          ${card.details ? `<ul>${card.details.map(detail => `<li>${e(detail)}</li>`).join('')}</ul>` : ''}
-          ${card.note ? `<p class="guarantee-note">${e(card.note)}</p>` : ''}
-        </div>
-        ${card.milestones ? deadlineChart(card.milestones) : ''}
+    <h2 class="display-title">${e(data.title)}</h2>
+    <div class="guarantee-grid">${data.cards.map(({ value, title, text, contract }) => `
+      <article class="guarantee-card${contract ? ' guarantee-card--contract' : ''}">
+        <h3><span class="guarantee-value">${e(value)}</span> ${e(title)}</h3>
+        <p>${e(text)}</p>
       </article>`).join('')}
     </div>
   </div>`;
@@ -454,6 +433,10 @@ function renderArticles({ data }) {
   </div>`;
 }
 
+function renderSeoText({ data }) {
+  return `<p class="wrap">${e(data.text)}</p>`;
+}
+
 function renderContacts({ data, id }) {
   return `<div class="wrap contact-grid">
     <div class="contact-card">
@@ -491,5 +474,6 @@ export const contentBlocks = {
   partners: { render: renderPartners },
   team: { render: renderTeam, mount: mountTeam },
   articles: { render: renderArticles, mount: mountRail },
+  'seo-text': { render: renderSeoText },
   contacts: { render: renderContacts, mount: mountLeadDialog },
 };
