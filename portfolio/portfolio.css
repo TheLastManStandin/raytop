@@ -70,9 +70,29 @@
 .portfolio-case__solutions h3 { margin: 0; font-size: clamp(17px, 1.45vw, 21px); font-weight: 600; line-height: 1.2; text-transform: uppercase; }
 
 .portfolio-case__gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: clamp(16px, 2.2vw, 30px); }
-.portfolio-case__gallery--wide { grid-column: 1 / -1; margin-top: 0; }
 .portfolio-case__photo { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: clamp(10px, 1.3vw, 20px); object-fit: cover; background: #939393; }
-.portfolio-case__gallery--wide .portfolio-case__photo { aspect-ratio: 5 / 6; }
+
+.portfolio-gallery { grid-column: 1 / -1; min-width: 0; }
+.portfolio-gallery .rail-arrows { justify-content: flex-end; margin-bottom: 8px; }
+.portfolio-gallery .rail-arrow { min-width: 44px; min-height: 44px; }
+.portfolio-gallery__viewport { overflow: clip; touch-action: pan-y; }
+.portfolio-gallery__track {
+  --gallery-columns: 3;
+  --gallery-visible: min(var(--gallery-columns), var(--gallery-items));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--gallery-visible) - 1) * var(--gap)) / var(--gallery-visible));
+  gap: var(--gap);
+}
+.portfolio-gallery .portfolio-case__photo { aspect-ratio: 5 / 6; }
+
+@media (max-width: 920px) {
+  .portfolio-gallery__track { --gallery-columns: 2; }
+}
+
+@media (max-width: 650px) {
+  .portfolio-gallery__track { --gallery-columns: 1; }
+}
 
 .portfolio-case__video { width: min(100%, 288px); min-width: 0; margin: 0; }
 .portfolio-case__video video {
@@ -90,7 +110,7 @@
   .portfolio-case__section--video { grid-template-rows: auto 1fr; row-gap: clamp(16px, 2vw, 28px); }
   .portfolio-case__section--video .portfolio-case__body { grid-column: 2; grid-row: 1 / span 2; }
   .portfolio-case__video { grid-column: 1; grid-row: 2; }
-  .portfolio-case__section--video .portfolio-case__gallery--wide { margin-top: clamp(8px, 2vw, 28px); }
+  .portfolio-case__section--video .portfolio-gallery { margin-top: clamp(8px, 2vw, 28px); }
 }
 
 .portfolio-case__section--result {

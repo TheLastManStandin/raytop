@@ -1,3 +1,5 @@
+import { galleries } from './gallery-images.js';
+
 export const additionalProjects = [
   {
     id: 'school-21',
@@ -36,8 +38,8 @@ export const additionalProjects = [
           { file: 'portfolio/school-21-left.webp', alt: 'Белые пиксельные цифры и логотип Сбера на подиуме' },
           { file: 'portfolio/school-21-right.webp', alt: 'Инсталляция со стороны вертикальной надписи «Школа»' },
           { file: 'portfolio/school-21-platform.webp', alt: 'Угловой вид подиума и тыльной стороны конструкции' },
+          ...galleries['school-21'].solution,
         ],
-        wideGallery: true,
       },
       {
         id: 'installation',
@@ -92,8 +94,8 @@ export const additionalProjects = [
           { file: 'portfolio/avgvst-ceiling.webp', alt: 'Девять световых ячеек в потолке основного зала' },
           { file: 'portfolio/avgvst-round.webp', alt: 'Круглый лайтбокс в потолке дизайнерской мастерской' },
           { file: 'portfolio/avgvst-workshop.webp', alt: 'Круглый световой потолок над рабочим столом мастерской' },
+          ...galleries.avgvst.solution,
         ],
-        wideGallery: true,
       },
       {
         id: 'installation',
@@ -150,8 +152,8 @@ export const additionalProjects = [
           { file: 'portfolio/tearsof-bar.webp', alt: 'Световой короб с работающим медиаэкраном над барной стойкой во время монтажа' },
           { file: 'portfolio/tearsof-display.webp', alt: 'Световой короб с логотипом TearsOF над одеждой' },
           { file: 'portfolio/tearsof-canopy.webp', alt: 'Тёплый свет под козырьком входной группы' },
+          ...galleries.tearsof.solution,
         ],
-        wideGallery: true,
       },
       {
         id: 'installation',
@@ -200,8 +202,8 @@ export const additionalProjects = [
           { file: 'portfolio/liga-stavok-portal-central.webp', alt: 'Портал с включённым экраном и зелёной подсветкой у здания «Центральный»' },
           { file: 'portfolio/liga-stavok-portal-back.webp', alt: 'Обратная сторона портала со светящимся логотипом MEDIA BASKET' },
           { file: 'portfolio/liga-stavok-portal-contour.webp', alt: 'Зелёный свет по контуру портала и периметру основания' },
+          ...galleries['liga-stavok-portal'].solution,
         ],
-        wideGallery: true,
       },
       {
         id: 'installation',

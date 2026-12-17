@@ -1,4 +1,8 @@
 import { additionalProjects } from './additional-projects.js';
+import { galleries } from './gallery-images.js';
+
+const theatreGallery = galleries['ordynka-theatre'];
+const situationCenterGallery = galleries['moscow-situation-center'];
 
 export const projects = [
   {
@@ -20,7 +24,7 @@ export const projects = [
           'видимость вывески с улицы',
           'сжатые сроки до открытия театра после ремонта',
         ],
-        gallery: [null, null, null],
+        gallery: theatreGallery.task,
       },
       {
         id: 'solution',
@@ -45,8 +49,7 @@ export const projects = [
             description: 'Компактные световые кубы с буквой «О» ведут зрителя ко входу вдоль фасада.',
           },
         ],
-        gallery: [null, null, { file: 'portfolio/ordynka-theatre.webp', alt: 'Торцевая вывеска и сегменты RGB-подсветки козырька' }],
-        wideGallery: true,
+        gallery: theatreGallery.solution,
       },
       {
         id: 'installation',
@@ -92,7 +95,7 @@ export const projects = [
           'равномерность засветки на большой площади',
           'возможность точного управления освещением по протоколу DALI',
         ],
-        gallery: [null, null, null],
+        gallery: situationCenterGallery.task,
       },
       {
         id: 'solution',
@@ -118,8 +121,7 @@ export const projects = [
             ],
           },
         ],
-        gallery: [null, null, null],
-        wideGallery: true,
+        gallery: situationCenterGallery.solution,
       },
       {
         id: 'installation',

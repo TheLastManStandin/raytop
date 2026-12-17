@@ -3,6 +3,7 @@ import { mountHeader } from '../blocks/header.js';
 import { demoForm, mountDemoForm } from '../blocks/interactive.js';
 import { asset, escape, icon, picture } from '../blocks/shared.js';
 import { blocks } from '../data/page.js';
+import { mountPhotoCarousel, renderPhotoCarousel } from './gallery.js';
 import { projects } from './projects.js';
 
 function renderList(title, items) {
@@ -10,11 +11,9 @@ function renderList(title, items) {
     <ul class="portfolio-case__list">${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`;
 }
 
-function renderGallery(images, wide) {
-  return `<div class="portfolio-case__gallery${wide ? ' portfolio-case__gallery--wide' : ''}">
-    ${images.map(image => image
-      ? picture(image.file, image.alt, 'portfolio-case__photo')
-      : '<span class="portfolio-case__photo" aria-hidden="true"></span>').join('')}
+function renderGallery(images) {
+  return `<div class="portfolio-case__gallery">
+    ${images.map(({ file, alt }) => picture(file, alt, 'portfolio-case__photo')).join('')}
   </div>`;
 }
 
@@ -53,10 +52,10 @@ function renderSection(projectId, section) {
       ${section.note ? `<p>${escape(section.note)}</p>` : ''}
       ${section.facts ? `<dl class="portfolio-case__facts">${section.facts.map(fact => `
         <div><dt>${escape(fact.title)}</dt><dd>${escape(fact.description)}</dd></div>`).join('')}</dl>` : ''}
-      ${section.gallery && !section.wideGallery ? renderGallery(section.gallery, false) : ''}
+      ${section.gallery?.length && section.id !== 'solution' ? renderGallery(section.gallery) : ''}
     </div>
     ${section.videoCaption ? renderVideo(projectId, section.videoCaption) : ''}
-    ${section.gallery && section.wideGallery ? renderGallery(section.gallery, true) : ''}
+    ${section.gallery?.length && section.id === 'solution' ? renderPhotoCarousel(section.gallery) : ''}
   </section>`;
 }
 
@@ -120,6 +119,7 @@ if (project) {
   document.title = `${project.title} — RAYTOP`;
   document.querySelector('.skip-link').setAttribute('href', `portfolio/${project.id}/#content`);
   mountDemoForm(document.querySelector('[data-demo-form="portfolio-lead"]'), project.id);
+  document.querySelectorAll('[data-portfolio-gallery]').forEach(mountPhotoCarousel);
 }
 
 if (location.hash) {
