@@ -74,6 +74,25 @@
 .portfolio-case__photo { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: clamp(10px, 1.3vw, 20px); object-fit: cover; background: #939393; }
 .portfolio-case__gallery--wide .portfolio-case__photo { aspect-ratio: 5 / 6; }
 
+.portfolio-case__video { width: min(100%, 288px); min-width: 0; margin: 0; }
+.portfolio-case__video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  border-radius: clamp(10px, 1.3vw, 20px);
+  background: var(--ink);
+}
+.portfolio-case__video figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+@media (min-width: 721px) {
+  .portfolio-case__section--video { grid-template-rows: auto 1fr; row-gap: clamp(16px, 2vw, 28px); }
+  .portfolio-case__section--video .portfolio-case__body { grid-column: 2; grid-row: 1 / span 2; }
+  .portfolio-case__video { grid-column: 1; grid-row: 2; }
+  .portfolio-case__section--video .portfolio-case__gallery--wide { margin-top: clamp(8px, 2vw, 28px); }
+}
+
 .portfolio-case__section--result {
   padding: clamp(20px, 3vw, 42px);
   border: 0;
@@ -106,6 +125,7 @@
   .portfolio-page__projects, .portfolio-contact { grid-template-columns: minmax(0, 1fr); }
   .portfolio-case__section { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .portfolio-case__gallery { gap: 8px; }
+  .portfolio-case__video { justify-self: center; }
   .portfolio-hero { min-height: 530px; }
   .portfolio-hero::after { background: linear-gradient(180deg, #000d, #0009 57%, transparent 83%); }
   .portfolio-hero__content { padding-bottom: 30px; }

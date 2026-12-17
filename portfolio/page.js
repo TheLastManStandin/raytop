@@ -1,7 +1,7 @@
 import { renderFooter } from '../blocks/content.js';
 import { mountHeader } from '../blocks/header.js';
 import { demoForm, mountDemoForm } from '../blocks/interactive.js';
-import { escape, icon, picture } from '../blocks/shared.js';
+import { asset, escape, icon, picture } from '../blocks/shared.js';
 import { blocks } from '../data/page.js';
 import { projects } from './projects.js';
 
@@ -18,9 +18,25 @@ function renderGallery(images, wide) {
   </div>`;
 }
 
+function renderVideo(projectId, caption) {
+  const media = escape(asset(`portfolio/${projectId}`));
+  const captionId = `${escape(projectId)}-video-caption`;
+  return `<figure class="portfolio-case__video">
+    <video width="288" height="512" controls playsinline preload="none" tabindex="0"
+      poster="${media}-poster.webp" aria-labelledby="${captionId}">
+      <source src="${media}.mp4" type="video/mp4">
+      <a href="${media}.mp4">Открыть видео</a>
+    </video>
+    <figcaption id="${captionId}">${escape(caption)}</figcaption>
+  </figure>`;
+}
+
 function renderSection(projectId, section) {
   const id = `${projectId}-${section.id}`;
-  return `<section class="portfolio-case__section${section.facts ? ' portfolio-case__section--result' : ''}" aria-labelledby="${escape(id)}">
+  const classes = ['portfolio-case__section'];
+  if (section.facts) classes.push('portfolio-case__section--result');
+  if (section.videoCaption) classes.push('portfolio-case__section--video');
+  return `<section class="${classes.join(' ')}" aria-labelledby="${escape(id)}">
     <h2 id="${escape(id)}" class="portfolio-case__heading">${escape(section.title)}</h2>
     <div class="portfolio-case__body">
       <p class="portfolio-case__intro">${escape(section.intro)}</p>
@@ -39,6 +55,7 @@ function renderSection(projectId, section) {
         <div><dt>${escape(fact.title)}</dt><dd>${escape(fact.description)}</dd></div>`).join('')}</dl>` : ''}
       ${section.gallery && !section.wideGallery ? renderGallery(section.gallery, false) : ''}
     </div>
+    ${section.videoCaption ? renderVideo(projectId, section.videoCaption) : ''}
     ${section.gallery && section.wideGallery ? renderGallery(section.gallery, true) : ''}
   </section>`;
 }
