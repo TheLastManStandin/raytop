@@ -5,7 +5,7 @@ import { mountLeadDialog, renderLeadDialog } from './interactive.js';
 import { mountPhotoStrip, renderPhotoStrip } from './photo-strip.js';
 import { mountTeam, renderTeam } from './team.js';
 import {
-  contact, footerDocuments, footerLinks, footerProducts, headerLinks,
+  contact, footerDocuments, footerLinks, footerProducts,
 } from '../data/page.js';
 
 const e = escape;
@@ -28,60 +28,6 @@ function brand(visible) {
 
 const anchorLinks = (links, visible) => links.filter(([, id]) => visible.has(id))
   .map(([label, id]) => `<a href="#${e(id)}">${e(label)}</a>`).join('');
-
-export function renderHeader(visible) {
-  return `<header class="site-header wrap">
-    ${brand(visible)}
-    <div class="header-address"><span>${e(contact.address)}</span><span>Ежедневно с 9:00 до 19:00</span></div>
-    <nav id="site-nav" class="site-nav" aria-label="Главная навигация">${anchorLinks(headerLinks, visible)}</nav>
-    ${social()}
-    <a class="header-phone" href="tel:${e(contact.telephone)}" aria-label="Позвонить ${e(contact.phone)}">${icon('phone')}<span>${e(contact.phone)}</span></a>
-    <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
-      <span></span><span></span><span class="visually-hidden">Меню</span>
-    </button>
-  </header>`;
-}
-
-export function mountHeader(root) {
-  const button = root.querySelector('.menu-toggle');
-  const menu = root.querySelector('.site-nav');
-  const close = () => button.setAttribute('aria-expanded', 'false');
-  button.addEventListener('click', () => {
-    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') === 'false'));
-  });
-  menu.addEventListener('click', event => { if (event.target.closest('a')) close(); });
-  root.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
-      close();
-      button.focus();
-    }
-  });
-
-  const viewport = document.scrollingElement;
-  const touch = matchMedia('(pointer: coarse)');
-  let extremeY = Math.max(0, viewport.scrollTop);
-  let hidden = false;
-  window.addEventListener('scroll', () => {
-    const maxY = viewport.scrollHeight - viewport.clientHeight;
-    const y = Math.max(0, Math.min(viewport.scrollTop, maxY));
-    const threshold = touch.matches ? 24 : 8;
-    if (y === 0) {
-      hidden = false;
-      extremeY = 0;
-      root.removeAttribute('data-hidden');
-      return;
-    }
-
-    // Measure a reversal from the furthest position reached, including short gestures.
-    extremeY = hidden ? Math.max(extremeY, y) : Math.min(extremeY, y);
-    if (Math.abs(y - extremeY) < threshold) return;
-
-    hidden = !hidden;
-    extremeY = y;
-    root.toggleAttribute('data-hidden', hidden);
-    if (hidden) close();
-  }, { passive: true });
-}
 
 function footerColumn(title, links) {
   return `<div class="footer-column"><h3>${e(title)}</h3>${links}</div>`;
@@ -267,7 +213,7 @@ function renderClients({ data }) {
 
 function renderGuarantees({ data }) {
   return `<div class="wrap">
-    <h2 class="display-title">${e(data.title)}</h2>
+    <h2 class="eyebrow">${e(data.title)}</h2>
     <div class="guarantee-grid">${data.cards.map(({ value, title, text, contract }) => `
       <article class="guarantee-card${contract ? ' guarantee-card--contract' : ''}">
         <h3><span class="guarantee-value">${e(value)}</span> ${e(title)}</h3>

@@ -1,4 +1,5 @@
-import { mountHeader, renderFooter, renderHeader } from '../blocks/content.js';
+import { renderFooter } from '../blocks/content.js';
+import { mountHeader } from '../blocks/header.js';
 import { demoForm, mountDemoForm } from '../blocks/interactive.js';
 import { escape, icon, picture } from '../blocks/shared.js';
 import { blocks } from '../data/page.js';
@@ -94,15 +95,8 @@ const prefix = new URL('portfolio/', document.baseURI).pathname;
 const slug = location.pathname.startsWith(prefix) ? location.pathname.slice(prefix.length).split('/')[0] : '';
 const project = projects.find(item => item.id === slug);
 const visibleIds = new Set(blocks.filter(block => block.visible !== false).map(block => block.id));
-const header = document.querySelector('#header');
-header.innerHTML = renderHeader(visibleIds);
 document.querySelector('#footer').innerHTML = renderFooter(visibleIds);
-
-for (const link of document.querySelectorAll('#header a[href="#portfolio"], #header a[href="portfolio/"]')) {
-  link.setAttribute('href', 'portfolio/');
-  link.setAttribute('aria-current', project ? 'location' : 'page');
-}
-mountHeader(header);
+mountHeader(document.querySelector('#header'), visibleIds, { portfolioCurrent: project ? 'location' : 'page' });
 
 document.querySelector('#content').innerHTML = project ? renderCase(project) : renderPortfolio();
 if (project) {

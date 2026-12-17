@@ -1,5 +1,6 @@
 import { blocks } from './data/page.js';
-import { contentBlocks, mountHeader, renderFooter, renderHeader } from './blocks/content.js';
+import { contentBlocks, renderFooter } from './blocks/content.js';
+import { mountHeader } from './blocks/header.js';
 import { mountAccordion, mountPrice, renderAccordion, renderPrice } from './blocks/interactive.js';
 import { mountMap, renderMap } from './blocks/map.js';
 import { mountLight, renderLight } from './blocks/light.js';
@@ -24,9 +25,8 @@ document.addEventListener('error', event => {
   image.classList.add('image-unavailable');
 }, true);
 
-header.innerHTML = renderHeader(visibleIds);
 footer.innerHTML = renderFooter(visibleIds);
-mountHeader(header);
+mountHeader(header, visibleIds);
 
 for (const block of visibleBlocks) {
   const { render, mount } = registry[block.type];

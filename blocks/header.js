@@ -1,0 +1,129 @@
+import { contact, headerLinks } from '../data/page.js';
+import { asset, escape, icon } from './shared.js';
+
+const homeSection = id => `./#${id}`;
+
+function renderMenuLink(label, href, current) {
+  return `<a href="${escape(href)}"${current ? ` aria-current="${escape(current)}"` : ''}>${escape(label)}</a>`;
+}
+
+function renderSection(entry, visible, portfolioCurrent) {
+  if (!entry.items) return `<li class="site-nav__item">${renderMenuLink(entry.label, entry.href ?? homeSection(entry.id),
+    entry.id === 'portfolio' ? portfolioCurrent : '')}</li>`;
+
+  const panel = `site-nav-${entry.id}`;
+  return `<li class="site-nav__item">
+    <button type="button" class="site-nav__toggle" data-dropdown aria-controls="${panel}" aria-expanded="false">
+      ${escape(entry.label)}<span class="site-nav__chevron" aria-hidden="true"></span>
+    </button>
+    <div id="${panel}" class="site-subnav" hidden>
+      ${renderMenuLink(entry.overview, homeSection(entry.id))}
+      <ul class="site-subnav__list">
+        ${entry.items.filter(item => !item.section || visible.has(item.section))
+          .map(item => `<li>${renderMenuLink(item.label, item.href ?? homeSection(item.section))}</li>`).join('')}
+      </ul>
+    </div>
+  </li>`;
+}
+
+function renderHeader(visible, portfolioCurrent) {
+  const address = `<span>${escape(contact.address)}</span><span>Ежедневно с 9:00 до 19:00</span>`;
+  const messengers = `<div class="social-links">
+    <a href="${escape(contact.telegram)}" aria-label="Telegram">${icon('telegram')}</a>
+    ${contact.max
+      ? `<a href="${escape(contact.max)}" aria-label="MAX">${icon('messenger')}</a>`
+      : `<span class="header-messenger-unavailable" role="img" aria-label="MAX пока недоступен" title="MAX пока недоступен">${icon('messenger')}</span>`}
+  </div>`;
+  return `<header class="site-header wrap">
+    <a class="brand" href="${visible.has('hero') ? homeSection('hero') : './'}" aria-label="Raytop — главная"><img src="${asset('mark.svg')}" alt="" width="24" height="24">RAYTOP</a>
+    <div class="header-address">${address}</div>
+    <nav id="site-nav" class="site-nav" aria-label="Главная навигация">
+      <ul class="site-nav__list">${headerLinks.filter(item => item.href || visible.has(item.id))
+        .map(item => renderSection(item, visible, portfolioCurrent)).join('')}</ul>
+      <div class="site-nav__contacts"><div class="header-address">${address}</div>${messengers}</div>
+    </nav>
+    ${messengers}
+    <a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>
+    <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+      <span></span><span></span><span class="visually-hidden">Меню</span>
+    </button>
+  </header>`;
+}
+
+export function mountHeader(root, visible, { portfolioCurrent } = {}) {
+  root.innerHTML = renderHeader(visible, portfolioCurrent);
+  const mobile = matchMedia('(max-width: 1400px)');
+  const menuButton = root.querySelector('.menu-toggle');
+  const nav = root.querySelector('.site-nav');
+  const dropdowns = [...nav.querySelectorAll('[data-dropdown]')];
+  const isExpanded = button => button.getAttribute('aria-expanded') === 'true';
+  const panelOf = button => root.querySelector(`#${button.getAttribute('aria-controls')}`);
+
+  const setExpanded = (button, expanded) => {
+    button.setAttribute('aria-expanded', String(expanded));
+    panelOf(button).hidden = !expanded;
+  };
+  const closeDropdowns = () => dropdowns.forEach(button => setExpanded(button, false));
+  const closeMenu = () => {
+    menuButton.setAttribute('aria-expanded', 'false');
+    closeDropdowns();
+  };
+
+  menuButton.addEventListener('click', () => {
+    if (isExpanded(menuButton)) closeMenu();
+    else {
+      menuButton.setAttribute('aria-expanded', 'true');
+      nav.querySelector('.site-nav__item > :is(a, button)')?.focus();
+    }
+  });
+  dropdowns.forEach(button => button.addEventListener('click', () => {
+    const expanded = !isExpanded(button);
+    closeDropdowns();
+    if (expanded) setExpanded(button, true);
+  }));
+
+  root.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+  });
+  root.addEventListener('focusout', event => {
+    if (event.relatedTarget && !root.contains(event.relatedTarget)) closeMenu();
+  });
+  mobile.addEventListener('change', closeMenu);
+  root.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const dropdown = dropdowns.find(isExpanded);
+    const opener = dropdown || (isExpanded(menuButton) ? menuButton : null);
+    if (!opener) return;
+    event.preventDefault();
+    if (dropdown) closeDropdowns();
+    else closeMenu();
+    opener.focus();
+  });
+
+  const viewport = document.scrollingElement;
+  const touch = matchMedia('(pointer: coarse)');
+  let extremeY = Math.max(0, viewport.scrollTop);
+  let hidden = false;
+  window.addEventListener('scroll', () => {
+    const maxY = viewport.scrollHeight - viewport.clientHeight;
+    const y = Math.max(0, Math.min(viewport.scrollTop, maxY));
+    if (y === 0 || isExpanded(menuButton) || dropdowns.some(isExpanded)) {
+      hidden = false;
+      extremeY = y;
+      root.removeAttribute('data-hidden');
+      return;
+    }
+
+    // Measure a reversal from the furthest position reached, including short gestures.
+    extremeY = hidden ? Math.max(extremeY, y) : Math.min(extremeY, y);
+    const threshold = touch.matches ? 24 : 8;
+    if (Math.abs(y - extremeY) < threshold) return;
+
+    hidden = !hidden;
+    extremeY = y;
+    root.toggleAttribute('data-hidden', hidden);
+  }, { passive: true });
+}

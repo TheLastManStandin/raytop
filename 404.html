@@ -23,11 +23,19 @@
 </head>
 <body class="error-page">
   <noscript><div><img src="https://mc.yandex.ru/watch/114999630" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+  <div id="header"></div>
   <main class="error-content">
     <a class="brand" href="./" aria-label="Raytop — главная"><img src="assets/mark.svg" alt="" width="24" height="24">RAYTOP</a>
     <p class="error-code">404</p>
     <h1>Страница не найдена</h1>
     <a class="button button--yellow" href="./">Вернуться на главную</a>
   </main>
+  <script type="module">
+    import { mountHeader } from './blocks/header.js';
+    import { blocks } from './data/page.js';
+
+    const visibleIds = new Set(blocks.filter(block => block.visible !== false).map(block => block.id));
+    mountHeader(document.querySelector('#header'), visibleIds);
+  </script>
 </body>
 </html>

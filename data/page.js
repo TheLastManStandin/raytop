@@ -11,12 +11,8 @@ export const contact = {
   telephone: '+79950005522',
   email: 'signspro@mail.ru',
   telegram: 'https://t.me/raytopru',
+  max: null,
 };
-
-export const headerLinks = [
-  ['Продукция', 'products'], ['Портфолио', 'portfolio'], ['Услуги', 'services'],
-  ['Блог', 'articles'], ['Сотрудничество', 'partners'], ['Контакты', 'contacts'],
-];
 
 export const footerLinks = [
   ['Продукция', 'products'], ['Услуги', 'services'], ['Портфолио проектов', 'portfolio'],
@@ -79,6 +75,33 @@ const fullServices = [
   },
 ];
 
+export const headerLinks = [
+  {
+    id: 'products', label: 'Продукция', overview: 'Вся продукция', items: [
+      { label: 'Вывески', href: `${catalog}/svetilniki/` },
+      { label: 'Лайтбоксы', href: `${catalog}/lightbox/` },
+      { label: 'Световые буквы', href: `${catalog}/obiem-bukvi/` },
+      { label: 'Световые короба', href: `${catalog}/panel-kronstein/` },
+      { label: 'Арт-объекты', href: `${catalog}/art-object/` },
+      { label: 'Крышные установки', href: `${catalog}/krish-ustanovki/` },
+      { label: 'Световые потолки', section: 'products' },
+    ],
+  },
+  { id: 'portfolio', label: 'Портфолио', href: 'portfolio/' },
+  { id: 'services', label: 'Услуги' },
+  { id: 'articles', label: 'Экспертные статьи' },
+  { id: 'partners', label: 'Сотрудничество' },
+  {
+    id: 'about', label: 'О компании', overview: 'О производстве', items: [
+      { label: 'Как мы работаем', section: 'process' },
+      { label: 'Команда', section: 'team' },
+      { label: 'Наши клиенты', section: 'clients' },
+      { label: 'Отзывы', section: 'reviews' },
+    ],
+  },
+  { id: 'contacts', label: 'Контакты' },
+];
+
 export const blocks = [
   {
     id: 'hero', type: 'hero', data: {
@@ -101,8 +124,8 @@ export const blocks = [
         { value: '500+', title: 'клиентов', text: 'Работаем с архитекторами, девелоперами и коммерческими сетями.' },
         { value: '3000+', title: 'проектов', text: 'От вывесок до световых потолков, арт-объектов и медиафасадов.' },
         {
-          value: 'За каждый день', title: 'Неустойка за просрочку',
-          text: 'Размер и условия — уточнить у заказчика.',
+          value: '1–5%', title: 'Неустойка за просрочку',
+          text: 'За каждый день задержки. Условия фиксируем в договоре.',
           contract: true,
         },
       ],
