@@ -1,3 +1,5 @@
+import { additionalProjects } from './additional-projects.js';
+
 export const projects = [
   {
     id: 'ordynka-theatre',
@@ -141,4 +143,5 @@ export const projects = [
       },
     ],
   },
+  ...additionalProjects,
 ];

@@ -1,7 +1,9 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderArticlesPage } from './articles/render.mjs';
 import { escape } from './blocks/shared.js';
+import { articles } from './data/articles.js';
 import { projects } from './portfolio/projects.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -36,6 +38,16 @@ for (const name of ['index.html', '404.html', 'portfolio/index.html']) {
       await writeFile(join(directory, 'index.html'), projectHtml);
     }
   }
+}
+
+const articlesOutput = join(output, 'articles');
+await mkdir(articlesOutput);
+for (const name of ['articles.css', 'page.js']) await cp(join(root, 'articles', name), join(articlesOutput, name));
+await writeFile(join(articlesOutput, 'index.html'), await renderArticlesPage('', `${basePath}/`));
+for (const { slug } of articles) {
+  const directory = join(articlesOutput, slug);
+  await mkdir(directory);
+  await writeFile(join(directory, 'index.html'), await renderArticlesPage(slug, `${basePath}/`));
 }
 
 await writeFile(join(output, '.nojekyll'), '');

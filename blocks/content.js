@@ -26,8 +26,8 @@ function brand(visible) {
   return `<a class="brand" href="#${visible.has('hero') ? 'hero' : 'content'}" aria-label="Raytop — главная"><img src="${asset('mark.svg')}" alt="" width="24" height="24">RAYTOP</a>`;
 }
 
-const anchorLinks = (links, visible) => links.filter(([, id]) => visible.has(id))
-  .map(([label, id]) => `<a href="#${e(id)}">${e(label)}</a>`).join('');
+const anchorLinks = (links, visible) => links.filter(([, id, href]) => href || visible.has(id))
+  .map(([label, id, href]) => `<a href="${e(href ?? `#${id}`)}">${e(label)}</a>`).join('');
 
 function footerColumn(title, links) {
   return `<div class="footer-column"><h3>${e(title)}</h3>${links}</div>`;
@@ -372,7 +372,7 @@ function renderArticles({ data }) {
   return `<div class="wrap">
     <header class="block-heading"><h2>${e(data.title)}</h2>${arrows('Листать статьи')}</header>
     <div class="rail article-rail" data-rail data-wrap-fit aria-label="Экспертные статьи">
-      ${data.items.map(item => `<a class="article-card" href="${placeholderLink}">
+      ${data.items.map(item => `<a class="article-card" href="${e(item.url ?? placeholderLink)}">
         ${picture(item.image)}<div><h3>${e(item.title)}</h3>${icon('diagonal')}</div>
       </a>`).join('')}
     </div>

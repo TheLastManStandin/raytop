@@ -17,7 +17,7 @@ export const contact = {
 export const footerLinks = [
   ['Продукция', 'products'], ['Услуги', 'services'], ['Портфолио проектов', 'portfolio'],
   ['О производстве и цехе', 'about'], ['Стать партнёром', 'partners'],
-  ['Экспертные статьи', 'articles'], ['Калькулятор стоимости', 'price'],
+  ['Экспертные статьи', 'articles', 'articles/'], ['Калькулятор стоимости', 'price'],
 ];
 
 export const footerProducts = [
@@ -89,7 +89,7 @@ export const headerLinks = [
   },
   { id: 'portfolio', label: 'Портфолио', href: 'portfolio/' },
   { id: 'services', label: 'Услуги' },
-  { id: 'articles', label: 'Экспертные статьи' },
+  { id: 'articles', label: 'Экспертные статьи', href: 'articles/' },
   { id: 'partners', label: 'Сотрудничество' },
   {
     id: 'about', label: 'О компании', overview: 'О производстве', items: [
@@ -325,6 +325,14 @@ export const blocks = [
         {
           name: 'Дмитрий Санников', role: 'Руководитель монтажных\nработ', image: 'team-dmitry.webp',
           bio: 'Отвечает за установку конструкций любой сложности на объектах'
+        },
+        {
+          name: 'Анжелика Трофимова', role: 'Дизайнер-визуализатор', image: 'team-anzhelika.webp',
+          bio: 'Превращаю идеи клиентов в точные чертежи для производства. Разрабатываю дизайн-проекты и 3D-модели.',
+        },
+        {
+          name: 'Елена Светличная', role: 'Маркетолог', image: 'team-elena.webp',
+          bio: 'Отвечаю за формирование спроса и продвижение компании на рынке световых решений.',
         },
       ],
     },

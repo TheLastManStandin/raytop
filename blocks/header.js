@@ -7,9 +7,9 @@ function renderMenuLink(label, href, current) {
   return `<a href="${escape(href)}"${current ? ` aria-current="${escape(current)}"` : ''}>${escape(label)}</a>`;
 }
 
-function renderSection(entry, visible, portfolioCurrent) {
+function renderSection(entry, visible, current) {
   if (!entry.items) return `<li class="site-nav__item">${renderMenuLink(entry.label, entry.href ?? homeSection(entry.id),
-    entry.id === 'portfolio' ? portfolioCurrent : '')}</li>`;
+    current[entry.id])}</li>`;
 
   const panel = `site-nav-${entry.id}`;
   return `<li class="site-nav__item">
@@ -30,7 +30,8 @@ function renderSection(entry, visible, portfolioCurrent) {
   </li>`;
 }
 
-function renderHeader(visible, portfolioCurrent) {
+export function renderHeader(visible, { portfolioCurrent, articlesCurrent } = {}) {
+  const current = { portfolio: portfolioCurrent, articles: articlesCurrent };
   const address = `<span>${escape(contact.address)}</span><span>Ежедневно с 9:00 до 19:00</span>`;
   const phone = `<a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>`;
   const messengers = `<div class="social-links">
@@ -44,7 +45,7 @@ function renderHeader(visible, portfolioCurrent) {
     <div class="header-address">${address}</div>
     <nav id="site-nav" class="site-nav" aria-label="Главная навигация">
       <ul class="site-nav__list">${headerLinks.filter(item => item.href || visible.has(item.id))
-        .map(item => renderSection(item, visible, portfolioCurrent)).join('')}</ul>
+        .map(item => renderSection(item, visible, current)).join('')}</ul>
       <div class="site-nav__contacts"><div class="header-address">${address}</div>${phone}${messengers}</div>
     </nav>
     ${messengers}
@@ -55,8 +56,8 @@ function renderHeader(visible, portfolioCurrent) {
   </header>`;
 }
 
-export function mountHeader(root, visible, { portfolioCurrent } = {}) {
-  root.innerHTML = renderHeader(visible, portfolioCurrent);
+export function mountHeader(root, visible, current) {
+  if (!root.firstElementChild) root.innerHTML = renderHeader(visible, current);
   const menuButton = root.querySelector('.menu-toggle');
   const nav = root.querySelector('.site-nav');
   const firstItem = nav.querySelector('.site-nav__item > :is(a, button)');

@@ -2,12 +2,13 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { articleSlug, renderArticlesPage } from './articles/render.mjs';
 import { projects } from './portfolio/projects.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? '127.0.0.1';
-const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css']);
+const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css', '/articles/articles.css', '/articles/page.js']);
 const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'vendor']);
 const portfolioRoutes = new Set(['portfolio', ...projects.map(project => `portfolio/${project.id}`)]);
 const types = {
@@ -49,6 +50,25 @@ const server = http.createServer(async (request, response) => {
   } catch {
     response.writeHead(400).end();
     return;
+  }
+
+  const slug = articleSlug(pathname);
+  if (slug !== null) {
+    let html;
+    try {
+      html = await renderArticlesPage(slug);
+    } catch {
+      response.writeHead(500).end();
+      return;
+    }
+    if (html) {
+      response.writeHead(200, {
+        'Content-Type': types['.html'],
+        'Content-Length': Buffer.byteLength(html),
+        'X-Content-Type-Options': 'nosniff',
+      }).end(request.method === 'HEAD' ? undefined : html);
+      return;
+    }
   }
 
   const relative = publicPath(pathname);

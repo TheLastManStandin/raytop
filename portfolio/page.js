@@ -60,13 +60,13 @@ function renderPortfolio() {
 
 function renderCase(project) {
   return `<article class="portfolio-detail" data-portfolio-case="${escape(project.id)}">
-    <header class="portfolio-hero">
+    <header class="portfolio-hero${project.hero.portrait ? ' portfolio-hero--portrait' : ''}">
       ${picture(project.hero.file, project.hero.alt, 'portfolio-hero__photo', true)}
       <div class="portfolio-hero__content wrap">
         <nav class="portfolio-hero__breadcrumb" aria-label="Хлебные крошки">
           <a href="./">Главная</a><span aria-hidden="true">/</span><a href="portfolio/">Портфолио</a>
         </nav>
-        <p class="eyebrow">${escape(project.place)} · ${escape(project.date)}</p>
+        <p class="eyebrow">${escape(project.place)}${project.date ? ` <span class="portfolio-hero__date">· ${escape(project.date)}</span>` : ''}</p>
         <h1 class="display-title">${escape(project.title)}</h1>
       </div>
     </header>
