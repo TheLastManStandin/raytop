@@ -39,4 +39,4 @@ export const portfolioItems = [
   },
 ];
 
-export const articleItems = articles.map(({ title, image, homepageImage, url }) => ({ title, image: homepageImage ?? image, url }));
+export const articleItems = articles.map(({ title, image, url }) => ({ title, image, url }));
