@@ -49,6 +49,17 @@
 | Неоновые вывески на заказ | [1440](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1820) | [390](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1821) |
 | Таблички из алюминия | [1440](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1822) | [390](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1823) |
 
+## Общие компоненты в Figma
+
+Калькулятор, заявку и отзывы редактируем в [основном разделе «Компоненты»](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=62-176).
+В [«Продукция / Быстрый просмотр»](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1715)
+остаются только окна быстрого просмотра и выбора материала.
+
+- В [калькуляторе](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=98-3807) свойство «Проверка сметы» включаем только [на главной](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=7-1130). Под общей частью с настройками, ценой и формой связи появляются разделитель и белый блок с загрузкой файла.
+- В каталоге выбираем вариант без проверки сметы для [десктопа](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=98-3723) или [телефона](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=98-3725). В «Вывесках» на каждой ширине проверяем, что все десять кнопок расчёта передают в калькулятор выбранный вид вывески.
+- Форма [«Оставить заявку»](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=98-3875) общая для световых потолков, неоновых вывесок и алюминиевых табличек. При изменении формы проверяем, что в ней сохранился выбор с конкретной страницы.
+- [Отзывы](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=64-2561) в «Продукции» и «Вывесках» повторяют оформление главной. В мобильной карусели видны две карточки. После правок проверяем также варианты «О компании» в том же наборе.
+
 ## Мобильная сетка
 
 На ширине 390 пикселей повторяющиеся карточки на обоих шаблонах второго уровня,
