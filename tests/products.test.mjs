@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { blocks } from '../data/page.js';
+import { renderPrice } from '../blocks/interactive.js';
 import { photoPositions } from '../products/images.js';
 import { byId, products } from '../products/catalog.js';
 import { findProduct, renderProductPage } from '../products/render.mjs';
@@ -30,6 +31,8 @@ test('Карточки главной и каталог используют о�
 });
 
 test('Структура каталога и прямые ссылки во всех шаблонах', () => {
+  const homePrice = renderPrice(blocks.find(block => block.id === 'price'));
+  assert.doesNotMatch(homePrice, /name="telegram"/);
   assert.deepEqual([1, 2, 3, 4].map(level => products.filter(p => p.level === level).length), [1, 14, 73, 1]);
   assert.equal(new Set(products.map(product => product.url)).size, products.length);
   assert.equal(new Set(products.map(product => product.intro)).size, products.length);
@@ -60,6 +63,7 @@ test('Структура каталога и прямые ссылки во вс
       assert.ok(body.includes('href="' + link.url + '"'), url + ' → ' + link.url);
     }
     assert.ok(!body.includes('rt-price__audit'), url);
+    assert.equal(body.includes('name="telegram"'), body.includes('rt-price__calculation'), url);
     for (const [, href] of body.matchAll(/href="(products\/[^"#]*)/g)) {
       assert.ok(findProduct('/' + href), url + ' → ' + href);
     }
@@ -78,6 +82,34 @@ test('Выбор конструкции, галерея и заявка на п�
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
   const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  async function checkTelegram() {
+    const form = 'document.querySelector("#price form")';
+    const channel = value => evaluate(`(() => {
+      const select = ${form}.elements.channel;
+      select.value = ${JSON.stringify(value)};
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    const hidden = () => evaluate(`!${form}.elements.telegram.getClientRects().length && !new FormData(${form}).has("telegram")`);
+    assert(await hidden());
+    await channel('Telegram');
+    assert(await evaluate(`${form}.elements.telegram.getClientRects().length && !${form}.elements.telegram.disabled`));
+    await evaluate(`${form}.elements.telegram.value = "@example"`);
+    assert.equal(await evaluate(`new FormData(${form}).get("telegram")`), '@example');
+    for (const other of ['Телефон', 'WhatsApp', '']) {
+      await channel(other);
+      assert(await hidden());
+      await channel('Telegram');
+    }
+    await evaluate(`(() => {
+      const { name, phone, telegram } = ${form}.elements;
+      name.value = 'Тест';
+      phone.value = '+7 (999) 123-45-67';
+      telegram.value = '@example';
+      ${form}.requestSubmit();
+    })()`);
+    assert(await hidden());
+    assert.equal(await evaluate(`${form}.elements.telegram.value`), '');
+  }
   async function open(id, selector) {
     const url = new URL(byId.get(id).url, base).href;
     if (selector) await click(selector);
@@ -93,7 +125,9 @@ test('Выбор конструкции, галерея и заявка на п�
     const mobile = width === 390;
     await send('Emulation.setDeviceMetricsOverride', { width, height: mobile ? 844 : 900, mobile, deviceScaleFactor: 1 });
     await open(3);
+    await checkTelegram();
     await open(4, '#signs a');
+    await checkTelegram();
     assert.equal(await evaluate('document.querySelectorAll("#purposes a").length'), 23);
     await click('[data-price-choice="6"]');
     assert.equal(await evaluate('document.querySelector("[data-price-construction]").value'), '6');

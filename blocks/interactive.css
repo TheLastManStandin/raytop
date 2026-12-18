@@ -269,6 +269,10 @@
   line-height: 1.2;
 }
 
+.rt-demo-form__field[hidden] {
+  display: none;
+}
+
 .rt-demo-form__control {
   box-sizing: border-box;
   width: 100%;
@@ -357,6 +361,11 @@
   align-self: start;
   margin-top: calc(1.2em + 5px);
   width: 100%;
+}
+
+.rt-price__calculation .rt-demo-form:has([name="telegram"]:not(:disabled)) .rt-demo-form__submit {
+  grid-column: 1 / -1;
+  margin-top: 0;
 }
 
 .rt-demo-form__note {

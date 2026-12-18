@@ -24,7 +24,7 @@ function renderField(field, autofocus = false) {
       }).join('')}</div>
     </fieldset>`;
   }
-  const inputAttributes = `name="${escape(name)}" data-demo-control${required ? ' required' : ''}${autofocus ? ' autofocus' : ''}`;
+  const inputAttributes = `name="${escape(name)}" data-demo-control${required ? ' required' : ''}${autofocus ? ' autofocus' : ''}${field.disabled ? ' disabled' : ''}`;
   if (type === 'checkbox') {
     return `<div class="rt-demo-form__field rt-demo-form__consent">
       <label><input type="checkbox" ${inputAttributes}><span>${escape(label)}</span></label>
@@ -51,7 +51,7 @@ function renderField(field, autofocus = false) {
   } else {
     input = `<input class="rt-demo-form__control" type="${escape(type)}" ${inputAttributes}${textAttributes}>`;
   }
-  return `<div class="rt-demo-form__field">
+  return `<div class="rt-demo-form__field"${field.hidden ? ' hidden' : ''}>
     <label>
       <span>${escape(label)}</span>
       ${input}
