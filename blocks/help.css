@@ -1,0 +1,20 @@
+.expert-section-links ul { margin: 0; padding: 0; list-style: none; }
+.expert-help h2 { font-size: clamp(25px, 2.6vw, 38px); text-transform: uppercase; letter-spacing: -.05em; }
+.expert-help p { margin-top: 10px; line-height: 1.4; }
+.expert-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.expert-actions .button { min-height: 50px; font-size: 15px; text-transform: none; }
+.expert-actions .button--white { color: var(--ink); background: var(--paper); }
+.expert-contact__bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(25px, 3.3vw, 48px); margin-top: clamp(54px, 6.7vw, 96px); }
+.expert-section-links ul { border-top: 1px solid var(--expert-line, #dedede); }
+.expert-section-links a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: clamp(64px, 5.5vw, 79px); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--expert-line, #dedede); font-size: clamp(23px, 2.22vw, 32px); letter-spacing: -.035em; }
+.expert-section-links svg { flex: none; width: clamp(24px, 2.22vw, 32px); height: auto; }
+.expert-section-links a:hover { text-decoration: underline; }
+.expert-help { display: flex; align-items: flex-start; flex-direction: column; min-height: 100%; padding: clamp(20px, 2.8vw, 38px); border-radius: var(--radius); background: var(--shade); }
+.expert-help p { max-width: 45ch; margin-bottom: clamp(25px, 4vw, 57px); color: var(--muted); font-size: clamp(15px, 1.25vw, 18px); }
+.expert-help .expert-actions { margin-top: auto; }
+
+@media (max-width: 760px) {
+  .expert-contact__bottom { grid-template-columns: minmax(0, 1fr); }
+  .expert-actions { flex-direction: column; align-items: stretch; width: 100%; gap: 10px; }
+  .expert-actions .button { width: 100%; }
+}

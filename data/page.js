@@ -3,6 +3,7 @@ import { clients, companyStats, foundingYear, guarantees } from './company.js';
 import { contacts } from './contact.js';
 import { faq } from './faq.js';
 import { homeLayout } from './home-layout.js';
+import { partnerReward } from './partnership.js';
 import { portfolioItems } from './portfolio.js';
 import { reviews } from './reviews.js';
 import { team } from './team.js';
@@ -185,7 +186,7 @@ const content = {
     text: 'Подключаемся на этапе идеи и помогаем воплотить ваш замысел в свете с учётом архитектуры, задач бизнеса и бюджета.',
     muted: 'Среди наших работ — лайтбоксы для Единого ситуационного центра стройкомплекса Москвы, светильники для КДЦ РУДН, световые потолки для AVGVST и частных интерьеров.',
     cards: [
-      { title: 'До 25% партнёрам', text: 'Размер агентского вознаграждения обсуждаем по проекту.', variant: 'gradient' },
+      { title: `До ${partnerReward}% партнёрам`, text: 'Размер агентского вознаграждения обсуждаем по проекту.', variant: 'gradient' },
       { title: 'От эскиза к монтажу', text: 'Подбираем материалы и подсветку, готовим образцы и продумываем крепления.', variant: 'dark', image: 'partner.webp' },
       { title: 'Приоритет в производстве', text: 'Учитываем партнёрский статус при планировании загрузки цеха.', tag: 'Условия' },
       { title: 'Работаем через вас', text: 'Сохраняем ваше авторство и конфиденциальность при работе с заказчиком.' },

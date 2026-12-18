@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { renderFooter } from '../blocks/footer.js';
-import { renderLeadDialog } from '../blocks/forms.js';
+import { renderSiteHelp } from '../blocks/help.js';
 import { renderHeader } from '../blocks/header.js';
 import { escape, icon, link, picture } from '../blocks/shared.js';
 import { articles } from '../data/articles.js';
@@ -11,11 +11,6 @@ const label = 'Экспертные статьи';
 const catalogUrl = 'articles/';
 const introduction = 'Как выбрать вывеску, сравнить сметы и спланировать освещение до начала ремонта. Делимся опытом производства и монтажа.';
 const bySlug = new Map(articles.map(article => [article.slug, article]));
-const siteLinks = [
-  ['Услуги', './#services'], ['Для бизнеса', './#industries'],
-  ['Портфолио', 'portfolio/'], ['Контакты', './#contacts'],
-];
-
 function breadcrumbs(article) {
   return `<nav class="expert-breadcrumb" aria-label="Хлебные крошки">
     <ol><li><a href="./">Главная</a></li>
@@ -58,20 +53,7 @@ function renderContact() {
         ${link('Рассчитать стоимость', estimate, 'white', false)}
       </div>
     </section>
-    <div class="expert-contact__bottom">
-      <nav class="expert-section-links" aria-label="Разделы сайта"><ul>
-        ${siteLinks.map(([name, href]) => `<li><a href="${href}">${name}${icon('diagonal')}</a></li>`).join('')}
-      </ul></nav>
-      <section class="expert-help" aria-labelledby="expert-help-title">
-        <h2 id="expert-help-title">Поможем с выбором</h2>
-        <p>Расскажите о задаче и бюджете. Предложим варианты конструкции и рассчитаем стоимость.</p>
-        <div class="expert-actions">
-          ${link('Рассчитать стоимость', estimate, 'yellow')}
-          <a class="button button--white" data-callback href="./#contacts">Заказать звонок</a>
-        </div>
-        ${renderLeadDialog({ id: 'expert-callback', title: 'Заказать звонок' })}
-      </section>
-    </div>
+    ${renderSiteHelp()}
   </div>`;
 }
 
@@ -154,6 +136,7 @@ export async function renderArticlesPage(slug = '', base = '/') {
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="blocks/interactive.css">
+  <link rel="stylesheet" href="blocks/help.css">
   <link rel="stylesheet" href="articles/articles.css">
   <script type="module" src="articles/page.js"></script>
 </head>

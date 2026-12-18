@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? '127.0.0.1';
 const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css', '/articles/articles.css', '/articles/page.js']);
-const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'vendor']);
+const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'company', 'vendor']);
 const portfolioRoutes = new Set(['portfolio', ...projects.map(project => projectUrl(project.id).slice(0, -1))]);
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -32,6 +32,8 @@ const types = {
 
 function publicPath(pathname) {
   if (pathname === '/') return 'index.html';
+  const companyPage = pathname.match(/^\/(about|cooperation)(?:\/(?:index\.html)?)?$/);
+  if (companyPage) return companyPage[1] + '/index.html';
   if (portfolioRoutes.has(pathname.slice(1).replace(/\/(?:index\.html)?$/, ''))) return 'portfolio/index.html';
   if (publicFiles.has(pathname)) return pathname.slice(1);
   const parts = pathname.slice(1).split('/');

@@ -8,6 +8,7 @@ const icons = {
   diagonal: '<path d="M5 19 19 5M8 5h11v11"/>',
   left: '<path d="M23 12H2m8-8-8 8 8 8"/>',
   right: '<path d="M1 12h21m-8-8 8 8-8 8"/>',
+  download: '<path d="M12 2v13m-5-5 5 5 5-5M4 17v4h16v-4"/>',
   play: '<path d="m9 5 12 7-12 7z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M8 5v14m8-14v14" stroke-width="2.5"/>',
   volume: '<path d="M12 5 7 9H3v6h4l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',

@@ -12,6 +12,18 @@ export function choice(option) {
 
 function renderField(field, autofocus = false) {
   const { name, label = name, type = 'text', placeholder, required = false } = field;
+  if (type === 'radio') {
+    return `<fieldset class="rt-demo-form__radio">
+      <legend>${escape(label)}</legend>
+      <div>${field.options.map(option => {
+        const { value, label } = choice(option);
+        return `<label class="rt-demo-form__radio-choice">
+          <input type="radio" name="${escape(name)}" value="${escape(value)}"${value === field.value ? ' checked' : ''}>
+          <span>${escape(label)}</span>
+        </label>`;
+      }).join('')}</div>
+    </fieldset>`;
+  }
   const inputAttributes = `name="${escape(name)}" data-demo-control${required ? ' required' : ''}${autofocus ? ' autofocus' : ''}`;
   const textAttributes = ` placeholder="${escape(placeholder)}"${field.autocomplete ? ` autocomplete="${escape(field.autocomplete)}"` : ''}`;
   let input;
@@ -38,6 +50,7 @@ function renderField(field, autofocus = false) {
       <span>${escape(label)}</span>
       ${input}
     </label>
+    ${field.hint ? `<small class="rt-demo-form__hint">${escape(field.hint)}</small>` : ''}
     <span class="rt-demo-form__error" data-demo-error hidden></span>
   </div>`;
 }

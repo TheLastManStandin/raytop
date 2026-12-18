@@ -1,4 +1,5 @@
 export const foundingYear = 2013;
+export const warrantyMonths = 12;
 
 export const companyStats = [
   { value: '13+', title: 'лет на рынке', text: `Работаем с ${foundingYear} года.` },

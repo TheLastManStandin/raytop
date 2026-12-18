@@ -11,11 +11,12 @@ const registry = {
   light: { render: renderLight, mount: mountLight },
 };
 
-export function mountSections(root, sections) {
-  const visible = sections.filter(section => section.visible !== false && Object.hasOwn(registry, section.type));
+export function mountSections(root, sections, pageRegistry = {}) {
+  const renderers = { ...registry, ...pageRegistry };
+  const visible = sections.filter(section => section.visible !== false && Object.hasOwn(renderers, section.type));
   const visibleIds = new Set(visible.map(section => section.id));
   for (const block of visible) {
-    const { render, mount } = registry[block.type];
+    const { render, mount } = renderers[block.type];
     const section = root.ownerDocument.createElement('section');
     section.id = block.id;
     section.className = `block block--${block.type}`;

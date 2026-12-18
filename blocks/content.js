@@ -163,7 +163,7 @@ function mountServices(root, { data }) {
 }
 
 function renderClients({ data }) {
-  return `<nav class="wrap clients-line" aria-label="Сайты клиентов Raytop">
+  return `${data.title ? `<h2 class="wrap clients-title">${e(data.title)}</h2>` : ''}<nav class="wrap clients-line" aria-label="Сайты клиентов Raytop">
     ${data.items.map(({ name, logo, url }) => `<a class="client-sign" href="${e(url)}" target="_blank" rel="noopener">
       ${picture(logo, name)}
     </a>`).join('')}
@@ -266,7 +266,7 @@ function renderPortfolio({ data }) {
 function renderReviews({ data, id }) {
   return `<div class="wrap">
     <header class="block-heading">
-      <div><p class="eyebrow">${e(data.label)}</p><h2 class="review-heading">${e(data.title)} <span class="muted">${e(data.muted)}</span></h2></div>
+      <div>${data.label ? `<p class="eyebrow">${e(data.label)}</p>` : ''}<h2 class="review-heading">${e(data.title)}${data.muted ? ` <span class="muted">${e(data.muted)}</span>` : ''}</h2></div>
       ${arrows('Листать отзывы')}
     </header>
     <div class="rail reviews-rail" data-rail data-wrap-fit aria-label="Отзывы клиентов">
@@ -323,7 +323,7 @@ function renderPartners({ data }) {
         <div><h3>${e(card.title)}</h3><p>${e(card.text)}</p></div>
       </article>`).join('')}
     </div>
-    <div class="partner-cta"><p>${e(data.prompt)}</p>${link('Узнать подробности', placeholderLink)}</div>
+    <div class="partner-cta"><p>${e(data.prompt)}</p>${link('Узнать подробности', 'cooperation/')}</div>
   </div>`;
 }
 
