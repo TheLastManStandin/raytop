@@ -20,7 +20,7 @@ function renderSection(entry, visible, current) {
     <div id="${panel}" class="site-subnav" inert>
       <div class="site-subnav__clip">
         <div class="site-subnav__content">
-          ${renderMenuLink(entry.overview, homeSection(entry.id))}
+          ${renderMenuLink(entry.overview, entry.href ?? homeSection(entry.id), current[entry.id])}
           <ul class="site-subnav__list">
             ${entry.items.filter(item => !item.section || visible.has(item.section))
               .map(item => `<li>${renderMenuLink(item.label, item.href ?? homeSection(item.section))}</li>`).join('')}
@@ -31,8 +31,8 @@ function renderSection(entry, visible, current) {
   </li>`;
 }
 
-export function renderHeader(visible, { portfolioCurrent, articlesCurrent, contactsCurrent } = {}) {
-  const current = { portfolio: portfolioCurrent, articles: articlesCurrent, contacts: contactsCurrent };
+export function renderHeader(visible, { portfolioCurrent, articlesCurrent, contactsCurrent, productsCurrent } = {}) {
+  const current = { products: productsCurrent, portfolio: portfolioCurrent, articles: articlesCurrent, contacts: contactsCurrent };
   const address = `<span>${escape(contact.address)}</span><span>${escape(contact.dailyHours)}</span>`;
   const phone = `<a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>`;
   const messengers = `<div class="social-links">

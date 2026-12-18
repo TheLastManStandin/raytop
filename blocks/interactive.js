@@ -82,6 +82,14 @@ function priceData(data = {}) {
 function priceChoices(id, key, group) {
   const options = group.options.map(choice);
   const selected = options.find(option => String(option.value) === String(group.value)) ?? options[0];
+  if (group.select) {
+    return `<label class="rt-price__card">
+      <span class="rt-price__caption">${escape(group.label)}</span>
+      <select class="rt-price__construction" data-price-construction name="${escape(id)}-${key}">
+        ${options.map(option => `<option value="${escape(option.value)}"${option === selected ? ' selected' : ''}>${escape(option.label)}</option>`).join('')}
+      </select>
+    </label>`;
+  }
   return `<fieldset class="rt-price__card">
     <legend class="rt-interactive-legend">${escape(group.label)}</legend>
     <div class="rt-price__caption" aria-hidden="true">${escape(group.label)}</div>
@@ -136,7 +144,7 @@ export function renderPrice(block) {
         <h2>${escape(data.title)}</h2>
         <p>${escape(data.description)}</p>
       </header>
-      <div class="rt-price__grid">
+      <div class="rt-price__grid" inert>
         <div class="rt-price__settings">
           ${priceChoices(id, 'construction', data.construction)}
           <fieldset class="rt-price__card">
@@ -166,13 +174,13 @@ export function renderPrice(block) {
           </div>
         </div>
       </div>
-      <div class="rt-price__audit">
+      ${data.showAudit === false ? '' : `<div class="rt-price__audit">
         <div>
           <h3>${escape(audit.title)}</h3>
           <p>${escape(audit.description)}</p>
         </div>
         ${demoForm({ ...audit, kind: 'audit', fields: [...fields, attachment] })}
-      </div>
+      </div>`}
     </div>
   </div>`;
 }
@@ -207,6 +215,7 @@ export function mountPrice(root, block) {
   for (const form of price.querySelectorAll('[data-demo-form]')) {
     mountDemoForm(form, `${block.id}-${form.dataset.demoForm}`);
   }
+  price.querySelector('.rt-price__grid').inert = false;
 }
 
 export function renderAccordion({ id, data = {} }) {

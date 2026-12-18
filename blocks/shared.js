@@ -26,9 +26,10 @@ export function link(label, href, variant = 'black', arrow = true) {
   return `<a class="button button--${escape(variant)}" href="${escape(href)}">${escape(label)}${arrow ? icon('diagonal') : ''}</a>`;
 }
 
-export function picture(file, alt = '', className = '', eager = false) {
+export function picture(file, alt = '', className = '', eager = false, position) {
   if (!file) return `<span class="image-fallback ${escape(className)}" aria-hidden="true"></span>`;
-  return `<img class="${escape(className)}" src="${escape(asset(file))}" alt="${escape(alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+  const crop = position ? ` style="object-position:${escape(position)}"` : '';
+  return `<img class="${escape(className)}"${crop} src="${escape(asset(file))}" alt="${escape(alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
 }
 
 export function arrows(label) {

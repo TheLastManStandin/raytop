@@ -1,20 +1,16 @@
-const catalog = 'https://ray-top.ru';
+import { productLinks } from './product-links.js';
 const unavailable = '404.html';
 
 export const footerLinks = [
-  ['Продукция', 'products'], ['Услуги', 'services'], ['Портфолио проектов', 'portfolio'],
+  ['Продукция', 'products', productLinks.get(3).url], ['Услуги', 'services'], ['Портфолио проектов', 'portfolio'],
   ['О производстве и цехе', 'about'], ['Стать партнёром', 'partners'],
   ['Экспертные статьи', 'articles', 'articles/'], ['Калькулятор стоимости', 'price'],
   ['Контакты', 'contacts', 'contacts/'],
 ];
 
-export const footerProducts = [
-  ['Вывески', '/svetilniki/'], ['Лайтбоксы', '/lightbox/'], ['Световые буквы', '/obiem-bukvi/'],
-  ['Светильники', '/svetilniki/'], ['Арт-объекты', '/art-object/'], ['Крышные установки', '/krish-ustanovki/'],
-  ['Объёмные буквы', '/obiem-bukvi/'], ['Панель-кронштейны', '/panel-kronstein/'],
-  ['Интерьерные вывески', '/svetilniki/'], ['Линейные светильники', '/svetilniki/'], ['Световые потолки', '/shop/'],
-  ['Подсветка', '/svetilniki/'], ['Контурная подсветка', '/obiem-bukvi/'],
-].map(([label, path]) => [label, catalog + path]);
+export const footerProducts = [...productLinks.values()]
+  .filter(item => item.id !== 3)
+  .map(({ title, url }) => [title, url]);
 
 export const footerDocuments = [
   'Политика конфиденциальности', 'Пользовательское соглашение', 'Согласие на обработку данных',
@@ -22,15 +18,11 @@ export const footerDocuments = [
 
 export const headerLinks = [
   {
-    id: 'products', label: 'Продукция', overview: 'Вся продукция', items: [
-      { label: 'Вывески', href: `${catalog}/svetilniki/` },
-      { label: 'Лайтбоксы', href: `${catalog}/lightbox/` },
-      { label: 'Световые буквы', href: `${catalog}/obiem-bukvi/` },
-      { label: 'Световые короба', href: `${catalog}/panel-kronstein/` },
-      { label: 'Арт-объекты', href: `${catalog}/art-object/` },
-      { label: 'Крышные установки', href: `${catalog}/krish-ustanovki/` },
-      { label: 'Световые потолки', section: 'products' },
-    ],
+    id: 'products', label: 'Продукция', overview: 'Вся продукция', href: productLinks.get(3).url,
+    items: [4, 39, 48, 60, 66, 67, 90].map(id => {
+      const { title, url } = productLinks.get(id);
+      return { label: title, href: url };
+    }),
   },
   { id: 'portfolio', label: 'Портфолио', href: 'portfolio/' },
   { id: 'services', label: 'Услуги' },

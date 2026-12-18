@@ -656,3 +656,17 @@
   outline: 2px solid #d64545;
   outline-offset: 2px;
 }
+
+.rt-price__construction {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 11px 14px;
+  border: 1px solid #666;
+  border-radius: 12px;
+  color: #fff;
+  background: #222;
+  font: inherit;
+  text-overflow: ellipsis;
+}

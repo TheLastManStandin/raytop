@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderArticlesPage } from './articles/render.mjs';
 import { renderContactsPage } from './contacts/render.mjs';
+import { products } from './products/catalog.js';
+import { renderProductPage } from './products/render.mjs';
 import { escape } from './blocks/shared.js';
 import { articles } from './data/articles.js';
 import { projectUrl } from './data/portfolio.js';
@@ -56,6 +58,17 @@ const contactsOutput = join(output, 'contacts');
 await mkdir(contactsOutput);
 for (const name of ['contacts.css', 'page.js']) await cp(join(root, 'contacts', name), join(contactsOutput, name));
 await writeFile(join(contactsOutput, 'index.html'), await renderContactsPage(`${basePath}/`));
+
+const productsOutput = join(output, 'products');
+await mkdir(productsOutput);
+for (const name of ['products.css', 'page.js', 'shared-page.js']) {
+  await cp(join(root, 'products', name), join(productsOutput, name));
+}
+for (const product of products) {
+  const directory = join(output, product.url);
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'index.html'), renderProductPage(product, `${basePath}/`));
+}
 
 await writeFile(join(output, '.nojekyll'), '');
 console.log(`GitHub Pages artifact: dist/ → ${basePath}/`);

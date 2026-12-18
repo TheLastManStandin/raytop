@@ -257,9 +257,10 @@ function renderPortfolio({ data }) {
     <h2 class="display-title">${e(data.title)}</h2>
     <div class="portfolio-grid">${data.items.map(item => `
       <a class="case-card${item.image ? '' : ' case-card--text'}" href="${e(item.url ?? placeholderLink)}">
-        ${item.image ? picture(item.image) : ''}
+        ${item.image ? picture(item.image, '', '', false, item.position) : ''}
         <div><h3>${e(item.title)}</h3><p>${e(item.text)}</p>${icon('diagonal')}</div>
       </a>`).join('')}</div>
+    ${data.more ? `<div class="portfolio-more">${link('Все проекты', data.more, 'white')}</div>` : ''}
   </div>`;
 }
 

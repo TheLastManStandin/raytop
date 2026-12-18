@@ -1,3 +1,5 @@
+import { productLinks } from './product-links.js';
+
 export const articles = [
   {
     slug: 'effective-sign',
@@ -8,7 +10,7 @@ export const articles = [
     description: 'Как понять, успеет ли прохожий прочитать название? Разбираем на примерах, как работают размер букв, контраст и угол обзора.',
     words: 1197,
     related: ['sign-estimate', 'sign-before-production', 'comfortable-lighting'],
-    links: [['Виды вывесок', './#products'], ['Работы Raytop', 'portfolio/']],
+    links: [['Виды вывесок', productLinks.get(4).url], ['Работы Raytop', 'portfolio/']],
   },
   {
     slug: 'sign-estimate',
