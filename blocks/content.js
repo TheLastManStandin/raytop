@@ -118,46 +118,97 @@ function renderServices({ data }) {
   return `<div class="wrap">
     ${heading(data.label, data.title, data.muted)}
     <div class="service-list">
-      ${data.items.map((item, index) => `<button type="button" class="service-row" data-service="${index}">
+      ${data.items.map((item, index) => `<button type="button" class="service-row${index === 0 ? ' is-active' : ''}" data-service="${index}">
         <span class="service-title">${e(item.title)}</span>
-        ${picture(item.image, '', 'service-picture')}
         <span class="service-text">${e(item.text)}</span>
         ${icon('diagonal', 'service-arrow')}
       </button>`).join('')}
+      ${data.items.length ? `<div class="service-frame" data-service-frame aria-hidden="true">
+        ${data.items.map((item, index) => `<div class="service-frame__slide${index === 0 ? ' is-current' : ''}" data-service-picture="${index}">${picture(item.image, '', 'service-picture', false, item.position)}</div>`).join('')}
+      </div>` : ''}
     </div>
   </div>`;
 }
 
 function mountServices(root, { data }) {
+  const list = root.querySelector('.service-list');
   const rows = [...root.querySelectorAll('[data-service]')];
-  let active = -1;
+  const frame = root.querySelector('[data-service-frame]');
+  if (!frame) return;
+  const slides = [...frame.querySelectorAll('[data-service-picture]')];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const rotation = 7 * Math.PI / 180;
+  let active = 0;
   let pending = false;
+
   function paint() {
     pending = false;
-    const threshold = window.innerHeight * 0.6;
-    let nearest = 0;
-    let distance = Number.POSITIVE_INFINITY;
-    rows.forEach((row, index) => {
+    const threshold = window.innerHeight / 2;
+    const bounds = list.getBoundingClientRect();
+    const centers = rows.map(row => {
       const area = row.getBoundingClientRect();
-      const delta = Math.abs(area.top + area.height / 2 - threshold);
-      if (delta < distance) {
-        nearest = index;
-        distance = delta;
-      }
+      return area.top + area.height / 2;
     });
-    if (nearest === active) return;
-    rows[active]?.classList.remove('is-active');
-    rows[nearest]?.classList.add('is-active');
-    active = nearest;
+
+    // The frame follows the viewport centre only between the second and penultimate rows.
+    const inset = centers.length >= 3 ? 1 : 0;
+    const first = centers[inset];
+    const last = centers[centers.length - 1 - inset];
+    const center = Math.min(last, Math.max(first, threshold));
+    const halfHeight = Math.min(first - bounds.top, bounds.bottom - last);
+    const maxHeight = (2 * halfHeight - frame.offsetWidth * Math.sin(rotation)) / Math.cos(rotation);
+    frame.style.setProperty('--service-frame-center', `${center - bounds.top}px`);
+    frame.style.setProperty('--service-frame-max-height', `${Math.max(1, maxHeight)}px`);
+
+    // Image progress uses all row centres, independently of the position clamp.
+    // Browser scroll offsets are rounded to device pixels. Snap within one CSS pixel
+    // so a row exactly at the viewport centre always displays its complete photo.
+    const imageCenter = centers.find(value => Math.abs(value - threshold) < 1) ?? threshold;
+    const upper = centers.findIndex(value => value > imageCenter);
+    const current = upper === -1 ? centers.length - 1 : Math.max(0, upper - 1);
+    const next = Math.min(current + 1, centers.length - 1);
+    const progress = current === next ? 0 : Math.max(0, Math.min(1, (imageCenter - centers[current]) / (centers[next] - centers[current])));
+    const nearest = progress < 0.5 ? current : next;
+
+    if (nearest !== active) {
+      rows[active].classList.remove('is-active');
+      rows[nearest].classList.add('is-active');
+      active = nearest;
+    }
+    const base = motion.matches ? nearest : current;
+    const reveal = !motion.matches && current !== next && progress > 0;
+    slides.forEach((slide, index) => {
+      slide.classList.toggle('is-current', index === base);
+      slide.classList.toggle('is-next', reveal && index === next);
+    });
+    frame.style.setProperty('--service-reveal', `${(1 - progress) * 100}%`);
   }
-  window.addEventListener('scroll', () => {
+
+  function schedule() {
     if (!pending) {
       pending = true;
       requestAnimationFrame(paint);
     }
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  motion.addEventListener('change', schedule);
+  const resize = new ResizeObserver(schedule);
+  resize.observe(list);
+  rows.forEach(row => resize.observe(row));
+
+  const preload = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    for (const image of frame.querySelectorAll('img')) {
+      image.loading = 'eager';
+      image.decode().catch(() => {});
+    }
+    preload.disconnect();
+  }, { rootMargin: '800px 0px' });
+  preload.observe(list);
+
   rows.forEach((row, index) => {
-    row.addEventListener('click', () => inform(`Подробнее об услуге «${data.items[index].title}» — скоро.`));
+    row.addEventListener('click', () => inform(`Подробнее об услуге «${data.items[index].title.replaceAll('\u00ad', '')}» — скоро.`));
   });
   paint();
 }
