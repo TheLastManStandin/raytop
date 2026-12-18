@@ -101,7 +101,16 @@ const content = {
     ],
   },
   'photo-strip': {
-    items: ['case-tears.webp', 'map-farsh.webp', 'map-rudn.webp', 'case-bar.webp'],
+    items: [
+      'photo-strip/savoy.webp',
+      'photo-strip/metro.webp',
+      'photo-strip/found.webp',
+      'photo-strip/lime.webp',
+      'photo-strip/elma.webp',
+      'photo-strip/lepim-i-varim.webp',
+      'photo-strip/office-lights.webp',
+      'photo-strip/illuminated-ceiling.webp',
+    ],
     note: 'Работаем с любыми объектами: от закрытых клубов до промышленных производств',
   },
   industries: {
