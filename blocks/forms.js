@@ -12,7 +12,25 @@ export function choice(option) {
 
 function renderField(field, autofocus = false) {
   const { name, label = name, type = 'text', placeholder, required = false } = field;
+  if (type === 'radio') {
+    return `<fieldset class="rt-demo-form__radio">
+      <legend>${escape(label)}</legend>
+      <div>${field.options.map(option => {
+        const { value, label } = choice(option);
+        return `<label class="rt-demo-form__radio-choice">
+          <input type="radio" name="${escape(name)}" value="${escape(value)}"${value === field.value ? ' checked' : ''}>
+          <span>${escape(label)}</span>
+        </label>`;
+      }).join('')}</div>
+    </fieldset>`;
+  }
   const inputAttributes = `name="${escape(name)}" data-demo-control${required ? ' required' : ''}${autofocus ? ' autofocus' : ''}`;
+  if (type === 'checkbox') {
+    return `<div class="rt-demo-form__field rt-demo-form__consent">
+      <label><input type="checkbox" ${inputAttributes}><span>${escape(label)}</span></label>
+      <span class="rt-demo-form__error" data-demo-error hidden></span>
+    </div>`;
+  }
   const textAttributes = ` placeholder="${escape(placeholder)}"${field.autocomplete ? ` autocomplete="${escape(field.autocomplete)}"` : ''}`;
   let input;
   if (type === 'select') {
@@ -42,10 +60,10 @@ function renderField(field, autofocus = false) {
   </div>`;
 }
 
-export function demoForm({ kind, fields, button, success, autofocus = false }) {
+export function demoForm({ kind, fields, button, success, autofocus = false, arrow = true }) {
   return `<form class="rt-demo-form" data-demo-form="${escape(kind)}" data-demo-success="${escape(success)}" novalidate>
     ${fields.map((field, index) => renderField(field, autofocus && index === 0)).join('')}
-    <button class="button button--black rt-demo-form__submit" type="submit">${escape(button)}${icon('diagonal')}</button>
+    <button class="button button--black rt-demo-form__submit" type="submit">${escape(button)}${arrow ? icon('diagonal') : ''}</button>
     <p class="rt-demo-form__note">${demoNote}</p>
   </form>`;
 }
@@ -54,6 +72,7 @@ function fieldError(input) {
   if (input.validity.valueMissing || (input.name === 'name' && input.required && !input.value.trim())) {
     if (input.name === 'name') return 'Введите имя.';
     if (input.type === 'tel') return 'Введите телефон.';
+    if (input.type === 'checkbox') return 'Подтвердите согласие.';
     return 'Заполните это поле.';
   }
   if (input.type === 'tel' && input.value) {

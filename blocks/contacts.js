@@ -1,10 +1,12 @@
 import { renderLeadDialog } from './forms.js';
-import { escape as e, icon, picture, placeholderLink } from './shared.js';
+import { escape as e, icon, picture } from './shared.js';
 
 export function renderContactSocialLinks(contact) {
   return `<div class="social-links">
     <a href="${e(contact.telegram)}" aria-label="Telegram">${icon('telegram')}</a>
-    <a href="${e(contact.max ?? placeholderLink)}" aria-label="${contact.max ? 'MAX' : 'Мессенджер'}">${icon('messenger')}</a>
+    ${contact.max
+      ? `<a href="${e(contact.max)}" aria-label="MAX">${icon('messenger')}</a>`
+      : `<span class="header-messenger-unavailable" role="img" aria-label="MAX пока недоступен" title="MAX пока недоступен">${icon('messenger')}</span>`}
   </div>`;
 }
 

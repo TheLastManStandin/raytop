@@ -594,3 +594,65 @@
     appearance: auto;
   }
 }
+
+.rt-demo-form__radio {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+
+.rt-demo-form__radio legend {
+  padding: 0;
+  margin-bottom: 12px;
+}
+
+.rt-demo-form__radio > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rt-demo-form__radio-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 8px 17px;
+  border-radius: 999px;
+  background: #353535;
+  color: #fff;
+  cursor: pointer;
+}
+
+.rt-demo-form__radio-choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.rt-demo-form__radio-choice:has(:checked) {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.rt-demo-form__radio-choice:has(:focus-visible) {
+  outline: 3px solid #6c56ff;
+  outline-offset: 3px;
+}
+
+.rt-demo-form__consent label {
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.rt-demo-form__consent input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--yellow);
+}
+
+.rt-demo-form__consent input[aria-invalid="true"] {
+  outline: 2px solid #d64545;
+  outline-offset: 2px;
+}

@@ -31,8 +31,8 @@ function renderSection(entry, visible, current) {
   </li>`;
 }
 
-export function renderHeader(visible, { portfolioCurrent, articlesCurrent } = {}) {
-  const current = { portfolio: portfolioCurrent, articles: articlesCurrent };
+export function renderHeader(visible, { portfolioCurrent, articlesCurrent, contactsCurrent } = {}) {
+  const current = { portfolio: portfolioCurrent, articles: articlesCurrent, contacts: contactsCurrent };
   const address = `<span>${escape(contact.address)}</span><span>${escape(contact.dailyHours)}</span>`;
   const phone = `<a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>`;
   const messengers = `<div class="social-links">

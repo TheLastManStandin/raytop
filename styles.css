@@ -99,7 +99,7 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 .site-nav__item { position: relative; }
 .site-nav__item > a, .site-nav__toggle { display: flex; min-height: 36px; align-items: center; gap: 7px; white-space: nowrap; }
 .site-nav__toggle { padding: 0; border: 0; color: inherit; background: transparent; }
-.site-nav a:hover, .site-nav a[aria-current], .site-nav__toggle:hover, .site-nav__toggle[aria-expanded="true"], .footer a:hover { color: var(--yellow); }
+.site-nav a:hover, .site-nav a[aria-current], .site-nav__toggle:hover, .site-nav__toggle[aria-expanded="true"], .footer a:hover, .footer a[aria-current] { color: var(--yellow); }
 .site-nav__chevron { width: 7px; height: 7px; border-right: 1px solid; border-bottom: 1px solid; transform: translateY(-2px) rotate(45deg); }
 .site-nav__toggle[aria-expanded="true"] .site-nav__chevron { transform: translateY(2px) rotate(225deg); }
 .site-subnav {

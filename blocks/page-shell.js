@@ -5,7 +5,7 @@ import { mountHeader } from './header.js';
 export function mountPageShell(current) {
   const header = document.querySelector('#header');
   const footer = document.querySelector('#footer');
-  if (footer && !footer.firstElementChild) footer.innerHTML = renderFooter(homeSectionIds);
+  if (footer && !footer.firstElementChild) footer.innerHTML = renderFooter(homeSectionIds, current);
   if (header) mountHeader(header, homeSectionIds, current);
 }
 

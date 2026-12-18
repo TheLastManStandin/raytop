@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderArticlesPage } from './articles/render.mjs';
+import { renderContactsPage } from './contacts/render.mjs';
 import { escape } from './blocks/shared.js';
 import { articles } from './data/articles.js';
 import { projectUrl } from './data/portfolio.js';
@@ -50,6 +51,11 @@ for (const { slug } of articles) {
   await mkdir(directory);
   await writeFile(join(directory, 'index.html'), await renderArticlesPage(slug, `${basePath}/`));
 }
+
+const contactsOutput = join(output, 'contacts');
+await mkdir(contactsOutput);
+for (const name of ['contacts.css', 'page.js']) await cp(join(root, 'contacts', name), join(contactsOutput, name));
+await writeFile(join(contactsOutput, 'index.html'), await renderContactsPage(`${basePath}/`));
 
 await writeFile(join(output, '.nojekyll'), '');
 console.log(`GitHub Pages artifact: dist/ → ${basePath}/`);

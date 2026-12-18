@@ -13,7 +13,7 @@ const introduction = 'Как выбрать вывеску, сравнить с�
 const bySlug = new Map(articles.map(article => [article.slug, article]));
 const siteLinks = [
   ['Услуги', './#services'], ['Для бизнеса', './#industries'],
-  ['Портфолио', 'portfolio/'], ['Контакты', './#contacts'],
+  ['Портфолио', 'portfolio/'], ['Контакты', 'contacts/'],
 ];
 
 function breadcrumbs(article) {
@@ -67,7 +67,7 @@ function renderContact() {
         <p>Расскажите о задаче и бюджете. Предложим варианты конструкции и рассчитаем стоимость.</p>
         <div class="expert-actions">
           ${link('Рассчитать стоимость', estimate, 'yellow')}
-          <a class="button button--white" data-callback href="./#contacts">Заказать звонок</a>
+          <a class="button button--white" data-callback href="contacts/#callback">Заказать звонок</a>
         </div>
         ${renderLeadDialog({ id: 'expert-callback', title: 'Заказать звонок' })}
       </section>

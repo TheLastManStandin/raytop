@@ -5,6 +5,7 @@ export const footerLinks = [
   ['Продукция', 'products'], ['Услуги', 'services'], ['Портфолио проектов', 'portfolio'],
   ['О производстве и цехе', 'about'], ['Стать партнёром', 'partners'],
   ['Экспертные статьи', 'articles', 'articles/'], ['Калькулятор стоимости', 'price'],
+  ['Контакты', 'contacts', 'contacts/'],
 ];
 
 export const footerProducts = [
@@ -43,5 +44,5 @@ export const headerLinks = [
       { label: 'Отзывы', section: 'reviews' },
     ],
   },
-  { id: 'contacts', label: 'Контакты' },
+  { id: 'contacts', label: 'Контакты', href: 'contacts/' },
 ];

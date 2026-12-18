@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articleSlug, renderArticlesPage } from './articles/render.mjs';
+import { contactsPagePath, renderContactsPage } from './contacts/render.mjs';
 import { projectUrl } from './data/portfolio.js';
 import { projects } from './portfolio/projects.js';
 
@@ -10,7 +11,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? '127.0.0.1';
 const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css', '/articles/articles.css', '/articles/page.js']);
-const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'vendor']);
+const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'contacts', 'vendor']);
 const portfolioRoutes = new Set(['portfolio', ...projects.map(project => projectUrl(project.id).slice(0, -1))]);
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -54,10 +55,11 @@ const server = http.createServer(async (request, response) => {
   }
 
   const slug = articleSlug(pathname);
-  if (slug !== null) {
+  const contactsPage = contactsPagePath(pathname);
+  if (slug !== null || contactsPage) {
     let html;
     try {
-      html = await renderArticlesPage(slug);
+      html = contactsPage ? await renderContactsPage() : await renderArticlesPage(slug);
     } catch {
       response.writeHead(500).end();
       return;
