@@ -4,6 +4,9 @@ export const contactFields = (namePlaceholder = 'Иван Иванов') => [
   { name: 'name', label: 'Имя', autocomplete: 'name', placeholder: namePlaceholder, required: true },
   { name: 'phone', label: 'Телефон', type: 'tel', autocomplete: 'tel', placeholder: '+7-912-000-00-00', required: true },
 ];
+export const telegramNicknameField = {
+  name: 'telegram', label: 'Ник в Telegram', placeholder: '@username', hidden: true, disabled: true,
+};
 const demoNote = 'Демонстрационная форма. Данные не отправляются.';
 
 export function choice(option) {
@@ -85,6 +88,22 @@ function fieldError(input) {
 }
 
 export function mountDemoForm(form, id, onSuccess) {
+  const telegram = form.elements.namedItem('telegram');
+  const channel = form.elements.namedItem('channel');
+  const syncTelegram = () => {
+    if (!telegram || !channel) return;
+    const visible = channel.value === 'Telegram';
+    telegram.closest('.rt-demo-form__field').hidden = !visible;
+    telegram.disabled = !visible;
+  };
+  if (telegram && channel) {
+    form.addEventListener('change', event => {
+      if (event.target.name === 'channel') syncTelegram();
+    });
+    form.addEventListener('reset', () => queueMicrotask(syncTelegram));
+    syncTelegram();
+  }
+
   const controls = [...form.querySelectorAll('[data-demo-control]')].map((input, index) => {
     const field = input.closest('.rt-demo-form__field');
     const error = field.querySelector('[data-demo-error]');
@@ -128,6 +147,7 @@ export function mountDemoForm(form, id, onSuccess) {
     }
 
     form.reset();
+    syncTelegram();
     for (const { filename, emptyFilename } of controls) {
       if (filename) filename.textContent = emptyFilename;
     }

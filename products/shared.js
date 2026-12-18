@@ -13,7 +13,6 @@ const sections = {
     render: renderPrice,
     data: product => ({
       showAudit: false,
-      showTelegramNickname: true,
       title: 'Рассчитайте стоимость конструкции',
       ...(product.level === 2 && {
         construction: {

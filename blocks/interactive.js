@@ -1,4 +1,4 @@
-import { choice, contactFields, demoForm, mountDemoForm } from './forms.js';
+import { choice, contactFields, demoForm, mountDemoForm, telegramNicknameField } from './forms.js';
 import { escape, icon, picture } from './shared.js';
 
 const number = new Intl.NumberFormat('ru-RU');
@@ -135,10 +135,7 @@ export function renderPrice(block) {
     placeholder: 'Выбрать мессенджер',
     options: data.channels,
   };
-  const fields = [...contactFields(), channel];
-  const calculationFields = data.showTelegramNickname ? [...fields, {
-    name: 'telegram', label: 'Ник в Telegram', placeholder: '@username', hidden: true, disabled: true,
-  }] : fields;
+  const fields = [...contactFields(), channel, telegramNicknameField];
   const attachment = { name: 'attachment', label: 'Прикрепите смету', type: 'file', accept: '.pdf,image/*' };
 
   return `<div class="rt-price">
@@ -173,7 +170,7 @@ export function renderPrice(block) {
           </div>
           <div class="rt-price__calculation">
             <h3>${escape(calculation.title)}</h3>
-            ${demoForm({ ...calculation, kind: 'calculation', fields: calculationFields })}
+            ${demoForm({ ...calculation, kind: 'calculation', fields })}
           </div>
         </div>
       </div>
@@ -217,19 +214,6 @@ export function mountPrice(root, block) {
   update();
   for (const form of price.querySelectorAll('[data-demo-form]')) {
     mountDemoForm(form, `${block.id}-${form.dataset.demoForm}`);
-    const telegram = form.elements.telegram;
-    if (telegram) {
-      const channel = form.elements.channel;
-      const field = telegram.closest('.rt-demo-form__field');
-      const syncTelegram = () => {
-        const visible = channel.value === 'Telegram';
-        field.hidden = !visible;
-        telegram.disabled = !visible;
-      };
-      channel.addEventListener('change', syncTelegram);
-      form.addEventListener('reset', () => queueMicrotask(syncTelegram));
-      syncTelegram();
-    }
   }
   price.querySelector('.rt-price__grid').inert = false;
 }

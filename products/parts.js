@@ -1,4 +1,4 @@
-import { contactFields, demoForm } from '../blocks/forms.js';
+import { contactFields, demoForm, telegramNicknameField } from '../blocks/forms.js';
 import { asset, escape, icon, picture as sharedPicture } from '../blocks/shared.js';
 import { contact } from '../data/contact.js';
 import { photoPositions } from './images.js';
@@ -152,6 +152,7 @@ export function request(product) {
     { name: 'comment', label: 'Размеры и пожелания', type: 'textarea', placeholder: 'Опишите задачу или укажите размеры' },
     ...contactFields(),
     { name: 'channel', label: 'Как с вами связаться?', type: 'radio', value: 'Телефон', options: ['Телефон', 'Telegram', 'MAX'] },
+    telegramNicknameField,
     { name: 'consent', label: 'Согласен на обработку персональных данных', type: 'checkbox', required: true },
   ];
   const photos = photosOf(product);

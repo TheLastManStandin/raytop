@@ -368,6 +368,11 @@
   margin-top: 0;
 }
 
+.rt-price__audit .rt-demo-form:has([name="telegram"]:not(:disabled)) .rt-demo-form__submit {
+  margin-top: calc(1.2em + 5px);
+  width: 100%;
+}
+
 .rt-demo-form__note {
   grid-column: 1 / -1;
   margin: 0;
@@ -577,6 +582,10 @@
   }
 
   .rt-price__calculation .rt-demo-form__submit {
+    margin-top: 0;
+  }
+
+  .rt-price__audit .rt-demo-form:has([name="telegram"]:not(:disabled)) .rt-demo-form__submit {
     margin-top: 0;
   }
 

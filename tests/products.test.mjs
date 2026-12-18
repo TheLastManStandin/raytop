@@ -32,7 +32,7 @@ test('Карточки главной и каталог используют о�
 
 test('Структура каталога и прямые ссылки во всех шаблонах', () => {
   const homePrice = renderPrice(blocks.find(block => block.id === 'price'));
-  assert.doesNotMatch(homePrice, /name="telegram"/);
+  assert.equal(homePrice.match(/name="telegram"/g)?.length, 2);
   assert.deepEqual([1, 2, 3, 4].map(level => products.filter(p => p.level === level).length), [1, 14, 73, 1]);
   assert.equal(new Set(products.map(product => product.url)).size, products.length);
   assert.equal(new Set(products.map(product => product.intro)).size, products.length);
@@ -63,7 +63,7 @@ test('Структура каталога и прямые ссылки во вс
       assert.ok(body.includes('href="' + link.url + '"'), url + ' → ' + link.url);
     }
     assert.ok(!body.includes('rt-price__audit'), url);
-    assert.equal(body.includes('name="telegram"'), body.includes('rt-price__calculation'), url);
+    assert.equal(body.match(/name="telegram"/g)?.length, 1, url);
     for (const [, href] of body.matchAll(/href="(products\/[^"#]*)/g)) {
       assert.ok(findProduct('/' + href), url + ' → ' + href);
     }
@@ -82,9 +82,10 @@ test('Выбор конструкции, галерея и заявка на п�
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
   const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  async function checkTelegram() {
-    const form = 'document.querySelector("#price form")';
-    const channel = value => evaluate(`(() => {
+  async function checkTelegram(kind = 'calculation') {
+    const form = `document.querySelector('[data-demo-form="${kind}"]')`;
+    const radio = kind === 'product-request';
+    const channel = value => radio ? click(`#request input[name="channel"][value="${value}"]`) : evaluate(`(() => {
       const select = ${form}.elements.channel;
       select.value = ${JSON.stringify(value)};
       select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -93,25 +94,28 @@ test('Выбор конструкции, галерея и заявка на п�
     assert(await hidden());
     await channel('Telegram');
     assert(await evaluate(`${form}.elements.telegram.getClientRects().length && !${form}.elements.telegram.disabled`));
+    assert(await evaluate(`[...document.querySelectorAll('input[name="telegram"]')].every(input => input.form === ${form} || input.disabled)`));
+    assert(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'));
     await evaluate(`${form}.elements.telegram.value = "@example"`);
     assert.equal(await evaluate(`new FormData(${form}).get("telegram")`), '@example');
-    for (const other of ['Телефон', 'WhatsApp', '']) {
+    for (const other of radio ? ['Телефон', 'MAX'] : ['Телефон', 'WhatsApp', '']) {
       await channel(other);
       assert(await hidden());
       await channel('Telegram');
     }
     await evaluate(`(() => {
-      const { name, phone, telegram } = ${form}.elements;
+      const { name, phone, telegram, consent } = ${form}.elements;
       name.value = 'Тест';
       phone.value = '+7 (999) 123-45-67';
       telegram.value = '@example';
+      if (consent) consent.checked = true;
       ${form}.requestSubmit();
     })()`);
     assert(await hidden());
     assert.equal(await evaluate(`${form}.elements.telegram.value`), '');
   }
   async function open(id, selector) {
-    const url = new URL(byId.get(id).url, base).href;
+    const url = id === 'home' ? base.href : new URL(byId.get(id).url, base).href;
     if (selector) await click(selector);
     else await send('Page.navigate', { url });
     for (let retry = 0; retry < 150; retry++) {
@@ -124,6 +128,9 @@ test('Выбор конструкции, галерея и заявка на п�
   for (const width of [1440, 390]) {
     const mobile = width === 390;
     await send('Emulation.setDeviceMetricsOverride', { width, height: mobile ? 844 : 900, mobile, deviceScaleFactor: 1 });
+    await open('home');
+    await checkTelegram();
+    await checkTelegram('audit');
     await open(3);
     await checkTelegram();
     await open(4, '#signs a');
@@ -136,6 +143,7 @@ test('Выбор конструкции, галерея и заявка на п�
 
     for (const id of [90, 6]) {
       await open(id);
+      await checkTelegram('product-request');
       await click('[data-gallery-index="1"]');
       assert(await evaluate('document.querySelector(".catalog-gallery__main").src === document.querySelectorAll("[data-gallery-index]")[1].href'));
       await click('[data-variant-choice]');
@@ -154,6 +162,7 @@ test('Выбор конструкции, галерея и заявка на п�
     }
     await open(86);
     await open(87, '#characteristics a');
+    await checkTelegram('product-request');
     assert(await evaluate('document.querySelector("#characteristics a").textContent.includes("Посмотреть другие материалы")'));
     await open(86, '#characteristics a');
   }

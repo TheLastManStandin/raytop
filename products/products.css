@@ -108,7 +108,7 @@
 .catalog-request [data-catalog-form-fallback] { line-height: 1.5; }
 .catalog-request [data-catalog-form-fallback] a { text-decoration: underline; }
 .catalog-request .rt-demo-form { gap: 14px 12px; }
-.catalog-request .rt-demo-form__field:has([name="variant"], [name="comment"]),
+.catalog-request .rt-demo-form__field:has([name="variant"], [name="comment"], [name="telegram"]),
 .catalog-request .rt-demo-form__consent, .catalog-request .rt-demo-form__radio,
 .catalog-request .rt-demo-form__submit { grid-column: 1 / -1; }
 .catalog-request .rt-demo-form__control { background: #303030; color: #fff; border: 1px solid #303030; border-radius: 12px; color-scheme: dark; }
