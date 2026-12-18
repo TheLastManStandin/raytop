@@ -2,6 +2,7 @@ import { asset, escape, picture } from './shared.js';
 
 const desktopScrollPerCard = 280;
 const mobileScrollPerCard = 180;
+const scrollFactor = 0.7;
 
 export function renderPhotoStrip({ data }) {
   const { items, note } = data;
@@ -34,7 +35,7 @@ export function mountPhotoStrip(root) {
     if (!sequenceWidth) return;
     if (!preference.matches) {
       const scrollPerCard = mobile.matches ? mobileScrollPerCard : desktopScrollPerCard;
-      position = -root.getBoundingClientRect().top / scrollPerCard;
+      position = -root.getBoundingClientRect().top * scrollFactor / scrollPerCard;
     }
     const distance = position * cardStride;
     const offset = ((distance % sequenceWidth) + sequenceWidth) % sequenceWidth;
