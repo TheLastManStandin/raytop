@@ -168,17 +168,38 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 .product-card-copy { min-height: 3lh; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.25; text-wrap: pretty; }
 
 .block--services { padding: calc(var(--section) + 35px) 0 0; }
-.service-list { --service-frame-width: clamp(180px, 21vw, 309px); --service-frame-height: clamp(220px, 26vw, 360px); --service-frame-slot: calc(var(--service-frame-width) + 60px); position: relative; isolation: isolate; display: grid; gap: 8px; }
-.service-row { position: relative; display: grid; width: 100%; min-width: 0; min-height: 131.25px; grid-template-columns: minmax(0, 1fr) var(--service-frame-slot) minmax(0, 1fr); align-items: center; gap: 5px; border: 0; padding: 15px 24px; border-radius: var(--radius); background: #e5e5e5; text-align: left; }
+.service-list {
+  --service-frame-width: clamp(180px, 21vw, 309px);
+  --service-frame-height: clamp(220px, 26vw, 360px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* The photo column includes the corners of the 7° tilt. */
+  grid-template-columns: minmax(0, 1fr) calc(var(--service-frame-width) + var(--service-frame-height) * .125);
+  gap: 8px clamp(10px, 2.4vw, 36px);
+}
+.service-row {
+  grid-column: 1;
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 131.25px;
+  padding: 18px 68px 18px 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #e5e5e5;
+  text-align: left;
+}
 .service-title { font-size: clamp(16px, 1.48vw, 22px); line-height: 1.12; text-transform: uppercase; overflow-wrap: anywhere; hyphens: none; }
-.service-text { grid-column: 3; padding-right: 30px; line-height: 1.22; text-wrap: pretty; overflow-wrap: anywhere; }
+.service-text { max-width: 76ch; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
 .service-frame {
   position: absolute;
-  z-index: 2;
-  inset-block: 0;
-  left: 50%;
+  grid-column: 2;
+  inset: 0;
+  margin-inline: auto;
   width: var(--service-frame-width);
-  transform: translateX(-50%);
   pointer-events: none;
   --half-height: calc(var(--service-frame-height) / 2);
   /* Keep the end photos visible when a row is taller than the frame. */
@@ -507,9 +528,8 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 }
 @media (max-width: 920px) {
   .product-card { flex-basis: calc((100% - var(--gap) * 2) / 3); }
-  .service-list { --service-frame-width: clamp(136px, 21vw, 193px); --service-frame-height: clamp(180px, 26vw, 240px); --service-frame-slot: calc(var(--service-frame-width) + 44px); }
-  .service-row { padding-inline: 16px; }
-  .service-text { padding-right: 24px; }
+  .service-list { --service-frame-width: clamp(136px, 21vw, 193px); --service-frame-height: clamp(180px, 26vw, 240px); }
+  .service-row { padding: 16px 48px 16px 16px; gap: 8px; }
   .service-arrow { right: 16px; width: 18px; }
   .guarantee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .partners-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -537,14 +557,12 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
   .product-card { flex-basis: 77%; }
   .product-card-label { inset: auto 12px 13px; }
   .block--services { padding-top: var(--section); }
-  .service-list { --service-frame-width: clamp(72px, 22.4vw, 108px); --service-frame-height: clamp(110px, 33vw, 150px); --service-frame-slot: calc(var(--service-frame-width) + 30px); }
-  .service-row { grid-template-columns: minmax(0, 1fr) var(--service-frame-slot) 18px; min-height: 102.5px; gap: 4px; padding: 12px; }
-  .service-title, .service-text { grid-column: 1; }
-  .service-title { font-size: clamp(14px, 4.1vw, 16px); hyphens: auto; text-wrap: balance; }
-  .service-text { padding-right: 0; font-size: 14px; }
-  .service-frame { left: calc(100% - 34px - var(--service-frame-slot) / 2); }
+  .service-list { --service-frame-width: clamp(72px, 22.4vw, 108px); --service-frame-height: clamp(110px, 33vw, 150px); }
+  .service-row { min-height: 102.5px; gap: 6px; padding: 12px; }
+  .service-title { padding-right: 22px; font-size: clamp(14px, 4.1vw, 16px); hyphens: auto; text-wrap: balance; }
+  .service-text { font-size: 14px; line-height: 1.27; }
   .service-picture { border-radius: 11px; }
-  .service-arrow { position: static; grid-column: 3; grid-row: 1; transform: none; width: 18px; }
+  .service-arrow { top: 12px; right: 12px; transform: none; width: 16px; }
   .clients-line { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
   .client-sign img { height: 32px; }
   .guarantee-grid { grid-template-columns: 1fr; }
