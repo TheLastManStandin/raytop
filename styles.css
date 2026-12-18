@@ -170,13 +170,48 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 .block--services { padding: calc(var(--section) + 35px) 0 0; }
 .service-list { --service-frame-width: clamp(180px, 21vw, 309px); --service-frame-height: clamp(220px, 26vw, 360px); --service-frame-slot: calc(var(--service-frame-width) + 60px); position: relative; isolation: isolate; display: grid; gap: 8px; }
 .service-row { position: relative; display: grid; width: 100%; min-width: 0; min-height: 131.25px; grid-template-columns: minmax(0, 1fr) var(--service-frame-slot) minmax(0, 1fr); align-items: center; gap: 5px; border: 0; padding: 15px 24px; border-radius: var(--radius); background: #e5e5e5; text-align: left; }
-.service-title { font-size: clamp(16px, 1.48vw, 22px); line-height: 1.12; text-transform: uppercase; overflow-wrap: anywhere; }
+.service-title { font-size: clamp(16px, 1.48vw, 22px); line-height: 1.12; text-transform: uppercase; overflow-wrap: anywhere; hyphens: none; }
 .service-text { grid-column: 3; padding-right: 30px; line-height: 1.22; text-wrap: pretty; overflow-wrap: anywhere; }
-.service-frame { position: absolute; z-index: 2; top: var(--service-frame-center, 50%); left: 50%; width: var(--service-frame-width); height: min(var(--service-frame-height), var(--service-frame-max-height, var(--service-frame-height))); border-radius: 20px; overflow: hidden; background: #d7d7d7; transform: translate(-50%, -50%) rotate(7deg); pointer-events: none; }
-.service-frame__slide { position: absolute; inset: 0; visibility: hidden; }
-.service-frame__slide.is-current { visibility: visible; }
-.service-frame__slide.is-next { z-index: 1; visibility: visible; clip-path: inset(var(--service-reveal, 100%) 0 0); }
-.service-picture { width: 100%; height: 100%; object-fit: cover; }
+.service-frame {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  left: 50%;
+  width: var(--service-frame-width);
+  transform: translateX(-50%);
+  pointer-events: none;
+  --half-height: calc(var(--service-frame-height) / 2);
+  /* Keep the end photos visible when a row is taller than the frame. */
+  --inset: max(0px, var(--half-height) - 65px);
+  --start: min(var(--first-center), var(--first-edge) + var(--inset));
+  --end: min(var(--last-center), var(--last-edge) + var(--inset));
+}
+.service-frame__slide {
+  position: absolute;
+  inset: 0;
+  padding-top: max(0px, var(--start) - var(--half-height));
+  padding-bottom: max(0px, var(--end) - var(--half-height));
+  clip-path: inset(var(--cut-top) -50% var(--cut-bottom));
+}
+.service-picture {
+  position: sticky;
+  top: calc(50dvh - var(--half-height));
+  width: 100%;
+  height: var(--service-frame-height);
+  object-fit: cover;
+  border-radius: 20px;
+  transform: rotate(7deg);
+}
+/* The outer rows only see the corresponding end of the tilted frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .service-frame__slide:first-child:not(:only-child) .service-picture { padding-bottom: calc(var(--service-frame-height) * .42); }
+  .service-frame__slide:last-child:not(:only-child) .service-picture { padding-top: calc(var(--service-frame-height) * .44); object-position: 50% 0%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-frame__slide, .service-picture { transition-property: none; }
+  .service-frame__slide { visibility: hidden; }
+  .service-frame__slide.is-current { visibility: visible; clip-path: none; }
+}
 .service-arrow { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); width: 22px; opacity: 0; }
 .service-row.is-active { background: var(--yellow); }
 .service-row.is-active .service-arrow { opacity: 1; }
@@ -507,7 +542,8 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
   .service-title, .service-text { grid-column: 1; }
   .service-title { font-size: clamp(14px, 4.1vw, 16px); hyphens: auto; text-wrap: balance; }
   .service-text { padding-right: 0; font-size: 14px; }
-  .service-frame { left: calc(100% - 34px - var(--service-frame-slot) / 2); border-radius: 11px; }
+  .service-frame { left: calc(100% - 34px - var(--service-frame-slot) / 2); }
+  .service-picture { border-radius: 11px; }
   .service-arrow { position: static; grid-column: 3; grid-row: 1; transform: none; width: 18px; }
   .clients-line { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
   .client-sign img { height: 32px; }
