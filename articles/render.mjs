@@ -20,7 +20,7 @@ function breadcrumbs(article) {
   return `<nav class="expert-breadcrumb" aria-label="Хлебные крошки">
     <ol><li><a href="./">Главная</a></li>
       <li>${article ? `<a href="${catalogUrl}">${label}</a>` : `<span aria-current="page">${label}</span>`}</li>
-      ${article ? `<li><span aria-current="page">${escape(article.title)}</span></li>` : ''}
+      ${article ? `<li><span aria-current="page" class="expert-breadcrumb__title">${escape(article.title)}</span><span aria-current="page" class="expert-breadcrumb__category">${escape(article.category)}</span></li>` : ''}
     </ol>
   </nav>`;
 }
@@ -88,19 +88,24 @@ async function renderArticle(article) {
   const content = await readFile(new URL(`content/${article.slug}.html`, import.meta.url), 'utf8');
   const [, lead, body] = content.match(/^(<div class="article-lead">[\s\S]*?<\/div>)\s*([\s\S]*)$/);
   const sections = [...body.matchAll(/<h2 id="([a-z0-9-]+)">([^<]+)<\/h2>/g)];
+  const contents = `<ol>${sections.map(([, id, title]) => `<li><a href="${article.url}#${id}">${title}</a></li>`).join('')}</ol>`;
   return `<div class="wrap expert-detail">
     ${breadcrumbs(article)}
     <article>
       <header class="expert-hero">
-        <div>${metadata(article)}<h1 class="display-title">${escape(article.title)}</h1></div>
+        <div>${metadata(article)}<h1>${escape(article.title)}</h1></div>
         ${picture(article.image, article.alt, 'expert-hero__photo', true)}
       </header>
       <div class="expert-reading">
         ${lead}
-        <nav class="expert-toc" aria-labelledby="expert-toc-title">
+        <nav class="expert-toc expert-toc--desktop" aria-labelledby="expert-toc-title">
           <h2 id="expert-toc-title">Содержание</h2>
-          <ol>${sections.map(([, id, title]) => `<li><a href="${article.url}#${id}">${title}</a></li>`).join('')}</ol>
+          ${contents}
         </nav>
+        <details class="expert-toc expert-toc--mobile">
+          <summary>Содержание</summary>
+          <nav aria-label="Содержание статьи">${contents}</nav>
+        </details>
         <div class="expert-prose">${body}</div>
         <ul class="expert-context-links" aria-label="По теме статьи">
           ${article.links.map(([name, href]) => `<li><a href="${href}">${escape(name)} ${icon('diagonal')}</a></li>`).join('')}
