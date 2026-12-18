@@ -12,10 +12,11 @@
 
 ## Расположение макетов в Figma
 
-На [холсте Raytop](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=0-1) экраны сгруппированы по разделам. Телефон расположен справа от соответствующей десктопной версии. У главной и двух экранов портфолио есть только десктопные версии.
+На [холсте Raytop](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=0-1) экраны идут в один горизонтальный ряд. Верхние края выровнены. Телефон расположен справа от соответствующей десктопной версии. У главной и двух экранов портфолио есть только десктопные версии.
 
-- [Общая библиотека](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=62-176) стоит слева от главной. Далее расположены портфолио и [статьи](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=115-3967), затем «О компании», «Сотрудничество» и «Контакты».
-- Справа отведены две колонки под [продукцию](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=115-3952). Уровни У1–У4 подписаны. [Быстрый просмотр](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1715) расположен под У3.
+- Слева от главной стоит [общая библиотека](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=62-176). За главной идут списки портфолио и статей, «Сотрудничество», «О компании» и «Контакты».
+- Далее расположены [отдельный кейс](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=12-103) и [шаблон чтения статьи](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=108-3820).
+- Ряд завершают все макеты [продукции](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1814) подряд от У1 до У4 и [быстрый просмотр](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=89-1715).
 
 ## Технический контекст
 
