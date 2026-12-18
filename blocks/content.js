@@ -104,7 +104,7 @@ function renderProducts({ data }) {
     <header class="block-heading"><h2 class="display-title">${e(data.title)}</h2>${arrows('Листать продукцию')}</header>
     <div class="rail product-rail" data-rail aria-label="Категории продукции">
       ${data.items.map(item => `<a class="product-card" href="${e(item.url)}">
-        ${picture(item.image)}
+        ${picture(item.image, '', '', false, item.position)}
         <span class="product-card-label">
           <span class="product-card-title">${e(item.title)}${icon('diagonal')}</span>
           ${item.text ? `<span class="product-card-copy">${e(item.text)}</span>` : ''}

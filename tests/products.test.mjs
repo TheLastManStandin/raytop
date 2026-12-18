@@ -2,10 +2,32 @@ import { startChrome, startSite } from './browser.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { blocks } from '../data/page.js';
+import { photoPositions } from '../products/images.js';
 import { byId, products } from '../products/catalog.js';
 import { findProduct, renderProductPage } from '../products/render.mjs';
 import { escape } from '../blocks/shared.js';
+
+test('Карточки главной и каталог используют одни обложки, а новые снимки есть в карте', () => {
+  const { items } = blocks.find(block => block.id === 'products').data;
+  assert.ok(items.length);
+  for (const { id, image, position } of items) {
+    assert.equal(image, byId.get(id).image);
+    assert.equal(position, photoPositions[image]);
+  }
+  const map = readFileSync(new URL('../photo-map.md', import.meta.url), 'utf8');
+  const ids = [...map.matchAll(/^\| P(\d{4})[ |]/gm)].map(match => match[1]);
+  const known = new Set(ids);
+  assert.equal(known.size, ids.length);
+  for (const { gallery, variantPhotos } of products) {
+    assert.equal(new Set(gallery).size, gallery.length);
+    for (const file of [...gallery, ...variantPhotos]) {
+      const match = file.match(/^products\/p(\d{4})\.webp$/);
+      if (match) assert.ok(known.has(match[1]), file);
+    }
+  }
+});
 
 test('Структура каталога и прямые ссылки во всех шаблонах', () => {
   assert.deepEqual([1, 2, 3, 4].map(level => products.filter(p => p.level === level).length), [1, 14, 73, 1]);

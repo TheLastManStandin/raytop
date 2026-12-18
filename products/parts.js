@@ -42,6 +42,7 @@ export function hero(product, template) {
       <div class="catalog-gallery"${showThumbs ? ' data-catalog-gallery role="group" aria-label="Фотографии конструкции"' : ''}>
         ${picture(photos[0], altOf(product, 0), 'catalog-gallery__main', true)}
         ${showThumbs ? `<div class="catalog-gallery__thumbs" aria-label="Выбрать фотографию">${photos.map((file, index) => `<a href="${escape(asset(file))}" data-gallery-index="${index}" data-gallery-alt="${escape(altOf(product, index))}" data-gallery-position="${escape(positionOf(file))}" aria-label="Фото ${index + 1}${altOf(product, index) ? `: ${escape(altOf(product, index))}` : ''}"${index === 0 ? ' aria-current="true"' : ''}>${picture(file, '', '', true)}</a>`).join('')}</div>` : ''}
+        ${product.photoNote ? `<p class="catalog-gallery__note">${escape(product.photoNote)}</p>` : ''}
       </div>
     </div>
   </div></section>`;
