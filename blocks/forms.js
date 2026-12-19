@@ -59,6 +59,7 @@ function renderField(field, autofocus = false) {
       <span>${escape(label)}</span>
       ${input}
     </label>
+    ${field.hint ? `<small class="rt-demo-form__hint">${escape(field.hint)}</small>` : ''}
     <span class="rt-demo-form__error" data-demo-error hidden></span>
   </div>`;
 }

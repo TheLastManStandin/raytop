@@ -1,3 +1,5 @@
+@import url('../blocks/help.css');
+
 @font-face {
   font-family: Inter;
   font-style: normal;
@@ -61,7 +63,7 @@
 .expert-catalog__intro p { color: var(--muted); font-size: clamp(16px, 1.32vw, 19px); line-height: 1.4; }
 .expert-catalog__intro h1 { font-size: clamp(32px, 4.5vw, 65px); }
 
-.expert-cards, .expert-section-links ul, .expert-context-links { margin: 0; padding: 0; list-style: none; }
+.expert-cards, .expert-context-links { margin: 0; padding: 0; list-style: none; }
 .expert-cards > li + li { margin-top: clamp(25px, 2.5vw, 36px); padding-top: clamp(25px, 2.5vw, 36px); border-top: 1px solid var(--expert-line); }
 .expert-card { display: grid; grid-template-columns: minmax(0, 34.8%) minmax(0, 1fr); gap: clamp(22px, 3.45vw, 50px); }
 .expert-card__photo { width: 100%; aspect-ratio: 462 / 270; object-fit: cover; border-radius: var(--radius); background: var(--shade); }
@@ -79,17 +81,6 @@
 .expert-contact p { margin-top: 10px; line-height: 1.4; }
 .expert-question { display: flex; justify-content: space-between; align-items: center; gap: 30px; padding: clamp(20px, 3vw, 42px); border-radius: var(--radius); background: var(--yellow); }
 .expert-question p { font-size: clamp(15px, 1.18vw, 17px); }
-.expert-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.expert-actions .button { min-height: 50px; font-size: 15px; text-transform: none; }
-.expert-actions .button--white { color: var(--ink); background: var(--paper); }
-.expert-contact__bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(25px, 3.3vw, 48px); margin-top: clamp(54px, 6.7vw, 96px); }
-.expert-section-links ul { border-top: 1px solid var(--expert-line); }
-.expert-section-links a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: clamp(64px, 5.5vw, 79px); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--expert-line); font-size: clamp(23px, 2.22vw, 32px); letter-spacing: -.035em; }
-.expert-section-links svg { flex: none; width: clamp(24px, 2.22vw, 32px); height: auto; }
-.expert-section-links a:hover { text-decoration: underline; }
-.expert-help { display: flex; align-items: flex-start; flex-direction: column; min-height: 100%; padding: clamp(20px, 2.8vw, 38px); border-radius: var(--radius); background: var(--shade); }
-.expert-help p { max-width: 45ch; margin-bottom: clamp(25px, 4vw, 57px); color: var(--muted); font-size: clamp(15px, 1.25vw, 18px); }
-.expert-help .expert-actions { margin-top: auto; }
 
 .expert-detail > .expert-breadcrumb, .expert-detail > article { font-family: Inter, Arial, sans-serif; }
 .expert-detail > .expert-breadcrumb { font-size: 14px; line-height: 20px; letter-spacing: -.018em; }
@@ -149,7 +140,7 @@
 @media (max-width: 760px) {
   .expert-catalog__intro { grid-template-columns: minmax(0, 1fr); gap: 15px; margin-block: 24px 54px; }
   .expert-catalog__intro p { font-size: 15px; }
-  .expert-card, .expert-contact__bottom, .expert-hero, .expert-cards--related { grid-template-columns: minmax(0, 1fr); }
+  .expert-card, .expert-hero, .expert-cards--related { grid-template-columns: minmax(0, 1fr); }
   .expert-card { gap: 16px; }
   .expert-card__photo { aspect-ratio: 354 / 218; }
   .expert-card__content { padding: 0; }
@@ -158,8 +149,6 @@
   .expert-metadata .chip { min-width: 121px; min-height: 24px; font-size: 11px; }
   .expert-card__read { padding-top: 17px; }
   .expert-question { flex-direction: column; align-items: stretch; gap: 28px; }
-  .expert-actions { flex-direction: column; align-items: stretch; width: 100%; gap: 10px; }
-  .expert-actions .button { width: 100%; }
   .expert-cards--related { gap: 25px; }
 }
 

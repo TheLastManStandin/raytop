@@ -3,7 +3,7 @@ const unavailable = '404.html';
 
 export const footerLinks = [
   ['Продукция', 'products', productLinks.get(3).url], ['Услуги', 'services'], ['Портфолио проектов', 'portfolio'],
-  ['О производстве и цехе', 'about'], ['Стать партнёром', 'partners'],
+  ['О производстве и цехе', 'about', 'about/#production'], ['Стать партнёром', 'partners', 'cooperation/#partner-form'],
   ['Экспертные статьи', 'articles', 'articles/'], ['Калькулятор стоимости', 'price'],
   ['Контакты', 'contacts', 'contacts/'],
 ];
@@ -27,14 +27,7 @@ export const headerLinks = [
   { id: 'portfolio', label: 'Портфолио', href: 'portfolio/' },
   { id: 'services', label: 'Услуги' },
   { id: 'articles', label: 'Экспертные статьи', href: 'articles/' },
-  { id: 'partners', label: 'Сотрудничество' },
-  {
-    id: 'about', label: 'О компании', overview: 'О производстве', items: [
-      { label: 'Как мы работаем', section: 'process' },
-      { label: 'Команда', section: 'team' },
-      { label: 'Наши клиенты', section: 'clients' },
-      { label: 'Отзывы', section: 'reviews' },
-    ],
-  },
+  { id: 'partners', label: 'Сотрудничество', href: 'cooperation/' },
+  { id: 'about', label: 'О компании', href: 'about/' },
   { id: 'contacts', label: 'Контакты', href: 'contacts/' },
 ];

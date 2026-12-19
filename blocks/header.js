@@ -31,8 +31,11 @@ function renderSection(entry, visible, current) {
   </li>`;
 }
 
-export function renderHeader(visible, { portfolioCurrent, articlesCurrent, contactsCurrent, productsCurrent } = {}) {
-  const current = { products: productsCurrent, portfolio: portfolioCurrent, articles: articlesCurrent, contacts: contactsCurrent };
+export function renderHeader(visible, { portfolioCurrent, articlesCurrent, contactsCurrent, productsCurrent, cooperationCurrent, aboutCurrent } = {}) {
+  const current = {
+    products: productsCurrent, portfolio: portfolioCurrent, articles: articlesCurrent,
+    partners: cooperationCurrent, about: aboutCurrent, contacts: contactsCurrent,
+  };
   const address = `<span>${escape(contact.address)}</span><span>${escape(contact.dailyHours)}</span>`;
   const phone = `<a class="header-phone" href="tel:${escape(contact.telephone)}" aria-label="Позвонить ${escape(contact.phone)}">${icon('phone')}<span>${escape(contact.phone)}</span></a>`;
   const messengers = `<div class="social-links">

@@ -22,11 +22,11 @@ if (basePath && !/^\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+$/.test(basePath)) {
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
 
-for (const name of ['assets', 'blocks', 'data', 'portfolio', 'vendor', 'main.js', 'styles.css']) {
+for (const name of ['assets', 'blocks', 'data', 'portfolio', 'company', 'about', 'cooperation', 'vendor', 'main.js', 'styles.css']) {
   await cp(join(root, name), join(output, name), { recursive: true });
 }
 
-for (const name of ['index.html', '404.html', 'portfolio/index.html']) {
+for (const name of ['index.html', '404.html', 'portfolio/index.html', 'about/index.html', 'cooperation/index.html']) {
   const html = await readFile(join(root, name), 'utf8');
   if (!html.includes('<base href="/">')) {
     throw new Error(`The site root is missing from ${name}`);
