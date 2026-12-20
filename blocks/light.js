@@ -56,10 +56,9 @@ export function renderLight({ id, data }) {
           ${modes.map(mode => `<span>${escape(mode.label)}</span>`).join('')}
         </div>
       </div>
-      <div class="light-control light-control--rgb">
+      <div class="light-control light-control--palette">
         <div class="light-control__heading">
-          <label class="light-control__title" for="${key}-hue">Цветная подсветка</label>
-          <label class="light-rgb"><input type="checkbox" data-light-rgb aria-label="Включить RGB">RGB</label>
+          <label class="light-control__title" for="${key}-hue">Цветовая палитра</label>
         </div>
         <input class="light-range light-range--hue" type="range" id="${key}-hue" data-light-hue min="0" max="360" step="1" value="${escape(defaults.hue)}">
       </div>
@@ -72,7 +71,7 @@ export function mountLight(root, { data: { types, modes } }) {
   const temperatureValue = root.querySelector('[data-light-temperature-value]');
   const brightness = root.querySelector('[data-light-brightness]');
   const hue = root.querySelector('[data-light-hue]');
-  const rgb = root.querySelector('[data-light-rgb]');
+  let palette = false;
 
   function updateType(type) {
     scene.dataset.type = type.id;
@@ -89,9 +88,10 @@ export function mountLight(root, { data: { types, modes } }) {
     const type = root.querySelector('[data-light-type]:checked');
     const { label, intensity } = modes[brightness.valueAsNumber];
     const temperatureText = `${temperature.value} К`;
-    const color = rgb.checked ? `hsl(${hue.value} 88% 62%)` : whiteColor(temperature.valueAsNumber);
+    const color = palette ? `hsl(${hue.value} 100% 50%)` : whiteColor(temperature.valueAsNumber);
 
     if (scene.dataset.type !== type.value) updateType(types.find(option => option.id === type.value));
+    scene.toggleAttribute('data-palette', palette);
     scene.style.setProperty('--light-color', color);
     scene.style.setProperty('--light-intensity', intensity);
     scene.style.setProperty('--light-face-strength', `${intensity * 100}%`);
@@ -106,10 +106,13 @@ export function mountLight(root, { data: { types, modes } }) {
     }
   }
 
-  root.querySelector('.light-controls').addEventListener('input', ({ target }) => {
-    if (target === hue) rgb.checked = true;
-    if (target === temperature) rgb.checked = false;
+  function selectControl({ target }) {
+    if (target === hue) palette = true;
+    if (target === temperature) palette = false;
     updateLighting();
-  });
+  }
+  root.querySelector('.light-controls').addEventListener('input', selectControl);
+  // A click on a slider's existing value doesn't fire an input event.
+  for (const range of [temperature, hue]) range.addEventListener('click', selectControl);
   updateLighting();
 }

@@ -20,6 +20,14 @@
   --light-face-strength: 83%;
   --light-face: color-mix(in srgb, var(--light-color) var(--light-face-strength), #70665b);
 }
+.light-scene[data-palette] {
+  --light-face: color-mix(in srgb, var(--light-color) var(--light-face-strength), black);
+  --light-highlight: transparent;
+}
+.light-scene[data-palette] .light-scene__raster--surface {
+  background: var(--light-face);
+  opacity: 1;
+}
 .light-scene > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .light-scene__photo { object-fit: cover; }
 .light-scene__spill,
@@ -53,7 +61,7 @@
 }
 [data-type="ceiling"] .light-scene__face {
   clip-path: polygon(20.93% 0, 82.66% 0, 59.81% 43.26%, 41.56% 43.26%);
-  background: radial-gradient(ellipse 57% 47% at 53% 24%, #fff3, transparent 94%),
+  background: radial-gradient(ellipse 57% 47% at 53% 24%, var(--light-highlight, #fff3), transparent 94%),
     linear-gradient(180deg, #0001, transparent 13%, #0000 39%, #0002 45%),
     var(--light-face);
 }
@@ -95,7 +103,7 @@
 }
 [data-type="box"] .light-scene__face {
   clip-path: polygon(36.8% 22.8%, 63.1% 22.8%, 57.4% 34.2%, 43% 34.2%);
-  background: radial-gradient(ellipse 22% 12% at 50% 27%, #fff3, transparent 88%), var(--light-face);
+  background: radial-gradient(ellipse 22% 12% at 50% 27%, var(--light-highlight, #fff3), transparent 88%), var(--light-face);
 }
 
 .light-scene[data-type="contour"] {
@@ -132,12 +140,11 @@
 }
 .light-control__heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 27px; }
 .light-control__title { font-size: 15px; line-height: 1.18; }
-.light-control__value, .light-rgb { color: #ddd; font-size: 12px; white-space: nowrap; }
+.light-control__value { color: #ddd; font-size: 12px; white-space: nowrap; }
 .light-types { display: grid; grid-template-columns: max-content 1fr; column-gap: 12px; }
-.light-types label, .light-rgb { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.light-types label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .light-types label { min-height: 30px; font-size: 13px; }
-.light-rgb { min-height: 29px; }
-.light-types input, .light-rgb input { flex: none; margin: 0; accent-color: var(--yellow); }
+.light-types input { flex: none; margin: 0; accent-color: var(--yellow); }
 .light-types input {
   appearance: none;
   width: 13px;
@@ -158,7 +165,7 @@
   cursor: pointer;
 }
 .light-range--hue {
-  --light-track: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #07f, #f0f, #f00);
+  --light-track: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
   margin-bottom: 15px;
 }
 .light-range::-webkit-slider-runnable-track { height: 6px; border-radius: 100px; background: var(--light-track); }
@@ -184,10 +191,10 @@
   .light-scene { border-radius: 13px; }
   .light-controls { margin-top: 12px; }
   .light-control { min-height: 100px; padding: 9px 10px; }
-  .light-control--types, .light-control--rgb { grid-column: 1 / -1; }
-  .light-control--rgb { min-height: 84px; }
+  .light-control--types, .light-control--palette { grid-column: 1 / -1; }
+  .light-control--palette { min-height: 84px; }
   .light-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .light-types label, .light-rgb, .light-range { min-height: 44px; }
+  .light-types label, .light-range { min-height: 44px; }
   .light-range--hue { margin-bottom: 0; }
 }
 @media (max-width: 360px) {
