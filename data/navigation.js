@@ -13,8 +13,10 @@ export const footerProducts = [...productLinks.values()]
   .map(({ title, url }) => [title, url]);
 
 export const footerDocuments = [
-  'Политика конфиденциальности', 'Пользовательское соглашение', 'Согласие на обработку данных',
-].map(label => [label, unavailable]);
+  ['Политика конфиденциальности', unavailable],
+  ['Пользовательское соглашение', unavailable],
+  ['Согласие на обработку данных', 'consent/'],
+];
 
 export const headerLinks = [
   {

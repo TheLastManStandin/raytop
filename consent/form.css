@@ -1,0 +1,44 @@
+.rt-demo-form__consent {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.rt-demo-form__consent-row,
+.rt-demo-form__consent label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.rt-demo-form__consent input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--yellow);
+  cursor: pointer;
+}
+
+.rt-demo-form__consent input[aria-invalid="true"] {
+  outline: 2px solid #d64545;
+  outline-offset: 2px;
+}
+
+.rt-demo-form__consent-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  overflow-wrap: anywhere;
+}
+
+.cooperation-form-wrap .rt-demo-form__consent input,
+.catalog-request .rt-demo-form__consent input,
+.portfolio-contact .rt-demo-form__consent input {
+  color-scheme: dark;
+}
+
+.cooperation-form-wrap .rt-demo-form__consent .rt-demo-form__error,
+.portfolio-contact .rt-demo-form__consent .rt-demo-form__error {
+  color: #ffb4ad;
+}

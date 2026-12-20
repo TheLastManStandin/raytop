@@ -72,6 +72,9 @@ test('Общие блоки на главной, внутренних стран
     assert(await evaluate(fields + ".name.getAttribute('aria-invalid') === 'true'"));
     await evaluate(`${fields}.name.value = 'Иван'; ${fields}.phone.value = '+7 (999) 123-45-67'`);
     await click(selector + ' button[type="submit"]');
+    assert(await evaluate(fields + ".consent.getAttribute('aria-invalid') === 'true'"));
+    await click(selector + ' input[name="consent"]');
+    await click(selector + ' button[type="submit"]');
     assert.equal(await evaluate(fields + '.name.value'), '');
     assert(await evaluate(query('#site-status') + '.textContent === ' + query(selector) + '.dataset.demoSuccess'));
   }

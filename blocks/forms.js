@@ -7,6 +7,8 @@ export const contactFields = (namePlaceholder = 'Иван Иванов') => [
 export const telegramNicknameField = {
   name: 'telegram', label: 'Ник в Telegram', placeholder: '@username', hidden: true, disabled: true,
 };
+const consentLinkText = 'согласие на обработку персональных данных';
+const consentField = { name: 'consent', label: `Даю ${consentLinkText}`, type: 'checkbox', required: true };
 const demoNote = 'Демонстрационная форма. Данные не отправляются.';
 
 export function choice(option) {
@@ -21,7 +23,7 @@ function renderField(field, autofocus = false) {
       <div>${field.options.map(option => {
         const { value, label } = choice(option);
         return `<label class="rt-demo-form__radio-choice">
-          <input type="radio" name="${escape(name)}" value="${escape(value)}"${value === field.value ? ' checked' : ''}>
+          <input class="ym-disable-keys" type="radio" name="${escape(name)}" value="${escape(value)}"${value === field.value ? ' checked' : ''}>
           <span>${escape(label)}</span>
         </label>`;
       }).join('')}</div>
@@ -30,7 +32,10 @@ function renderField(field, autofocus = false) {
   const inputAttributes = `name="${escape(name)}" data-demo-control${required ? ' required' : ''}${autofocus ? ' autofocus' : ''}${field.disabled ? ' disabled' : ''}`;
   if (type === 'checkbox') {
     return `<div class="rt-demo-form__field rt-demo-form__consent">
-      <label><input type="checkbox" ${inputAttributes}><span>${escape(label)}</span></label>
+      ${name === 'consent' ? `<div class="rt-demo-form__consent-row">
+        <input class="ym-disable-keys" type="checkbox" ${inputAttributes} aria-label="${escape(label)}">
+        <span>Даю <a class="rt-demo-form__consent-link" href="consent/" target="_blank" rel="noopener">${escape(consentLinkText)}</a></span>
+      </div>` : `<label><input class="ym-disable-keys" type="checkbox" ${inputAttributes}><span>${escape(label)}</span></label>`}
       <span class="rt-demo-form__error" data-demo-error hidden></span>
     </div>`;
   }
@@ -46,13 +51,13 @@ function renderField(field, autofocus = false) {
     </select>`;
   } else if (type === 'file') {
     input = `<span class="rt-demo-form__control rt-demo-form__file">
-      <input type="file" ${inputAttributes}${field.accept ? ` accept="${escape(field.accept)}"` : ''}>
+      <input class="ym-disable-keys" type="file" ${inputAttributes}${field.accept ? ` accept="${escape(field.accept)}"` : ''}>
       <span data-demo-filename aria-hidden="true">${escape(placeholder ?? 'Выбрать файл')}</span>
     </span>`;
   } else if (type === 'textarea') {
-    input = `<textarea class="rt-demo-form__control" ${inputAttributes}${textAttributes}></textarea>`;
+    input = `<textarea class="rt-demo-form__control ym-disable-keys" ${inputAttributes}${textAttributes}></textarea>`;
   } else {
-    input = `<input class="rt-demo-form__control" type="${escape(type)}" ${inputAttributes}${textAttributes}>`;
+    input = `<input class="rt-demo-form__control ym-disable-keys" type="${escape(type)}" ${inputAttributes}${textAttributes}>`;
   }
   return `<div class="rt-demo-form__field"${field.hidden ? ' hidden' : ''}>
     <label>
@@ -65,9 +70,10 @@ function renderField(field, autofocus = false) {
 }
 
 export function demoForm({ kind, fields, button, success, autofocus = false, arrow = true }) {
-  return `<form class="rt-demo-form" data-demo-form="${escape(kind)}" data-demo-success="${escape(success)}" novalidate>
-    ${fields.map((field, index) => renderField(field, autofocus && index === 0)).join('')}
-    <button class="button button--black rt-demo-form__submit" type="submit">${escape(button)}${arrow ? icon('diagonal') : ''}</button>
+  return `<form class="rt-demo-form ym-hide-content ym-disable-submit" data-demo-form="${escape(kind)}" data-demo-success="${escape(success)}" novalidate inert>
+    ${fields.filter(field => field.name !== 'consent').map((field, index) => renderField(field, autofocus && index === 0)).join('')}
+    ${renderField(consentField)}
+    <button class="button button--black rt-demo-form__submit" type="submit" disabled>${escape(button)}${arrow ? icon('diagonal') : ''}</button>
     <p class="rt-demo-form__note">${demoNote}</p>
   </form>`;
 }
@@ -155,6 +161,8 @@ export function mountDemoForm(form, id, onSuccess) {
     onSuccess?.();
     inform(form.dataset.demoSuccess);
   });
+  form.querySelector('button[type="submit"]').disabled = false;
+  form.inert = false;
 }
 
 export function renderLeadDialog({

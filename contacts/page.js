@@ -75,7 +75,6 @@ function renderCallback({ data }) {
           { ...phone, label: 'Номер телефона', placeholder: 'Номер телефона' },
           { name: 'channel', label: 'Как с вами связаться?', type: 'radio',
             options: ['Телефон', 'Telegram'], value: 'Телефон' },
-          { name: 'consent', label: 'Даю согласие на обработку персональных данных', type: 'checkbox', required: true },
         ],
       })}
     </div>

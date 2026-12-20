@@ -4,6 +4,7 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articleSlug, renderArticlesPage } from './articles/render.mjs';
 import { contactsPagePath, renderContactsPage } from './contacts/render.mjs';
+import { consentPagePath, renderConsentPage } from './consent/render.mjs';
 import { findProduct, renderProductPage } from './products/render.mjs';
 import { projectUrl } from './data/portfolio.js';
 import { projects } from './portfolio/projects.js';
@@ -13,6 +14,7 @@ const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? '127.0.0.1';
 const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css', '/articles/articles.css', '/articles/page.js']);
 for (const name of ['products.css', 'page.js', 'shared-page.js']) publicFiles.add('/products/' + name);
+for (const name of ['form.css', 'page.css', 'page.js']) publicFiles.add('/consent/' + name);
 const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'contacts', 'company', 'vendor']);
 const portfolioRoutes = new Set(['portfolio', ...projects.map(project => projectUrl(project.id).slice(0, -1))]);
 const types = {
@@ -60,11 +62,13 @@ const server = http.createServer(async (request, response) => {
 
   const slug = articleSlug(pathname);
   const contactsPage = contactsPagePath(pathname);
+  const consentPage = consentPagePath(pathname);
   const product = findProduct(pathname);
-  if (slug !== null || contactsPage || product) {
+  if (slug !== null || contactsPage || consentPage || product) {
     let html;
     try {
       if (product) html = renderProductPage(product);
+      else if (consentPage) html = renderConsentPage();
       else html = contactsPage ? await renderContactsPage() : await renderArticlesPage(slug);
     } catch {
       response.writeHead(500).end();

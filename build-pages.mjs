@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderArticlesPage } from './articles/render.mjs';
 import { renderContactsPage } from './contacts/render.mjs';
+import { renderConsentPage } from './consent/render.mjs';
 import { products } from './products/catalog.js';
 import { renderProductPage } from './products/render.mjs';
 import { escape } from './blocks/shared.js';
@@ -58,6 +59,11 @@ const contactsOutput = join(output, 'contacts');
 await mkdir(contactsOutput);
 for (const name of ['contacts.css', 'page.js']) await cp(join(root, 'contacts', name), join(contactsOutput, name));
 await writeFile(join(contactsOutput, 'index.html'), await renderContactsPage(`${basePath}/`));
+
+const consentOutput = join(output, 'consent');
+await mkdir(consentOutput);
+for (const name of ['form.css', 'page.css', 'page.js']) await cp(join(root, 'consent', name), join(consentOutput, name));
+await writeFile(join(consentOutput, 'index.html'), renderConsentPage(`${basePath}/`));
 
 const productsOutput = join(output, 'products');
 await mkdir(productsOutput);

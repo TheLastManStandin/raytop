@@ -51,6 +51,9 @@ test('Страницы компании, партнёрства и общая н
     const fields = { name: 'Иван', phone: '+79991234567', ...data };
     await evaluate(`Object.entries(${JSON.stringify(fields)}).forEach(([name, value]) => ${form}.elements[name].value = value)`);
     await click(selector + ' button[type="submit"]');
+    assert(await evaluate(form + ".elements.consent.getAttribute('aria-invalid') === 'true'"));
+    await click(selector + ' input[name="consent"]');
+    await click(selector + ' button[type="submit"]');
     assert(await evaluate(form + '.elements.name.value === ""'));
     assert(await evaluate(query('#site-status') + '.textContent === ' + form + '.dataset.demoSuccess'));
   }

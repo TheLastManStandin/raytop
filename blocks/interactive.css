@@ -1,3 +1,5 @@
+@import url('../consent/form.css');
+
 .rt-price {
   padding-block: clamp(32px, 4vw, 56px);
   border-radius: clamp(24px, 3vw, 44px);
@@ -359,17 +361,7 @@
 
 .rt-price__calculation .rt-demo-form__submit {
   align-self: start;
-  margin-top: calc(1.2em + 5px);
-  width: 100%;
-}
-
-.rt-price__calculation .rt-demo-form:has([name="telegram"]:not(:disabled)) .rt-demo-form__submit {
   grid-column: 1 / -1;
-  margin-top: 0;
-}
-
-.rt-price__audit .rt-demo-form:has([name="telegram"]:not(:disabled)) .rt-demo-form__submit {
-  margin-top: calc(1.2em + 5px);
   width: 100%;
 }
 
@@ -581,14 +573,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .rt-price__calculation .rt-demo-form__submit {
-    margin-top: 0;
-  }
-
-  .rt-price__audit .rt-demo-form:has([name="telegram"]:not(:disabled)) .rt-demo-form__submit {
-    margin-top: 0;
-  }
-
   .rt-accordion--process .rt-accordion__item {
     --number-column: 22px;
     --number-gap: 8px;
@@ -655,24 +639,6 @@
 .rt-demo-form__radio-choice:has(:focus-visible) {
   outline: 3px solid #6c56ff;
   outline-offset: 3px;
-}
-
-.rt-demo-form__consent label {
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-}
-
-.rt-demo-form__consent input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--yellow);
-}
-
-.rt-demo-form__consent input[aria-invalid="true"] {
-  outline: 2px solid #d64545;
-  outline-offset: 2px;
 }
 
 .rt-price__construction {

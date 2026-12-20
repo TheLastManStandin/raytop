@@ -1,0 +1,24 @@
+.consent-page {
+  min-height: 70vh;
+  padding-block: calc(var(--header-space) + clamp(24px, 3.5vw, 52px)) clamp(64px, 8vw, 116px);
+}
+
+.consent-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.consent-breadcrumb a:hover { text-decoration: underline; }
+
+.consent-page h1 {
+  max-width: 1000px;
+  margin-top: clamp(44px, 7vw, 100px);
+  font-size: clamp(36px, 5vw, 72px);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}

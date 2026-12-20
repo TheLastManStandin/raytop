@@ -153,7 +153,6 @@ export function request(product) {
     ...contactFields(),
     { name: 'channel', label: 'Как с вами связаться?', type: 'radio', value: 'Телефон', options: ['Телефон', 'Telegram', 'MAX'] },
     telegramNicknameField,
-    { name: 'consent', label: 'Согласен на обработку персональных данных', type: 'checkbox', required: true },
   ];
   const photos = photosOf(product);
   const variantIndex = product.variantPhotos?.findIndex(file => file && file !== photos[0]) ?? -1;
