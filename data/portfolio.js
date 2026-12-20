@@ -67,16 +67,16 @@ export const projectSummaries = new Map(summaries.map(project => [project.id, pr
 
 export const projectUrl = id => `portfolio/${id}/`;
 
-const previewOrder = [
-  'tearsof',
+export const projectOrder = [
+  'moscow-situation-center',
   'ordynka-theatre',
   'school-21',
   'avgvst',
-  'moscow-situation-center',
   'liga-stavok-portal',
+  'tearsof',
 ];
 
-export const portfolioItems = previewOrder.map(id => {
+export const portfolioItems = projectOrder.map(id => {
   const { title, description, hero, preview } = projectSummaries.get(id);
   return {
     title: preview?.title ?? title,

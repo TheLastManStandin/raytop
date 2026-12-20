@@ -13,9 +13,9 @@ import { escape } from '../blocks/shared.js';
 test('Карточки главной и каталог используют одни обложки, а новые снимки есть в карте', () => {
   const { items } = blocks.find(block => block.id === 'products').data;
   assert.ok(items.length);
-  for (const { id, image, position } of items) {
+  for (const { id, image, position, catalogPosition } of items) {
     assert.equal(image, byId.get(id).image);
-    assert.equal(position, photoPositions[image]);
+    assert.equal(catalogPosition ?? position, photoPositions[image]);
   }
   const map = readFileSync(new URL('../photo-map.md', import.meta.url), 'utf8');
   const ids = [...map.matchAll(/^\| P(\d{4})[ |]/gm)].map(match => match[1]);

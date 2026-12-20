@@ -1,11 +1,11 @@
-import { projectSummaries } from '../data/portfolio.js';
+import { projectOrder, projectSummaries } from '../data/portfolio.js';
 import { additionalProjects } from './additional-projects.js';
 import { galleries } from './gallery-images.js';
 
 const theatreGallery = galleries['ordynka-theatre'];
 const situationCenterGallery = galleries['moscow-situation-center'];
 
-export const projects = [
+const details = [
   {
     ...projectSummaries.get('ordynka-theatre'),
     sections: [
@@ -144,3 +144,6 @@ export const projects = [
   },
   ...additionalProjects,
 ];
+
+const byId = new Map(details.map(project => [project.id, project]));
+export const projects = projectOrder.map(id => byId.get(id));

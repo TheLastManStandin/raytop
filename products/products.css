@@ -185,7 +185,7 @@
   .catalog-examples__actions .catalog-button { width: 100%; }
   .catalog-complex { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .catalog-complex__image { grid-row: 1; min-height: 0; }
-  .catalog-complex__image img, .catalog-complex__image .image-fallback { min-height: 0; height: auto; aspect-ratio: 354 / 169; }
+  .catalog-complex__image img, .catalog-complex__image .image-fallback { min-height: 0; height: auto; aspect-ratio: 354 / 258; }
   .catalog-complex > div { padding: 18px; }
   .catalog-complex .catalog-button { width: 100%; margin-top: 4px; }
   .catalog-purposes { gap: 8px; }
