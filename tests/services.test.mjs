@@ -51,6 +51,10 @@ test('Услуги раскрываются по наведению, фокус�
     await evaluate(`${row(0)}.scrollIntoView({block:'center',behavior:'instant'})`);
     await until('[...document.querySelectorAll("#services .service-picture")].every(img => img.complete && img.naturalWidth > 0)');
   }
+  async function settled() {
+    // Measure the next row only after the previous row has finished changing height.
+    await until(`!document.querySelector('#services .service-list').getAnimations({subtree:true}).length`);
+  }
   async function pointer(index, scroll = true) {
     if (scroll) await evaluate(`${row(index)}.scrollIntoView({block:'center',behavior:'instant'})`);
     const point = await evaluate(`(() => {const r=${row(index)}.getBoundingClientRect();return {x:Math.round(r.left+30),y:Math.round(r.top+20)}})()`);
@@ -95,7 +99,7 @@ test('Услуги раскрываются по наведению, фокус�
       await until(`${row(1)}.getAttribute('aria-expanded') === 'false'`);
       await pointer(0);
       await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
-      await sleep(300);
+      await settled();
       // Moving into the next row must leave it expanded throughout the relayout.
       await pointer(1, false);
       for (let i = 0; i < 9; i++) {
@@ -105,9 +109,11 @@ test('Услуги раскрываются по наведению, фокус�
       for (const i of services.keys()) {
         // Move away first so an unchanged physical pointer position never drives a new row after scrolling.
         await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:0, y:0});
+        await until('!document.querySelector("#services .service-row.is-active")');
+        await settled();
         await pointer(i);
         await until(`${row(i)}.getAttribute('aria-expanded') === 'true'`);
-        await sleep(280);
+        await settled();
         const box = await sample(i);
         assert.deepEqual(await active(), [i]);
         assert(box.photoHeight > 90 && box.inside && box.centered && box.separated && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
@@ -123,7 +129,7 @@ test('Услуги раскрываются по наведению, фокус�
       for (const i of services.keys()) {
         await tap(i);
         await until(`${row(i)}.getAttribute('aria-expanded') === 'true'`);
-        await sleep(280);
+        await settled();
         assert.deepEqual(await active(), Array.from({length:i+1}, (_, n)=>n));
         const box = await sample(i);
         assert(box.photoHeight > 90 && box.centered && box.inside && box.mobileOrder && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
@@ -133,6 +139,7 @@ test('Услуги раскрываются по наведению, фокус�
       for (const i of services.keys()) {
         await tap(i);
         await until(`${row(i)}.getAttribute('aria-expanded') === 'false'`);
+        await settled();
         assert.deepEqual(await active(), services.map((_, n)=>n).slice(i+1));
       }
       assert.equal(await evaluate('document.querySelector("#site-status").textContent'), status);
