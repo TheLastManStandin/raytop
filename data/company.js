@@ -1,23 +1,21 @@
 export const foundingYear = 2013;
 export const warrantyMonths = 12;
 
-export const companyStats = [
-  { value: '13+', title: 'лет на рынке', text: `Работаем с ${foundingYear} года.` },
-  { value: '500+', title: 'клиентов', text: 'Работаем с архитекторами, девелоперами и коммерческими сетями.' },
-  { value: '3000+', title: 'проектов', text: 'От вывесок до световых потолков, арт-объектов и медиафасадов.' },
-];
+// Ориентировочный рост от исходных показателей за декабрь 2026 года.
+const baseline = { year: 2026, month: 12, clients: 500, projects: 3000 };
 
-export const guarantees = {
-  title: 'Цифры доверия',
-  cards: [
-    ...companyStats,
-    {
-      value: '1–5%', title: 'Неустойка за просрочку',
-      text: 'За каждый день задержки. Условия фиксируем в договоре.',
-      contract: true,
-    },
-  ],
-};
+export function statsForDate(date) {
+  const year = date.getFullYear();
+  const months = Math.max(0, (year - baseline.year) * 12 + date.getMonth() + 1 - baseline.month);
+  return [
+    { value: `${year - foundingYear}+`, title: 'лет на рынке', text: `Работаем с ${foundingYear} года.` },
+    { value: `${baseline.clients + months * 6}+`, title: 'клиентов', text: 'Работаем с архитекторами, девелоперами, ТЦ, БД, ЖК, коммерческими сетями и частными заказчиками.' },
+    { value: `${baseline.projects + months * 15}+`, title: 'проектов', text: 'От вывесок, световых потолков до арт-объектов и медиафасадов.' },
+  ];
+}
+
+export const companyStats = statsForDate(new Date());
+export const guarantees = { title: 'Цифры доверия', cards: companyStats };
 
 export const clients = {
   items: [

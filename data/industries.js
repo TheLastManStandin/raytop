@@ -22,7 +22,7 @@ export const industries = {
   ].map(([title, text], index) => ({ title, text, imagesCount: index % 3 + 1 })),
   images: ['map-khinkali.webp', 'product-sign.webp', 'case-tears.webp', 'case-bar.webp', 'product-box.webp', 'case-art.webp'],
   prompt: 'Не нашли свою сферу бизнеса в списке?',
-  description: 'Подберём аналогичные решения из нашего архива проектов и рассчитаем смету',
+  description: 'Разработаем индивидуально под ваш проект и рассчитаем смету.',
   lead: {
     title: 'Оставить заявку', description: 'Укажите имя и телефон, чтобы пройти демонстрационный сценарий.',
     success: 'Вы успешно оставили заявку. Это демонстрационная отправка.',

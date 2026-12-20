@@ -203,8 +203,8 @@ function renderClients({ data }) {
 function renderGuarantees({ data }) {
   return `<div class="wrap">
     <h2 class="eyebrow">${e(data.title)}</h2>
-    <div class="guarantee-grid">${data.cards.map(({ value, title, text, contract }) => `
-      <article class="guarantee-card${contract ? ' guarantee-card--contract' : ''}">
+    <div class="guarantee-grid">${data.cards.map(({ value, title, text }) => `
+      <article class="guarantee-card">
         <h3><span class="guarantee-value">${e(value)}</span> ${e(title)}</h3>
         <p>${e(text)}</p>
       </article>`).join('')}

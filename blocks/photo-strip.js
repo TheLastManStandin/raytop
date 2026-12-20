@@ -1,11 +1,11 @@
-import { asset, escape, picture } from './shared.js';
+import { picture } from './shared.js';
 
 const desktopScrollPerCard = 280;
 const mobileScrollPerCard = 180;
 const scrollFactor = 0.7;
 
 export function renderPhotoStrip({ data }) {
-  const { items, note } = data;
+  const { items } = data;
   return `<div class="photo-strip-content">
     ${items.length ? `
       <div class="photo-strip-viewport" aria-hidden="true">
@@ -13,10 +13,6 @@ export function renderPhotoStrip({ data }) {
           <div class="photo-strip-sequence">${items.map(file => picture(file)).join('')}</div>
         </div>
       </div>` : ''}
-    <div class="photo-strip-note">
-      <img src="${asset('mark.svg')}" width="24" height="24" alt="">
-      <p>${escape(note)}</p>
-    </div>
   </div>`;
 }
 
