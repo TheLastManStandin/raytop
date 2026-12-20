@@ -116,69 +116,86 @@ function renderProducts({ data }) {
 
 function renderServices({ data }) {
   return `<div class="wrap">
-    ${heading(data.label, data.title, data.muted)}
+    <h2 class="services-heading">${e(data.title)}</h2>
     <div class="service-list">
-      ${data.items.map((item, index) => `<button type="button" class="service-row${index === 0 ? ' is-active' : ''}" data-service="${index}">
+      ${data.items.map((item, index) => `<button type="button" class="service-row" data-service="${index}" aria-expanded="false">
         <span class="service-title">${e(item.title)}</span>
         <span class="service-text">${e(item.text)}</span>
+        <span class="service-frame" data-service-frame aria-hidden="true"><span class="service-frame__clip">${picture(item.image, '', 'service-picture', false, item.position)}</span></span>
         ${icon('diagonal', 'service-arrow')}
+        <span class="service-chevron" aria-hidden="true"></span>
       </button>`).join('')}
-      ${data.items.length ? `<div class="service-frame" data-service-frame aria-hidden="true">
-        ${data.items.map((item, index) => `<div class="service-frame__slide${index === 0 ? ' is-current' : ''}" data-service-picture="${index}">${picture(item.image, '', 'service-picture', false, item.position)}</div>`).join('')}
-      </div>` : ''}
     </div>
   </div>`;
 }
 
 function mountServices(root, { data }) {
   const list = root.querySelector('.service-list');
-  const rows = [...root.querySelectorAll('[data-service]')];
-  const frame = root.querySelector('[data-service-frame]');
-  if (!frame) return;
-  const slides = [...frame.querySelectorAll('[data-service-picture]')];
-  let active = 0;
-  let gaps = [];
+  const rows = [...list.querySelectorAll('[data-service]')];
+  const compact = matchMedia('(max-width: 650px), (pointer: coarse)');
+  const expanded = new Set();
+  let hovered = null;
+  let focused = null;
+  let keyboard = false;
+  let lastPointer;
 
-  // All pictures stick to the same viewport position. Their unrotated masks
-  // stay in list coordinates, so scrolling never has to move a picture in JS.
-  function layout() {
-    const bounds = list.getBoundingClientRect();
-    const boxes = rows.map(row => row.getBoundingClientRect());
-    gaps = boxes.slice(1).map((box, i) => (boxes[i].bottom + box.top) / 2 - bounds.top);
-    const inset = boxes.length >= 3 ? 1 : 0;
-    const first = boxes[inset];
-    const last = boxes[boxes.length - 1 - inset];
-    frame.style.setProperty('--first-center', `${first.top + first.height / 2 - bounds.top}px`);
-    frame.style.setProperty('--last-center', `${bounds.bottom - last.bottom + last.height / 2}px`);
-    frame.style.setProperty('--first-edge', `${first.top - bounds.top}px`);
-    frame.style.setProperty('--last-edge', `${bounds.bottom - last.bottom}px`);
-    slides.forEach((slide, i) => {
-      slide.style.setProperty('--cut-top', `${gaps[i - 1] ?? 0}px`);
-      slide.style.setProperty('--cut-bottom', `${bounds.height - (gaps[i] ?? bounds.height)}px`);
-    });
-    highlight();
+  function paint() {
+    const active = keyboard ? focused : hovered;
+    for (const row of rows) {
+      const open = compact.matches ? expanded.has(row) : row === active;
+      row.classList.toggle('is-active', open);
+      row.setAttribute('aria-expanded', String(open));
+    }
   }
 
-  function highlight() {
-    const middle = window.innerHeight / 2 - list.getBoundingClientRect().top;
-    const index = gaps.findIndex(gap => gap > middle);
-    const current = index < 0 ? rows.length - 1 : index;
-    if (current === active) return;
-    rows[active].classList.remove('is-active');
-    slides[active].classList.remove('is-current');
-    rows[current].classList.add('is-active');
-    slides[current].classList.add('is-current');
-    active = current;
-  }
-
-  const resize = new ResizeObserver(layout);
-  resize.observe(list);
-  rows.forEach(row => resize.observe(row));
-  window.addEventListener('scroll', highlight, { passive: true });
+  // Respond to actual pointer movement, not boundary events emitted when the
+  // expanding rows rearrange under an otherwise stationary mouse pointer.
+  list.ownerDocument.addEventListener('pointermove', event => {
+    if (compact.matches || event.pointerType === 'touch') return;
+    if (lastPointer && event.clientX === lastPointer[0] && event.clientY === lastPointer[1]) return;
+    lastPointer = [event.clientX, event.clientY];
+    if (!list.contains(event.target)) {
+      if (hovered) {
+        hovered = null;
+        paint();
+      }
+      return;
+    }
+    const row = event.target.closest('[data-service]');
+    if (!row || (hovered === row && !keyboard)) return;
+    hovered = row;
+    keyboard = false;
+    paint();
+  }, { passive: true });
+  list.ownerDocument.documentElement.addEventListener('pointerleave', () => {
+    hovered = null;
+    lastPointer = undefined;
+    paint();
+  });
+  list.addEventListener('focusin', event => {
+    focused = event.target.closest('[data-service]');
+    if (focused && (focused.matches(':focus-visible') || !hovered)) {
+      keyboard = true;
+      paint();
+    }
+  });
+  list.addEventListener('focusout', event => {
+    if (list.contains(event.relatedTarget)) return;
+    focused = null;
+    keyboard = false;
+    paint();
+  });
+  compact.addEventListener('change', () => {
+    hovered = null;
+    lastPointer = undefined;
+    focused = list.contains(document.activeElement) ? document.activeElement.closest('[data-service]') : null;
+    keyboard = Boolean(focused?.matches(':focus-visible'));
+    paint();
+  });
 
   const preload = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
-    for (const image of frame.querySelectorAll('img')) {
+    for (const image of list.querySelectorAll('img')) {
       image.loading = 'eager';
       image.decode().catch(() => {});
     }
@@ -187,9 +204,17 @@ function mountServices(root, { data }) {
   preload.observe(list);
 
   rows.forEach((row, index) => {
-    row.addEventListener('click', () => inform(`Подробнее об услуге «${data.items[index].title.replaceAll('\u00ad', '')}» — скоро.`));
+    row.addEventListener('click', () => {
+      if (compact.matches) {
+        if (expanded.has(row)) expanded.delete(row);
+        else expanded.add(row);
+        paint();
+        return;
+      }
+      inform(`Подробнее об услуге «${data.items[index].title.replaceAll('\u00ad', '')}» — скоро.`);
+    });
   });
-  layout();
+  paint();
 }
 
 function renderClients({ data }) {

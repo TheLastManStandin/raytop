@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { startChrome, startSite } from './browser.mjs';
@@ -6,119 +7,141 @@ import { blocks } from '../data/page.js';
 
 const services = blocks.find(block => block.id === 'services').data.items;
 const work = new URL('../.work/services/', import.meta.url);
+const row = index => `document.querySelector('#services [data-service="${index}"]')`;
 
-// Read geometry immediately after scrolling, before any scroll handler can reposition the frame.
-function measure(index, offset) {
-  const list = document.querySelector('#services .service-list');
-  const rows = [...list.querySelectorAll('[data-service]')];
-  const images = [...list.querySelectorAll('.service-picture')];
-  const rect = el => el.getBoundingClientRect();
-  const center = el => rect(el).top + rect(el).height / 2;
-  const gap = () => (rect(rows[index]).bottom + rect(rows[index + 1]).top) / 2;
-  const target = offset === null ? center(rows[index]) : gap() + offset;
-  scrollBy({ top: target - innerHeight / 2, behavior: 'instant' });
-  const box = rect(images[0]);
-  const frame = list.querySelector('[data-service-frame]');
-  const listBox = rect(list);
-  const frameBox = rect(frame);
-  const rowBoxes = rows.map(row => ({
-    row: rect(row), title: rect(row.querySelector('.service-title')), text: rect(row.querySelector('.service-text')),
-  }));
-  const imageBoxes = images.map(rect);
-  const rowRight = Math.max(...rowBoxes.map(({ row }) => row.right));
-  const photoLeft = Math.min(frameBox.left, ...imageBoxes.map(image => image.left));
-  const leftInset = rowBoxes[0].title.left - rowBoxes[0].row.left;
-  const result = {
-    inside: box.top >= rect(list).top - 1 && box.bottom <= rect(list).bottom + 1,
-    aligned: images.every(img => Math.abs(center(img) - center(images[0])) < 1),
-    centered: Math.abs(center(images[0]) - innerHeight / 2) < 1,
-    layout: {
-      stacked: rowBoxes.every(({ title, text }) => text.top >= title.bottom - 1),
-      leftAligned: rowBoxes.every(({ row, title, text }) =>
-        Math.abs(row.left - listBox.left) < 1 &&
-        Math.abs(title.left - text.left) < 1 &&
-        Math.abs(title.left - row.left - leftInset) < 1),
-      columnWider: rowBoxes.every(({ row }) => row.width > frameBox.width),
-      photoGap: photoLeft - rowRight,
-      photoInside: [frameBox, ...imageBoxes].every(image =>
-        image.top >= listBox.top - 1 && image.bottom <= listBox.bottom + 1 &&
-        image.left >= listBox.left - 1 && image.right <= listBox.right + 1),
-      noHorizontalOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
-    },
+function geometry(index) {
+  const rows = [...document.querySelectorAll('#services [data-service]')];
+  const target = rows[index];
+  const bounds = target.getBoundingClientRect();
+  const frame = target.querySelector('[data-service-frame]').getBoundingClientRect();
+  const photo = target.querySelector('.service-picture').getBoundingClientRect();
+  const title = target.querySelector('.service-title').getBoundingClientRect();
+  const description = target.querySelector('.service-text').getBoundingClientRect();
+  return {
+    height: bounds.height, photoHeight: frame.height,
+    centered: Math.abs(frame.left + frame.width / 2 - (bounds.left + bounds.width / 2)) < 1,
+    inside: frame.left >= bounds.left - 1 && frame.right <= bounds.right + 1 && frame.top >= bounds.top - 1 && frame.bottom <= bounds.bottom + 1,
+    separated: title.right <= photo.left + 1 && photo.right <= description.left + 1,
+    mobileOrder: title.bottom <= description.top + 1 && description.bottom <= frame.top + 1,
+    rowsSeparated: rows.every((item, i) => i === 0 || item.getBoundingClientRect().top >= rows[i - 1].getBoundingClientRect().bottom + 7),
+    overflowing: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   };
-  if (offset !== null) {
-    // Probe the actual clipped images at both sides of the gap, including while
-    // the gap is away from the screen centre. The frame normally ignores clicks.
-    frame.style.pointerEvents = 'auto';
-    result.hits = [0.3, 0.7].flatMap(fraction => [-2, 2].map(dy => {
-      const hit = document.elementsFromPoint(box.left + box.width * fraction, gap() + dy)
-        .find(el => el.classList.contains('service-picture'));
-      return images.indexOf(hit);
-    }));
-    frame.style.removeProperty('pointer-events');
-  }
-  return result;
 }
 
-test('Рамка услуг закреплена без задержки, срезы остаются между строками', async t => {
+test('Услуги раскрываются по наведению, фокусу или независимому нажатию', { timeout: 90000 }, async t => {
   const base = await startSite(t);
   const { send, evaluate } = await startChrome(t, work);
   await send('Network.enable');
+  await send('Page.bringToFront');
+  await send('Emulation.setFocusEmulationEnabled', { enabled:true });
   await send('Network.setBlockedURLs', { urls: ['https://*'] });
-  await send('Page.navigate', { url: base.href });
-  for (let i = 0; i < 100 && !await evaluate('document.querySelector("#services .service-list") !== null'); i++) {
-    await sleep(50);
-  }
-  assert.equal(await evaluate('document.querySelectorAll("#services [data-service-frame]").length'), 1);
-  assert.equal(new Set(services.map(service => service.image)).size, services.length);
-  const sample = (i, offset = null) => evaluate(`(${measure})(${i}, ${offset})`);
-  const paint = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   const motion = value => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
-
-  for (const width of [1440, 800, 390, 320]) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height: 844, mobile: width < 500, deviceScaleFactor: 1 });
-    await motion('no-preference');
-    await paint();
-    await sample(0);
-    for (let i = 0; i < 100 && !await evaluate('[...document.querySelectorAll("#services img")].every(img => img.complete)'); i++) {
+  const sample = index => evaluate(`(${geometry})(${index})`);
+  const active = () => evaluate(`[...document.querySelectorAll('#services .service-row.is-active')].map(row => Number(row.dataset.service))`);
+  async function until(expression) {
+    for (let i = 0; i < 100; i++) {
+      if (await evaluate(expression)) return;
       await sleep(50);
     }
-    const photos = await evaluate(`Promise.all([...document.querySelectorAll('#services .service-picture')].map(async img => {
-      await img.decode();
-      return img.src;
-    }))`);
-    assert.deepEqual(photos, services.map(item => new URL('assets/' + item.image, base).href));
-    for (const i of services.keys()) {
-      const state = await sample(i);
-      const location = `${width}px, строка ${i + 1}`;
-      assert.ok(state.inside && state.aligned, location);
-      if (i > 0 && i < services.length - 1) assert.ok(state.centered, location);
-      assert.ok(state.layout.stacked, location + ': описание должно быть под заголовком');
-      assert.ok(state.layout.leftAligned, location + ': одинаковый отступ заголовков и описаний слева');
-      assert.ok(state.layout.columnWider, location + ': левая колонка должна быть шире рамки');
-      assert.ok(state.layout.photoGap >= 1, location + ': рамка с зазором справа от всех строк');
-      assert.ok(state.layout.photoInside, location + ': рамка и фото находятся в границах списка');
-      assert.ok(state.layout.noHorizontalOverflow, location + ': горизонтальное переполнение');
-      await paint();
-      assert.equal(await evaluate('Number(document.querySelector("#services .is-active").dataset.service)'), i);
-    }
-    const message = await evaluate(`(() => {
-      document.querySelector('#services .service-row.is-active').click();
-      return document.querySelector('#site-status').textContent;
-    })()`);
-    assert.ok(message.includes(services.at(-1).title.replaceAll('\u00ad', '')));
-    for (let i = services.length - 2; i >= 0; i--) {
-      for (const offset of [-24, 24, 0]) {
-        const state = await sample(i, offset);
-        assert.deepEqual(state.hits, [i, i + 1, i, i + 1], width + 'px, стык ' + (i + 1) + ', сдвиг ' + offset);
-        if (i > 0 && i < services.length - 2) assert.ok(state.centered && state.aligned);
+    assert.fail(expression);
+  }
+  async function navigate() {
+    await send('Page.navigate', { url: base.href });
+    await until(`document.readyState === 'complete' && document.querySelectorAll('#services [data-service]').length === ${services.length}`);
+    await evaluate(`${row(0)}.scrollIntoView({block:'center',behavior:'instant'})`);
+    await until('[...document.querySelectorAll("#services .service-picture")].every(img => img.complete && img.naturalWidth > 0)');
+  }
+  async function pointer(index, scroll = true) {
+    if (scroll) await evaluate(`${row(index)}.scrollIntoView({block:'center',behavior:'instant'})`);
+    const point = await evaluate(`(() => {const r=${row(index)}.getBoundingClientRect();return {x:Math.round(r.left+30),y:Math.round(r.top+20)}})()`);
+    await send('Input.dispatchMouseEvent', { type:'mouseMoved', ...point });
+  }
+  async function tap(index) {
+    await evaluate(`${row(index)}.scrollIntoView({block:'center',behavior:'instant'})`);
+    const point = await evaluate(`(() => {const r=${row(index)}.getBoundingClientRect();return {x:Math.round(r.left+30),y:Math.round(r.top+20)}})()`);
+    await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[point] });
+    await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+  }
+  async function screenshot(label) {
+    if (!process.env.RAYTOP_SERVICES_SCREENSHOTS) return;
+    const { data } = await send('Page.captureScreenshot', { format:'png' });
+    await writeFile(new URL(label + '.png', work), Buffer.from(data, 'base64'));
+  }
+
+  for (const width of [1440, 800, 390, 320]) {
+    const mobile = width <= 650;
+    await send('Emulation.setDeviceMetricsOverride', { width, height:844, mobile, deviceScaleFactor:1 });
+    await send('Emulation.setTouchEmulationEnabled', { enabled:mobile });
+    await motion('no-preference');
+    await navigate();
+    assert.equal(await evaluate('document.querySelector("#services h2").textContent'), 'Услуги');
+    assert.equal(await evaluate('document.querySelectorAll("#services h2").length'), 1);
+    assert.equal(await evaluate(`${row(0)}.querySelector('.service-text').textContent`), services[0].text);
+    assert.deepEqual(await active(), []);
+    const images = await evaluate(`Promise.all([...document.querySelectorAll('#services .service-picture')].map(async img => {await img.decode(); return img.src;}))`);
+    assert.deepEqual(images, services.map(item => new URL('assets/' + item.image, base).href));
+    assert(await evaluate('[...document.querySelectorAll("#services .service-picture")].every(img => getComputedStyle(img).position !== "sticky")'));
+    const collapsed = await Promise.all(services.map((_, i) => sample(i)));
+    assert(collapsed.every(box => box.photoHeight < 1 && box.rowsSeparated && !box.overflowing));
+
+    if (!mobile) {
+      await evaluate(`${row(0)}.focus()`);
+      await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
+      await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
+      await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
+      await until(`${row(1)}.getAttribute('aria-expanded') === 'true'`);
+      assert.deepEqual(await active(), [1]);
+      await evaluate(`${row(1)}.blur()`);
+      await until(`${row(1)}.getAttribute('aria-expanded') === 'false'`);
+      await pointer(0);
+      await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
+      await sleep(300);
+      // Moving into the next row must leave it expanded throughout the relayout.
+      await pointer(1, false);
+      for (let i = 0; i < 9; i++) {
+        await sleep(35);
+        assert.deepEqual(await active(), [1], `${width}px, переход к следующей строке`);
       }
+      for (const i of services.keys()) {
+        // Move away first so an unchanged physical pointer position never drives a new row after scrolling.
+        await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:0, y:0});
+        await pointer(i);
+        await until(`${row(i)}.getAttribute('aria-expanded') === 'true'`);
+        await sleep(280);
+        const box = await sample(i);
+        assert.deepEqual(await active(), [i]);
+        assert(box.photoHeight > 90 && box.inside && box.centered && box.separated && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
+        if (width === 1440) assert(box.height > collapsed[i].height);
+        if (width === 1440 && i === 3) await screenshot('desktop-expanded');
+      }
+      await evaluate(`${row(services.length - 1)}.click()`);
+      assert(await evaluate(`document.querySelector('#site-status').textContent.includes(${JSON.stringify(services.at(-1).title.replaceAll('\u00ad',''))})`));
+      await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:0, y:0});
+      await until('!document.querySelector("#services .service-row.is-active")');
+    } else {
+      const status = await evaluate('document.querySelector("#site-status").textContent');
+      for (const i of services.keys()) {
+        await tap(i);
+        await until(`${row(i)}.getAttribute('aria-expanded') === 'true'`);
+        await sleep(280);
+        assert.deepEqual(await active(), Array.from({length:i+1}, (_, n)=>n));
+        const box = await sample(i);
+        assert(box.photoHeight > 90 && box.centered && box.inside && box.mobileOrder && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
+        assert(box.height > collapsed[i].height);
+        if (width === 390 && i === 0) await screenshot('mobile-expanded');
+      }
+      for (const i of services.keys()) {
+        await tap(i);
+        await until(`${row(i)}.getAttribute('aria-expanded') === 'false'`);
+        assert.deepEqual(await active(), services.map((_, n)=>n).slice(i+1));
+      }
+      assert.equal(await evaluate('document.querySelector("#site-status").textContent'), status);
     }
+
     await motion('reduce');
-    await sample(3);
-    await paint();
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-service-picture]')]
-      .filter(el => getComputedStyle(el).visibility === 'visible')
-      .map(el => [el.dataset.servicePicture, getComputedStyle(el).clipPath])`), [['3', 'none']]);
+    if (mobile) await tap(3); else await pointer(3);
+    await until(`${row(3)}.getAttribute('aria-expanded') === 'true'`);
+    assert(await evaluate(`parseFloat(getComputedStyle(${row(3)}.querySelector('[data-service-frame]')).transitionDuration) <= 0.001`));
+    assert((await sample(3)).photoHeight > 90);
   }
 });
