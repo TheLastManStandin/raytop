@@ -13,12 +13,32 @@
 
 .consent-breadcrumb a:hover { text-decoration: underline; }
 
-.consent-page h1 {
-  max-width: 1000px;
-  margin-top: clamp(44px, 7vw, 100px);
-  font-size: clamp(36px, 5vw, 72px);
-  line-height: 1.1;
+.consent-document {
+  max-width: 760px;
+  margin: clamp(36px, 5vw, 72px) auto 0;
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.consent-document h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  line-height: 1.06;
   font-weight: 500;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
+.consent-document aside {
+  margin-block: 1.7em;
+  padding: clamp(16px, 2.2vw, 26px);
+  background: #fff9cc;
+  border-left: 5px solid var(--yellow);
+  border-radius: 0 16px 16px 0;
+  font-size: .94em;
+}
+.consent-document strong { display: block; margin-bottom: .35em; }
+.consent-document h2 { margin-top: 1.6em; text-wrap: balance; }
+.consent-document p { margin-top: 1em; }
+.consent-document ul { padding-left: 1.2em; }
+.consent-document li + li { margin-top: .55em; }
+.consent-document a { text-decoration: underline; text-underline-offset: .15em; }
+.consent-document a:hover { background: var(--yellow); }

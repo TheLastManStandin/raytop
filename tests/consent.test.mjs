@@ -91,6 +91,16 @@ test('Обязательное согласие во всех видах фор�
     if (modal) assert(await evaluate(`!${form}.closest('dialog').open`), context);
   }
 
+  async function checkDocument() {
+    assert.equal(await evaluate('document.querySelector("h1").textContent'), 'Согласие на обработку персональных данных');
+    const text = await evaluate('document.querySelector(".consent-document").textContent');
+    for (const fragment of ['Проект для согласования', 'кто получит к ним доступ', 'ООО «ДКВ Групп»',
+      '7701986560', '12 месяцев со дня моего последнего обращения', 'отозвать согласие']) {
+      assert(text.includes(fragment), fragment);
+    }
+    assert.equal(await evaluate('document.querySelector(".consent-document a").href'), 'mailto:signspro@mail.ru');
+  }
+
   for (const width of [1440, 390]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, mobile: width === 390, deviceScaleFactor: 1 });
     for (const [path, kinds] of pages) {
@@ -99,10 +109,10 @@ test('Обязательное согласие во всех видах фор�
       for (const kind of kinds) await checkForm(kind, `${width}: ${path || '/'} ${kind}`);
     }
     await navigate('consent/');
-    assert.equal(await evaluate('document.querySelector("h1").textContent'), 'тут должно быть согласие на обработку данных');
+    await checkDocument();
     assert(await evaluate('parseFloat(getComputedStyle(document.querySelector("h1")).fontSize) >= 30 && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1'));
     await navigate('consent/index.html');
-    assert.equal(await evaluate('document.querySelector("h1").textContent'), 'тут должно быть согласие на обработку данных');
+    await checkDocument();
   }
 
   await send('Emulation.setScriptExecutionDisabled', { value: true });
@@ -112,7 +122,7 @@ test('Обязательное согласие во всех видах фор�
     assert(await evaluate('[...document.querySelectorAll("form[data-demo-form]")].every(form => form.inert && form.querySelector("button[type=submit]").disabled)'));
   }
   await navigate('consent/');
-  assert.equal(await evaluate('document.querySelector("h1").textContent'), 'тут должно быть согласие на обработку данных');
+  await checkDocument();
   assert.deepEqual(submissions, []);
   assert.deepEqual(errors, []);
 });
