@@ -74,13 +74,36 @@ test('Главная, цветовая палитра и воспроизвед�
       const color = () => scene.style.getPropertyValue('--light-color');
       const white = color();
       change('hue', 0);
-      change('brightness', 2);
-      const red = [...root.querySelectorAll('[data-light-type]')].map(radio => { radio.click(); return color(); });
+      const slider = root.querySelector('[data-light-brightness]');
+      const readout = root.querySelector('[data-light-brightness-value]');
+      const initial = [slider.min, slider.max, slider.step, slider.value, readout.textContent];
+      const samples = [...root.querySelectorAll('[data-light-type]')].map(radio => {
+        radio.click();
+        const face = scene.querySelector(scene.hasAttribute('data-raster') ?
+          '.light-scene__raster--surface' : '.light-scene__face');
+        return [0, 1, 37, 38, 83, 100].map(level => {
+          change('brightness', level);
+          const style = getComputedStyle(face);
+          return [style.backgroundColor, Number(style.opacity), readout.textContent, slider.getAttribute('aria-valuetext')];
+        });
+      });
       change('temperature', 4500);
-      return [white, red, color()];
+      return { initial, samples, white, restored: color(), level: slider.value };
     })()`);
-    assert.deepEqual(light[1], Array(4).fill('hsl(0 100% 50%)'));
-    assert.equal(light[0], light[2]);
+    assert.deepEqual(light.initial, ['0', '100', '1', '83', '83%']);
+    assert.equal(light.samples.length, 4);
+    for (const samples of light.samples) {
+      assert.deepEqual(samples, [0, 1, 37, 38, 83, 100].map(n => ['rgb(255, 0, 0)', n / 100, n + '%', n + '%']));
+    }
+    assert.equal(light.white, light.restored);
+    assert.equal(light.level, '100');
+    await evaluate('document.querySelector("[data-light-brightness]").focus({preventScroll:true})');
+    for (const [key, code, expected] of [['Home', 36, '0%'], ['ArrowRight', 39, '1%'], ['End', 35, '100%'], ['ArrowLeft', 37, '99%']]) {
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code });
+      }
+      assert.equal(await evaluate('document.querySelector("[data-light-brightness-value]").textContent'), expected);
+    }
 
     if (width === 320) continue;
     const frame = "document.querySelector('#team .team-slide:not([inert]) .team-portrait-frame')";

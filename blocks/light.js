@@ -15,7 +15,7 @@ function whiteColor(temperature) {
 
 export function renderLight({ id, data }) {
   const key = escape(id);
-  const { title, image, signText, types, modes, defaults } = data;
+  const { title, image, signText, types, defaults } = data;
 
   return `<h2 class="light-heading wrap" id="${key}-title">${escape(title)}</h2>
     <div class="light-scene" data-light-scene role="img" aria-label="Интерьер со световой конструкцией">
@@ -50,11 +50,10 @@ export function renderLight({ id, data }) {
       <div class="light-control">
         <div class="light-control__heading">
           <label class="light-control__title" for="${key}-brightness">Яркость</label>
+          <span class="light-control__value" data-light-brightness-value>${escape(defaults.brightness)}%</span>
         </div>
-        <input class="light-range" type="range" id="${key}-brightness" data-light-brightness min="0" max="${modes.length - 1}" step="1" value="${escape(defaults.brightness)}">
-        <div class="light-ticks" aria-hidden="true">
-          ${modes.map(mode => `<span>${escape(mode.label)}</span>`).join('')}
-        </div>
+        <input class="light-range" type="range" id="${key}-brightness" data-light-brightness min="0" max="100" step="1" value="${escape(defaults.brightness)}">
+        <div class="light-ticks" aria-hidden="true"><span>0%</span><span>100%</span></div>
       </div>
       <div class="light-control light-control--palette">
         <div class="light-control__heading">
@@ -65,11 +64,12 @@ export function renderLight({ id, data }) {
     </div>`;
 }
 
-export function mountLight(root, { data: { types, modes } }) {
+export function mountLight(root, { data: { types } }) {
   const scene = root.querySelector('[data-light-scene]');
   const temperature = root.querySelector('[data-light-temperature]');
   const temperatureValue = root.querySelector('[data-light-temperature-value]');
   const brightness = root.querySelector('[data-light-brightness]');
+  const brightnessValue = root.querySelector('[data-light-brightness-value]');
   const hue = root.querySelector('[data-light-hue]');
   let palette = false;
 
@@ -86,19 +86,19 @@ export function mountLight(root, { data: { types, modes } }) {
 
   function updateLighting() {
     const type = root.querySelector('[data-light-type]:checked');
-    const { label, intensity } = modes[brightness.valueAsNumber];
+    const percent = brightness.value + '%';
     const temperatureText = `${temperature.value} К`;
     const color = palette ? `hsl(${hue.value} 100% 50%)` : whiteColor(temperature.valueAsNumber);
 
     if (scene.dataset.type !== type.value) updateType(types.find(option => option.id === type.value));
     scene.toggleAttribute('data-palette', palette);
     scene.style.setProperty('--light-color', color);
-    scene.style.setProperty('--light-intensity', intensity);
-    scene.style.setProperty('--light-face-strength', `${intensity * 100}%`);
+    scene.style.setProperty('--light-intensity', brightness.valueAsNumber / 100);
 
     temperatureValue.textContent = temperatureText;
     temperature.setAttribute('aria-valuetext', `${temperature.value} кельвинов`);
-    brightness.setAttribute('aria-valuetext', label);
+    brightnessValue.textContent = percent;
+    brightness.setAttribute('aria-valuetext', percent);
     hue.setAttribute('aria-valuetext', `${hue.value}°`);
     for (const range of [temperature, brightness]) {
       const progress = (range.valueAsNumber - Number(range.min)) / (Number(range.max) - Number(range.min));

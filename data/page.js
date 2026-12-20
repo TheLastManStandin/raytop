@@ -134,12 +134,7 @@ const content = {
       { id: 'box', label: 'Световой короб' },
       { id: 'contour', label: 'Контурная подсветка' },
     ],
-    modes: [
-      { label: 'Эконом', intensity: 0.48 },
-      { label: 'Стандарт', intensity: 0.83 },
-      { label: 'Максимум', intensity: 1 },
-    ],
-    defaults: { type: 'ceiling', temperature: 4500, brightness: 1, hue: 180 },
+    defaults: { type: 'ceiling', temperature: 4500, brightness: 83, hue: 180 },
   },
   energy: {
     title: 'Калькулятор энергосбережения', message: 'Расчёт появится в следующей версии.', dark: true,
