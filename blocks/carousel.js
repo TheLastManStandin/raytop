@@ -5,7 +5,7 @@ function preloadImage(slide) {
   if (image) image.loading = 'eager';
 }
 
-export function mountCarousel(root, { viewport, columns, describe, stopSlide, preloadNeighbors = false }) {
+export function mountCarousel(root, { viewport, columns, describe, stopSlide, showSlide, preloadNeighbors = false }) {
   const track = viewport.firstElementChild;
   const slides = [...track.children];
   if (slides.length < 2) return;
@@ -26,6 +26,7 @@ export function mountCarousel(root, { viewport, columns, describe, stopSlide, pr
         stopSlide?.(slide);
       } else {
         slide.removeAttribute('aria-hidden');
+        showSlide?.(slide);
       }
       if (nearViewport && (index <= count || index === slides.length - 1)) preloadImage(slide);
     });
