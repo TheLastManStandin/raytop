@@ -30,16 +30,16 @@
   козырька, маячки «О», Сцена 2, мужской и женский туалеты, бельэтаж,
   Сцена 2 на 4-м этаже, Сцена 1, Сцена 3.
 
-## Маршруты
+## Маршруты в порядке показа на главной и в каталоге
 
 | Кейс | Страница |
 | --- | --- |
-| Театр на Малой Ордынке | `/portfolio/ordynka-theatre/` |
 | Ситуационный центр Москвы | `/portfolio/moscow-situation-center/` |
+| Театр на Малой Ордынке | `/portfolio/ordynka-theatre/` |
 | «Школа 21» для Сбера | `/portfolio/school-21/` |
 | Салон AVGVST | `/portfolio/avgvst/` |
-| Кофейня-бутик TearsOF | `/portfolio/tearsof/` |
 | «Портал» для «Лиги Ставок» | `/portfolio/liga-stavok-portal/` |
+| Кофейня-бутик TearsOF | `/portfolio/tearsof/` |
 
 ## Критерии успеха
 

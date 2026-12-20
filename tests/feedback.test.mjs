@@ -1,0 +1,128 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { startChrome, startSite } from './browser.mjs';
+import { statsForDate } from '../data/company.js';
+import { portfolioItems, projectOrder } from '../data/portfolio.js';
+import { projects } from '../portfolio/projects.js';
+import { team } from '../data/team.js';
+
+test('Рост показателей с декабря 2026 года без накопления при обновлении', () => {
+  const values = (year, month, day) => statsForDate(new Date(year, month - 1, day)).map(item => item.value);
+  assert.deepEqual(values(2026, 11, 30), ['13+', '500+', '3000+']);
+  assert.deepEqual(values(2026, 12, 31), ['13+', '500+', '3000+']);
+  assert.deepEqual(values(2027, 1, 1), ['14+', '506+', '3015+']);
+  assert.deepEqual(values(2027, 1, 31), ['14+', '506+', '3015+']);
+  assert.deepEqual(values(2028, 1, 1), ['15+', '578+', '3195+']);
+});
+
+test('Одинаковый порядок кейсов в каталоге и на главной', () => {
+  assert.deepEqual(projectOrder, ['moscow-situation-center', 'ordynka-theatre', 'school-21', 'avgvst', 'liga-stavok-portal', 'tearsof']);
+  assert.deepEqual(projects.map(item => item.id), projectOrder);
+  assert.deepEqual(portfolioItems.map(item => item.url), projectOrder.map(id => 'portfolio/' + id + '/'));
+});
+
+test('Главная, цветовая палитра и воспроизведение портретов', async t => {
+  const base = await startSite(t);
+  const { evaluate, send } = await startChrome(t, new URL('../.work/feedback-test/', import.meta.url));
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', { urls: ['https://mc.yandex.ru/*', 'https://*.tile.openstreetmap.org/*'] });
+  async function until(expression) {
+    const limit = Date.now() + 7500;
+    while (Date.now() < limit) {
+      if (await evaluate(expression)) return;
+      await sleep(50);
+    }
+    assert.fail(expression);
+  }
+
+  for (const width of [1440, 390, 320]) {
+    const mobile = width < 650;
+    const height = mobile ? 844 : 900;
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+    await send('Emulation.setEmulatedMedia', { features: [] });
+    const url = new URL('?check=' + width, base).href;
+    await send('Page.navigate', { url });
+    await until(`location.href === ${JSON.stringify(url)} && !!document.querySelector('#team .team-slide')`);
+    const result = await evaluate(`(() => {
+      const q = s => document.querySelector(s);
+      return {
+        prompt: !!q('.hero-actions p').offsetWidth,
+        buttons: q('.hero-buttons').children.length,
+        trust: q('.guarantee-grid').children.length,
+        heading: q('#products h2').textContent.trim(),
+        process: q('#process h2').innerText,
+        photos: q('.photo-strip-sequence').children.length,
+        note: !!q('.photo-strip-note'),
+        rgb: !!q('#light [type=checkbox]'),
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+      };
+    })()`);
+    assert.deepEqual(result, {
+      prompt: !mobile, buttons: 2, trust: 3, heading: 'Продукция на заказ',
+      process: 'ПРОЗРАЧНЫЙ ПРОЦЕСС РАБОТЫ И СРОКИ', photos: 8, note: false, rgb: false, overflow: false,
+    });
+    const light = await evaluate(`(() => {
+      const root = document.querySelector('#light');
+      const scene = root.querySelector('[data-light-scene]');
+      const change = (name, value) => {
+        const input = root.querySelector('[data-light-' + name + ']');
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      const color = () => scene.style.getPropertyValue('--light-color');
+      const white = color();
+      change('hue', 0);
+      change('brightness', 2);
+      const red = [...root.querySelectorAll('[data-light-type]')].map(radio => { radio.click(); return color(); });
+      change('temperature', 4500);
+      return [white, red, color()];
+    })()`);
+    assert.deepEqual(light[1], Array(4).fill('hsl(0 100% 50%)'));
+    assert.equal(light[0], light[2]);
+
+    if (width === 320) continue;
+    const frame = "document.querySelector('#team .team-slide:not([inert]) .team-portrait-frame')";
+    const video = frame + ".querySelector('video')";
+    const playing = video + ".hasAttribute('data-playing') && !" + video + '.paused';
+    const center = frame + ".scrollIntoView({block:'center', behavior:'instant'})";
+    await evaluate(`scrollBy({top: ${frame}.getBoundingClientRect().top - innerHeight + 80, behavior:'instant'})`);
+    await sleep(200);
+    assert(await evaluate(video + '.paused'));
+    await evaluate(center);
+    if (!mobile) {
+      const coords = await evaluate(`(() => {const r = ${frame}.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+      await send('Input.dispatchMouseEvent', { type:'mouseMoved', ...coords });
+      await until(playing);
+      await send('Input.dispatchMouseEvent', { type:'mouseMoved', x:0, y:0 });
+      await until(video + '.paused');
+      continue;
+    }
+    await until(playing);
+    for (const step of ['swipe', -1, -1]) {
+      const previous = await evaluate(video + '.dataset.teamVideo');
+      if (step === 'swipe') {
+        const y = height / 2;
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 310, y }] });
+        await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 210, y }] });
+        await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 100, y }] });
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else {
+        await evaluate(`document.querySelector('#team [data-rail-step="${step}"]').click()`);
+      }
+      await until(`${video}.dataset.teamVideo !== ${JSON.stringify(previous)} && ${playing}`);
+      assert(await evaluate(`[...document.querySelectorAll('#team [inert] video')].every(v => v.paused)`));
+    }
+    assert.equal(await evaluate(frame + '.nextElementSibling.textContent'), team.items.at(-1).name);
+    await evaluate("scrollTo({top:0, behavior:'instant'})");
+    await until(video + '.paused');
+    await evaluate(center);
+    await until(playing);
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await until(video + '.paused');
+    await evaluate("document.querySelector('#team [data-rail-step=\"1\"]').click()");
+    await sleep(300);
+    assert(await evaluate(video + '.paused'));
+  }
+});

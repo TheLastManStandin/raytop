@@ -63,6 +63,13 @@ test('Структура каталога и прямые ссылки во вс
       assert.ok(body.includes('href="' + link.url + '"'), url + ' → ' + link.url);
     }
     assert.ok(!body.includes('rt-price__audit'), url);
+    const forms = [...body.matchAll(/<form\b[\s\S]*?<\/form>/g)];
+    assert.ok(forms.length, url);
+    for (const [form] of forms) {
+      assert.equal(form.match(/name="consent"/g)?.length, 1, url);
+      assert.match(form, /type="checkbox" name="consent"[^>]*required/, url);
+      assert.match(form, /href="consent\/"/, url);
+    }
     assert.equal(body.match(/name="telegram"/g)?.length, 1, url);
     for (const [, href] of body.matchAll(/href="(products\/[^"#]*)/g)) {
       assert.ok(findProduct('/' + href), url + ' → ' + href);
