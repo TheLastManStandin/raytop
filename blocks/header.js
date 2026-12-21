@@ -31,9 +31,9 @@ function renderSection(entry, visible, current) {
   </li>`;
 }
 
-export function renderHeader(visible, { portfolioCurrent, articlesCurrent, contactsCurrent, productsCurrent, cooperationCurrent, aboutCurrent } = {}) {
+export function renderHeader(visible, { servicesCurrent, portfolioCurrent, articlesCurrent, contactsCurrent, productsCurrent, cooperationCurrent, aboutCurrent } = {}) {
   const current = {
-    products: productsCurrent, portfolio: portfolioCurrent, articles: articlesCurrent,
+    services: servicesCurrent, products: productsCurrent, portfolio: portfolioCurrent, articles: articlesCurrent,
     partners: cooperationCurrent, about: aboutCurrent, contacts: contactsCurrent,
   };
   const address = `<span>${escape(contact.address)}</span><span>${escape(contact.dailyHours)}</span>`;

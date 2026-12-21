@@ -1,5 +1,5 @@
 import {
-  arrows, asset, escape, icon, inform, link, mountDialog, mountRail, picture, placeholderLink,
+  arrows, asset, escape, icon, link, mountDialog, mountRail, picture, placeholderLink,
 } from './shared.js';
 import { renderContacts } from './contacts.js';
 import { mountLeadDialog } from './forms.js';
@@ -105,7 +105,7 @@ function renderProducts({ data }) {
     <header class="block-heading"><h2 class="display-title">${e(data.title)}</h2>${arrows('Листать продукцию')}</header>
     <div class="rail product-rail" data-rail aria-label="Категории продукции">
       ${data.items.map(item => `<a class="product-card" href="${e(item.url)}">
-        ${picture(item.image, '', '', false, item.position)}
+        ${picture(item.image, item.alt ?? '', '', false, item.position)}
         <span class="product-card-label">
           <span class="product-card-title">${e(item.title)}${icon('diagonal')}</span>
           ${item.text ? `<span class="product-card-copy">${e(item.text)}</span>` : ''}
@@ -119,12 +119,10 @@ function serviceRows(items, preview = false) {
   return items.map((item, index) => {
     const text = `<span class="service-title">${e(item.title)}</span>
       <span class="service-text">${e(item.text)}</span>`;
-    if (!preview) return `<div class="service-row" data-service="${index}">${text}</div>`;
-    return `<button type="button" class="service-row" data-service="${index}" aria-expanded="false">
-      ${text}
+    const photo = preview ? `
       <span class="service-frame" data-service-frame aria-hidden="true"><span class="service-frame__clip">${picture(item.image, '', 'service-picture', false, item.position)}</span></span>
-      ${icon('diagonal', 'service-arrow')}
-    </button>`;
+      ${icon('diagonal', 'service-arrow')}` : '';
+    return `<a class="service-row" data-service="${index}" href="${e(item.url)}">${text}${photo}</a>`;
   }).join('');
 }
 
@@ -145,11 +143,10 @@ function mountServices(root, { data }) {
   let lastPointer;
 
   function paint() {
-    const active = keyboard ? focused : hovered;
+    const active = compact.matches ? null : (keyboard ? focused : hovered);
     for (const row of rows) {
       const open = row === active;
       row.classList.toggle('is-active', open);
-      row.setAttribute('aria-expanded', String(open));
     }
   }
 
@@ -205,15 +202,11 @@ function mountServices(root, { data }) {
     hovered = focused = null;
     lastPointer = undefined;
     keyboard = false;
+    const focusIndex = list.querySelector(':focus')?.dataset.service;
     list.innerHTML = serviceRows(data.items, !compact.matches);
-    rows = list.querySelectorAll('button[data-service]');
-    if (compact.matches) return;
-    preload.observe(list);
-    rows.forEach((row, index) => {
-      row.addEventListener('click', () => {
-        inform(`Подробнее об услуге «${data.items[index].title.replaceAll('\u00ad', '')}» — скоро.`);
-      });
-    });
+    rows = list.querySelectorAll('[data-service]');
+    rows[focusIndex]?.focus({ preventScroll: true });
+    if (!compact.matches) preload.observe(list);
   }
   compact.addEventListener('change', syncLayout);
   if (!compact.matches) syncLayout();
@@ -261,9 +254,10 @@ function renderAbout({ data }) {
 function renderPortfolio({ data }) {
   return `<div class="wrap">
     <h2 class="display-title">${e(data.title)}</h2>
+    ${data.overview ? `<a class="portfolio-overview" href="${e(data.overview)}">Все проекты${icon('diagonal')}</a>` : ''}
     <div class="portfolio-grid">${data.items.map(item => `
       <a class="case-card${item.image ? '' : ' case-card--text'}" href="${e(item.url ?? placeholderLink)}">
-        ${item.image ? picture(item.image, '', '', false, item.position) : ''}
+        ${item.image ? picture(item.image, item.alt ?? '', '', false, item.position) : ''}
         <div><h3>${e(item.title)}</h3><p>${e(item.text)}</p>${icon('diagonal')}</div>
       </a>`).join('')}</div>
     ${data.more ? `<div class="portfolio-more">${link('Все проекты', data.more, 'white')}</div>` : ''}
@@ -278,6 +272,7 @@ function renderReviews({ data, id }) {
     </header>
     <div class="rail reviews-rail" data-rail data-wrap-fit aria-label="Отзывы клиентов">
       ${data.items.map((item, index) => `<article class="review-card">
+        ${data.numbered ? `<span class="review-index" aria-hidden="true">${String(index + 1).padStart(2, '0')} / ${String(data.items.length).padStart(2, '0')}</span>` : ''}
         <button type="button" data-review="${index}" data-dialog-open aria-label="Смотреть отзыв: ${e(item.name)}">
           ${picture(item.image)}<span class="play-icon">${icon('play')}</span>
         </button>

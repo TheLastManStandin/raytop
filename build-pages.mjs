@@ -5,6 +5,7 @@ import { renderArticlesPage } from './articles/render.mjs';
 import { renderContactsPage } from './contacts/render.mjs';
 import { renderConsentPage } from './consent/render.mjs';
 import { products } from './products/catalog.js';
+import { servicePages, renderServicePage, serviceFiles, withServiceLinks } from './services/render.mjs';
 import { renderProductPage } from './products/render.mjs';
 import { escape } from './blocks/shared.js';
 import { articles } from './data/articles.js';
@@ -33,7 +34,7 @@ for (const name of ['index.html', '404.html', 'portfolio/index.html', 'about/ind
     throw new Error(`The site root is missing from ${name}`);
   }
   const builtHtml = html.replace('<base href="/">', `<base href="${basePath}/">`);
-  await writeFile(join(output, name), builtHtml);
+  await writeFile(join(output, name), name === 'index.html' ? withServiceLinks(builtHtml) : builtHtml);
   if (name === 'portfolio/index.html') {
     for (const project of projects) {
       const directory = join(output, projectUrl(project.id));
@@ -64,6 +65,17 @@ const consentOutput = join(output, 'consent');
 await mkdir(consentOutput);
 for (const name of ['form.css', 'page.css', 'page.js']) await cp(join(root, 'consent', name), join(consentOutput, name));
 await writeFile(join(consentOutput, 'index.html'), renderConsentPage(`${basePath}/`));
+
+const servicesOutput = join(output, 'services');
+await mkdir(servicesOutput);
+for (const name of serviceFiles) {
+  await cp(join(root, 'services', name), join(servicesOutput, name));
+}
+for (const service of servicePages) {
+  const directory = join(output, service.url);
+  await mkdir(directory);
+  await writeFile(join(directory, 'index.html'), renderServicePage(service, `${basePath}/`));
+}
 
 const productsOutput = join(output, 'products');
 await mkdir(productsOutput);

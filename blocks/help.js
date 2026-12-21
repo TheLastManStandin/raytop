@@ -1,7 +1,7 @@
 import { mountLeadDialog, renderLeadDialog } from './forms.js';
 import { escape, icon, link } from './shared.js';
 
-export function renderSiteHelp({ id = 'expert', wrap = false } = {}) {
+export function renderSiteHelp({ id = 'expert', wrap = false, estimateHref = './#price' } = {}) {
   const links = [
     ['Услуги', './#services'], ['Для бизнеса', './#industries'],
     ['Портфолио', 'portfolio/'], ['Контакты', 'contacts/'],
@@ -14,7 +14,7 @@ export function renderSiteHelp({ id = 'expert', wrap = false } = {}) {
       <h2 id="${escape(id)}-help-title">Поможем с выбором</h2>
       <p>Расскажите о задаче и бюджете. Предложим варианты конструкции и рассчитаем стоимость.</p>
       <div class="expert-actions">
-        ${link('Рассчитать стоимость', './#price', 'yellow')}
+        ${link('Рассчитать стоимость', estimateHref, 'yellow')}
         <a class="button button--white" data-callback href="contacts/#callback">Заказать звонок</a>
       </div>
       ${renderLeadDialog({ id: `${id}-callback`, title: 'Заказать звонок' })}

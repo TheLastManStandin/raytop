@@ -108,6 +108,8 @@ test('Услуги показывают фото на компьютере и т
     assert.equal(await evaluate('document.querySelectorAll("#services h2").length'), 1);
     assert.equal(await evaluate(`${row(0)}.querySelector('.service-text').textContent`), services[0].text);
     assert.deepEqual(await active(), []);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('#services a[data-service]')].map(a => a.href)`),
+      services.map(item => new URL(item.url, base).href));
     const collapsed = await Promise.all(services.map((_, i) => sample(i)));
     assert(collapsed.every(box => box.rowsSeparated && !box.overflowing && box.textInsidePanel));
 
@@ -118,15 +120,15 @@ test('Услуги показывают фото на компьютере и т
       assert(await evaluate('[...document.querySelectorAll("#services .service-picture")].every(img => getComputedStyle(img).position !== "sticky")'));
       assert(collapsed.every(box => box.photoHeight < 1));
       await evaluate(`${row(0)}.focus()`);
-      await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
+      await until(`${row(0)}.classList.contains('is-active')`);
       await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
       await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
-      await until(`${row(1)}.getAttribute('aria-expanded') === 'true'`);
+      await until(`${row(1)}.classList.contains('is-active')`);
       assert.deepEqual(await active(), [1]);
       await evaluate(`${row(1)}.blur()`);
-      await until(`${row(1)}.getAttribute('aria-expanded') === 'false'`);
+      await until(`${row(1)}.classList.contains('is-active') === false`);
       await pointer(0);
-      await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
+      await until(`${row(0)}.classList.contains('is-active')`);
       await settled();
       // Moving into the next row must leave it expanded throughout the relayout.
       await crossPhoto(0, 1);
@@ -149,7 +151,7 @@ test('Услуги показывают фото на компьютере и т
         await until('!document.querySelector("#services .service-row.is-active")');
         await settled();
         await pointer(i);
-        await until(`${row(i)}.getAttribute('aria-expanded') === 'true'`);
+        await until(`${row(i)}.classList.contains('is-active')`);
         await settled();
         const box = await sample(i);
         assert.deepEqual(await active(), [i]);
@@ -167,17 +169,14 @@ test('Услуги показывают фото на компьютере и т
         if (width === 1440) assert.equal(box.height, collapsed[i].height * 1.5);
         if (i === 5) await screenshot(`${width}-expanded`);
       }
-      await evaluate(`${row(services.length - 1)}.click()`);
-      assert(await evaluate(`document.querySelector('#site-status').textContent.includes(${JSON.stringify(services.at(-1).title.replaceAll('\u00ad',''))})`));
       await send('Input.dispatchMouseEvent', {type:'mouseMoved', x:0, y:0});
       await until('!document.querySelector("#services .service-row.is-active")');
     } else {
       const status = await evaluate('document.querySelector("#site-status").textContent');
-      assert(await evaluate(`!document.querySelector('#services :is(button, a, img, svg, [tabindex], [aria-expanded], .service-chevron, [data-service-frame])')`));
+      assert(await evaluate(`!document.querySelector('#services :is(button, img, svg, [tabindex], [aria-expanded], .service-chevron, [data-service-frame])')`));
       assert(collapsed.every(box => box.mobileOrder));
       for (const i of services.keys()) {
-        await tap(i);
-        await settled();
+        await evaluate(`${row(i)}.scrollIntoView({block:'center',behavior:'instant'})`);
         assert.equal(await evaluate(`${row(i)}.querySelector('.service-title').textContent`), services[i].title);
         assert.equal(await evaluate(`${row(i)}.querySelector('.service-text').textContent`), services[i].text);
         assert.deepEqual(await active(), []);
@@ -190,22 +189,27 @@ test('Услуги показывают фото на компьютере и т
     await motion('reduce');
     if (mobile) {
       await tap(3);
-      assert.deepEqual(await sample(3), collapsed[3]);
+      await until(`document.querySelector('.svc-main h1')?.textContent === ${JSON.stringify(services[3].title)}`);
+      await navigate();
     } else {
       await pointer(3);
-      await until(`${row(3)}.getAttribute('aria-expanded') === 'true'`);
+      await until(`${row(3)}.classList.contains('is-active')`);
       assert(await evaluate(`parseFloat(getComputedStyle(${row(3)}.querySelector('[data-service-frame]')).transitionDuration) <= 0.001`));
       assert((await sample(3)).photoHeight > 90);
+      await evaluate(`${row(3)}.focus()`);
+      await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Enter', code:'Enter', windowsVirtualKeyCode:13});
+      await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Enter', code:'Enter', windowsVirtualKeyCode:13});
+      await until(`document.querySelector('.svc-main h1')?.textContent === ${JSON.stringify(services[3].title)}`);
     }
   }
 
   await send('Emulation.setTouchEmulationEnabled', { enabled:false });
   for (const width of [800, 390, 1440]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height:844, mobile:false, deviceScaleFactor:1 });
-    await until(`document.querySelectorAll('#services button').length === ${width <= 650 ? 0 : services.length}`);
+    await until(`document.querySelectorAll('#services .service-picture').length === ${width <= 650 ? 0 : services.length}`);
     if (width > 650) {
       await evaluate(`${row(0)}.focus()`);
-      await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
+      await until(`${row(0)}.classList.contains('is-active')`);
     } else {
       assert.deepEqual(await active(), []);
       assert(await evaluate(`!document.querySelector('#services img')`));

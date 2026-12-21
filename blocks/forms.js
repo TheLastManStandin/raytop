@@ -180,9 +180,8 @@ export function renderLeadDialog({
   </dialog>`;
 }
 
-export function mountLeadDialog(root) {
-  const dialog = root.querySelector('.rt-lead-dialog');
+export function mountLeadDialog(root, { dialog = root.querySelector('.rt-lead-dialog'), triggers } = {}) {
   if (!dialog) return;
-  mountDialog(root);
+  mountDialog(root, { dialog, triggers });
   mountDemoForm(dialog.querySelector('[data-demo-form]'), dialog.id, () => dialog.close());
 }

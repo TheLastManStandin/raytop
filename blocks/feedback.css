@@ -1,0 +1,25 @@
+:is(.company-page, .svc-main) .rt-accordion { padding: 0; background: transparent; }
+:is(.company-page, .svc-main) .rt-accordion--faq .rt-accordion__layout { grid-template-columns: minmax(0, .63fr) minmax(0, 1fr); gap: var(--gap); }
+:is(.company-page, .svc-main) .rt-accordion__label { font-size: clamp(27px, 3.1vw, 44px); text-transform: uppercase; letter-spacing: -.05em; line-height: 1.13; }
+:is(.company-page, .svc-main) .rt-accordion__items { gap: 0; border-bottom: 1px solid #ddd; }
+:is(.company-page, .svc-main) .rt-accordion__item { border-top: 1px solid #ddd; }
+:is(.company-page, .svc-main) .rt-accordion__trigger { padding: clamp(16px, 1.5vw, 22px) 0; text-transform: none; }
+:is(.company-page, .svc-main) .rt-accordion__arrow { display: none; }
+:is(.company-page, .svc-main) .rt-accordion__trigger::after { content: '+'; display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #f1f1f1; font-size: 23px; }
+:is(.company-page, .svc-main) .rt-accordion__trigger[aria-expanded=true]::after { content: '−'; background: var(--yellow); }
+:is(.company-page, .svc-main) .reviews-rail { align-items: stretch; }
+:is(.company-page, .svc-main) .review-card { display: grid; width: calc((100% - var(--gap)) / 2); grid-template-columns: minmax(100px, 28%) minmax(0, 1fr); grid-template-areas: "portrait quote" "portrait name" "portrait role"; grid-template-rows: 1fr auto auto; align-items: start; column-gap: clamp(20px, 2vw, 30px); row-gap: 5px; flex-basis: calc((100% - var(--gap)) / 2); min-height: 315px; padding: clamp(21px, 2vw, 30px); border-radius: var(--radius); text-align: left; background: #f1f1f1; }
+:is(.company-page, .svc-main) .review-card > button { grid-area: portrait; width: 100%; align-self: center; margin: 0; overflow: visible; background: transparent; }
+:is(.company-page, .svc-main) .review-card > button img { border-radius: 50%; }
+:is(.company-page, .svc-main) .review-card .play-icon { inset: auto -2px -2px auto; transform: none; background: var(--yellow); }
+:is(.company-page, .svc-main) .review-card p { grid-area: quote; font-size: clamp(20px, 1.74vw, 25px); line-height: 1.25; margin: 18px 0 15px; }
+:is(.company-page, .svc-main) .review-card strong { grid-area: name; font-size: 18px; font-weight: 500; }
+:is(.company-page, .svc-main) .review-card small { grid-area: role; font-size: 15px; }
+
+@media (max-width: 760px) {
+  :is(.company-page, .svc-main) .rt-accordion--faq .rt-accordion__layout { grid-template-columns: minmax(0, 1fr); }
+  :is(.company-page, .svc-main) .rt-accordion__layout .rt-accordion__heading { margin-bottom: 8px; }
+  :is(.company-page, .svc-main) .review-card { flex-basis: 100%; width: 100%; grid-template-columns: minmax(0, 1fr); grid-template-areas: "portrait" "quote" "name" "role"; grid-template-rows: auto 1fr auto auto; min-height: 345px; }
+  :is(.company-page, .svc-main) .review-card > button { width: 114px; }
+  :is(.company-page, .svc-main) .review-card p { margin: 18px 0; }
+}

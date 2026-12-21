@@ -230,7 +230,7 @@ export function renderAccordion({ id, data = {} }) {
       <div class="rt-accordion__items">
         ${items.map((item, index) => {
           const itemId = `${escape(id)}-item-${index + 1}`;
-          const open = index === 0;
+          const open = index === 0 || data.expandedFallback === true;
           return `<div class="rt-accordion__item">
             <h3>
               <button class="rt-accordion__trigger" type="button" id="${itemId}-button" aria-expanded="${open}" aria-controls="${itemId}-panel">
@@ -267,6 +267,8 @@ export function mountAccordion(root, _block) {
     panel.setAttribute('aria-hidden', String(!open));
     panel.inert = !open;
   };
+  // Server-rendered pages can expose all answers until controls are available.
+  entries.slice(1).filter(({ panel }) => !panel.inert).forEach(entry => setOpen(entry, false));
   let active = entries[0];
   entries.forEach((entry, index) => {
     entry.button.addEventListener('click', () => {

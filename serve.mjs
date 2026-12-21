@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { articleSlug, renderArticlesPage } from './articles/render.mjs';
 import { contactsPagePath, renderContactsPage } from './contacts/render.mjs';
 import { consentPagePath, renderConsentPage } from './consent/render.mjs';
+import { findService, renderServicePage, serviceFiles, withServiceLinks } from './services/render.mjs';
 import { findProduct, renderProductPage } from './products/render.mjs';
 import { projectUrl } from './data/portfolio.js';
 import { projects } from './portfolio/projects.js';
@@ -13,6 +14,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? '127.0.0.1';
 const publicFiles = new Set(['/index.html', '/404.html', '/main.js', '/styles.css', '/articles/articles.css', '/articles/page.js']);
+for (const name of serviceFiles) publicFiles.add('/services/' + name);
 for (const name of ['products.css', 'page.js', 'shared-page.js']) publicFiles.add('/products/' + name);
 for (const name of ['form.css', 'page.css', 'page.js']) publicFiles.add('/consent/' + name);
 const publicDirectories = new Set(['assets', 'blocks', 'data', 'portfolio', 'contacts', 'company', 'vendor']);
@@ -63,11 +65,13 @@ const server = http.createServer(async (request, response) => {
   const slug = articleSlug(pathname);
   const contactsPage = contactsPagePath(pathname);
   const consentPage = consentPagePath(pathname);
+  const service = findService(pathname);
   const product = findProduct(pathname);
-  if (slug !== null || contactsPage || consentPage || product) {
+  if (slug !== null || contactsPage || consentPage || product || service) {
     let html;
     try {
-      if (product) html = renderProductPage(product);
+      if (service) html = renderServicePage(service);
+      else if (product) html = renderProductPage(product);
       else if (consentPage) html = renderConsentPage();
       else html = contactsPage ? await renderContactsPage() : await renderArticlesPage(slug);
     } catch {
@@ -91,6 +95,7 @@ const server = http.createServer(async (request, response) => {
   if (file?.startsWith(resolve(root) + sep)) {
     try {
       content = await readFile(file);
+      if (relative === 'index.html') content = Buffer.from(withServiceLinks(content.toString()));
     } catch (error) {
       if (!['ENOENT', 'EISDIR', 'ENOTDIR'].includes(error.code)) {
         response.writeHead(500).end();

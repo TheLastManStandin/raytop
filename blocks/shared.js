@@ -122,12 +122,15 @@ export function inform(message) {
   inform.timeout = setTimeout(() => region.classList.remove('is-visible'), 4500);
 }
 
-export function mountDialog(root) {
-  const dialog = root.querySelector('dialog');
+export function mountDialog(root, {
+  dialog = root.querySelector('dialog'),
+  triggers = root.querySelectorAll('[data-dialog-open]'),
+} = {}) {
   if (!dialog) return;
   let opener;
-  root.querySelectorAll('[data-dialog-open]').forEach(button => {
-    button.addEventListener('click', () => {
+  triggers.forEach(button => {
+    button.addEventListener('click', event => {
+      event.preventDefault();
       opener = button;
       dialog.showModal();
     });
