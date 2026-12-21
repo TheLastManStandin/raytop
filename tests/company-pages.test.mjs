@@ -13,6 +13,7 @@ test('Страницы компании, партнёрства и общая н
   const base = await startSite(t);
   const { send, on, evaluate } = await startChrome(t, work);
   await send('Runtime.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['https://mc.yandex.ru/*', 'https://*.tile.openstreetmap.org/*'] });
   const errors = [];
@@ -139,7 +140,7 @@ test('Страницы компании, партнёрства и общая н
       if (mobile) await click('.menu-toggle');
       assert.deepEqual(await evaluate('[...document.querySelectorAll(".site-nav__list > li > :is(a,button)")].map(item => item.textContent.trim())'),
         ['Продукция', 'Портфолио', 'Услуги', 'Экспертные статьи', 'Сотрудничество', 'О компании', 'Контакты']);
-      assert.equal(await evaluate('document.querySelectorAll(".site-nav [data-dropdown]").length'), 1);
+      assert.equal(await evaluate('document.querySelectorAll(".site-nav [data-dropdown]").length'), path ? 2 : 1);
       for (const slug of ['about', 'cooperation', 'contacts']) {
         assert.equal(await evaluate(query('.site-nav a[href="' + slug + '/"]') + '.href'), new URL(slug + '/', base).href);
       }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { services } from '../data/services.js';
 import { startChrome, startSite } from './browser.mjs';
 
 const work = new URL('../.work/business/mobile-menu/', import.meta.url);
@@ -9,6 +10,10 @@ const query = selector => `document.querySelector(${JSON.stringify(selector)})`;
 const menu = query('.menu-toggle');
 const nav = query('#site-nav');
 const dropdown = query('[data-dropdown]');
+const servicesButton = '.site-nav__list > li > button[aria-controls="site-nav-services"]';
+const servicesPanel = query('#site-nav-services');
+const allServicesLink = '#site-nav-services a[href="./#services"]';
+const productionLink = '#site-nav-services a[href="services/production/"]';
 
 test('Общая мобильная шапка, панель и управление', { timeout: 90000 }, async t => {
   const base = await startSite(t);
@@ -46,6 +51,15 @@ test('Общая мобильная шапка, панель и управлен
   }
   async function settleClosed() {
     await until(`!(${opened}) && ${nav}.inert && new DOMMatrixReadOnly(getComputedStyle(${nav}).transform).m41 >= ${nav}.offsetWidth - 1 && !document.documentElement.hasAttribute('data-mobile-menu-open')`);
+  }
+  async function openServices() {
+    const button = query(servicesButton);
+    assert(await evaluate(`${button}?.textContent.trim() === 'Услуги' && ${button}.getAttribute('aria-expanded') === 'false' && ${servicesPanel}.inert`));
+    await click(servicesButton);
+    await until(`${button}.getAttribute('aria-expanded') === 'true' && !${servicesPanel}.inert && getComputedStyle(${servicesPanel}).visibility === 'visible'`);
+    const links = await evaluate(`[...${servicesPanel}.querySelectorAll('a')].map(link => [link.textContent.trim().replaceAll(String.fromCharCode(173), ''), link.getAttribute('href')])`);
+    assert.equal(links.length, 9);
+    assert.deepEqual(links, [['Все услуги', './#services'], ...services.map(service => [service.title.replaceAll(String.fromCharCode(173), ''), service.url])]);
   }
   async function press(key, code, number, modifiers=0) {
     await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:number,modifiers});
@@ -128,6 +142,7 @@ test('Общая мобильная шапка, панель и управлен
 
   await media(390);
   await navigate('');
+  assert(await evaluate(`document.querySelector('.site-nav__list > li > a[href="./#services"]')?.textContent.trim() === 'Услуги' && !${query(servicesButton)} && !${servicesPanel}`));
   assert(await evaluate(`(() => {
     for (let i=0; i<10; i++) {
       ${menu}.click();
@@ -138,17 +153,24 @@ test('Общая мобильная шапка, панель и управлен
     return true;
   })()`));
   await settleClosed();
-  for(const path of ['portfolio/','portfolio/ordynka-theatre/','articles/','articles/effective-sign/','contacts/','about/','cooperation/','products/','products/signs/neon/','consent/','404.html']){
+  for(const path of ['portfolio/','portfolio/ordynka-theatre/','articles/','articles/effective-sign/','contacts/','about/','cooperation/','products/','products/signs/neon/','services/production/','consent/','404.html']){
     await navigate(path);
     await click('.menu-toggle');
     assert(await evaluate(`document.activeElement === ${dropdown}`),path);
     await settleOpen();
     assert(await evaluate(`${nav}.querySelectorAll('.site-nav__list > li').length===7`),path);
+    await openServices();
     await click('.menu-toggle'); await settleClosed();
   }
   await navigate('products/signs/neon/');
   await click('.menu-toggle'); await settleOpen();
-  await click('.site-nav a[href="./#services"]');
+  await openServices();
+  await click(productionLink);
+  await until(`location.href === ${JSON.stringify(new URL('services/production/',base).href)} && document.readyState === 'complete' && document.querySelector('.site-header')`);
+  assert(await evaluate(`document.querySelector('main h1')?.textContent.trim() === 'Производство' && !(${opened}) && !document.documentElement.hasAttribute('data-mobile-menu-open')`));
+  await click('.menu-toggle'); await settleOpen();
+  await openServices();
+  await click(allServicesLink);
   await until(`location.href === ${JSON.stringify(new URL('./#services',base).href)} && document.querySelector('#services')`);
   await until(`${query('#header')}.hasAttribute('data-compact')`);
   assert(await evaluate(`!document.documentElement.hasAttribute('data-mobile-menu-open') && !(${opened})`));

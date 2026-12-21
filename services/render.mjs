@@ -70,7 +70,7 @@ const layout = [hero, works, steps, needs, prices, portfolio, testimonials, desc
 
 export function renderServicePage(service, base = '/') {
   return renderDocument({
-    ...service.meta, base, url: service.url, current: { servicesCurrent: 'location' },
+    ...service.meta, base, url: service.url, current: { currentUrl: service.url },
     pageClass: 'svc-main wrap', stylesheet: 'services/services.css', scripts: ['services/page.js'],
     body: `
       <nav class="svc-crumbs" aria-label="Хлебные крошки">

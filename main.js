@@ -8,6 +8,6 @@ document.addEventListener('error', event => {
   image.classList.add('image-unavailable');
 }, true);
 
-mountPageShell();
+mountPageShell({ home: true });
 mountSections(document.querySelector('main'), blocks);
 scrollToFragment();

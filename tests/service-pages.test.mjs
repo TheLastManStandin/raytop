@@ -88,7 +88,7 @@ test('Услуги на четырёх ширинах, портфолио, от�
       })()`);
       assert.deepEqual(result, {
         h1: service.title, splitWords: [], fallback: Array(2).fill(new URL('contacts/', base).href),
-        nav: new URL('#services', base).href, blocks: 10,
+        nav: url.href, blocks: 10,
         counts: [service.works.length, 5, 3, 4, 4, 4, 5, 2],
         images: service.cases.map(id => new URL(projectUrl(id), base).href),
         overflow: 0, columns: width <= 950 ? 2 : 4, visible: mobile ? 1 : 2,

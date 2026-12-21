@@ -8,9 +8,11 @@ function renderMenuLink(label, href, current) {
   return `<a href="${escape(href)}"${current ? ` aria-current="${escape(current)}"` : ''}>${escape(label)}</a>`;
 }
 
-function renderSection(entry, visible, current) {
-  if (!entry.items) return `<li class="site-nav__item">${renderMenuLink(entry.label, entry.href ?? homeSection(entry.id),
-    current[entry.id])}</li>`;
+function renderSection(entry, visible, current, { home, currentUrl }) {
+  const href = entry.href ?? homeSection(entry.id);
+  if (!entry.items || (home && entry.homeAnchor)) {
+    return `<li class="site-nav__item">${renderMenuLink(entry.label, href, current[entry.id])}</li>`;
+  }
 
   const panel = `site-nav-${entry.id}`;
   return `<li class="site-nav__item">
@@ -20,10 +22,13 @@ function renderSection(entry, visible, current) {
     <div id="${panel}" class="site-subnav" inert>
       <div class="site-subnav__clip">
         <div class="site-subnav__content">
-          ${renderMenuLink(entry.overview, entry.href ?? homeSection(entry.id), current[entry.id])}
+          ${renderMenuLink(entry.overview, href, current[entry.id])}
           <ul class="site-subnav__list">
             ${entry.items.filter(item => !item.section || visible.has(item.section))
-              .map(item => `<li>${renderMenuLink(item.label, item.href ?? homeSection(item.section))}</li>`).join('')}
+              .map(item => {
+                const url = item.href ?? homeSection(item.section);
+                return `<li>${renderMenuLink(item.label, url, url === currentUrl ? 'page' : null)}</li>`;
+              }).join('')}
           </ul>
         </div>
       </div>
@@ -31,9 +36,10 @@ function renderSection(entry, visible, current) {
   </li>`;
 }
 
-export function renderHeader(visible, { servicesCurrent, portfolioCurrent, articlesCurrent, contactsCurrent, productsCurrent, cooperationCurrent, aboutCurrent } = {}) {
+export function renderHeader(visible, page = {}) {
+  const { portfolioCurrent, articlesCurrent, contactsCurrent, productsCurrent, cooperationCurrent, aboutCurrent } = page;
   const current = {
-    services: servicesCurrent, products: productsCurrent, portfolio: portfolioCurrent, articles: articlesCurrent,
+    products: productsCurrent, portfolio: portfolioCurrent, articles: articlesCurrent,
     partners: cooperationCurrent, about: aboutCurrent, contacts: contactsCurrent,
   };
   const address = `<span>${escape(contact.address)}</span><span>${escape(contact.dailyHours)}</span>`;
@@ -50,7 +56,7 @@ export function renderHeader(visible, { servicesCurrent, portfolioCurrent, artic
     <div class="site-menu-backdrop" aria-hidden="true"></div>
     <nav id="site-nav" class="site-nav" aria-label="Главная навигация">
       <ul class="site-nav__list">${headerLinks.filter(item => item.href || visible.has(item.id))
-        .map(item => renderSection(item, visible, current)).join('')}</ul>
+        .map(item => renderSection(item, visible, current, page)).join('')}</ul>
       <div class="site-nav__contacts"><div class="header-address">${address}</div>${phone}${messengers}</div>
     </nav>
     ${messengers}

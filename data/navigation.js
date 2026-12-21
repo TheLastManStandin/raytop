@@ -1,4 +1,5 @@
 import { productLinks } from './product-links.js';
+import { services } from './services.js';
 const unavailable = '404.html';
 
 export const footerLinks = [
@@ -27,7 +28,10 @@ export const headerLinks = [
     }),
   },
   { id: 'portfolio', label: 'Портфолио', href: 'portfolio/' },
-  { id: 'services', label: 'Услуги' },
+  {
+    id: 'services', label: 'Услуги', overview: 'Все услуги', homeAnchor: true,
+    items: services.map(({ title, url }) => ({ label: title, href: url })),
+  },
   { id: 'articles', label: 'Экспертные статьи', href: 'articles/' },
   { id: 'partners', label: 'Сотрудничество', href: 'cooperation/' },
   { id: 'about', label: 'О компании', href: 'about/' },
