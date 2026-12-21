@@ -1,4 +1,4 @@
-import { escape, icon, picture } from '../blocks/shared.js';
+import { escape, icon, link, picture } from '../blocks/shared.js';
 
 const darkHeroes = new Set(['3d-visualization', 'production', 'repair', 'electrical-design']);
 const flatHeroes = new Set(['documentation', 'installation']);
@@ -51,15 +51,25 @@ export function needs(service) {
   </section>`;
 }
 
-export function prices(service) {
+function priceTable(rows) {
   const request = '<span class="svc-prices__request">По запросу</span><span class="svc-prices__dash" aria-hidden="true">—</span>';
-  return `<section id="prices" class="svc-prices" aria-labelledby="svc-prices-heading">
-    <h2 id="svc-prices-heading" class="svc-intro-heading">Цены и сроки</h2>
-    <table class="svc-prices__table">
+  return `<table class="svc-prices__table">
       <colgroup><col><col><col><col></colgroup>
       <thead><tr><th scope="col">Что делаем</th><th scope="col">Цена от</th><th scope="col">Срок</th><th scope="col">Что входит</th></tr></thead>
-      <tbody>${service.prices.map(([name, description]) => `<tr><th scope="row">${escape(name)}</th><td>${request}</td><td>${request}</td><td>${escape(description)}</td></tr>`).join('')}</tbody>
+      <tbody>${rows.map(([name, description]) => `<tr><th scope="row">${escape(name)}</th><td>${request}</td><td>${request}</td><td>${escape(description)}</td></tr>`).join('')}</tbody>
     </table>
-    <p class="svc-prices__note">Стоимость и срок уточним после знакомства с задачей.</p>
+    <p class="svc-prices__note">Стоимость и срок уточним после знакомства с задачей.</p>`;
+}
+
+export function prices({ prices, catalogPricing }) {
+  const content = catalogPricing
+    ? `<div class="svc-prices__catalog">
+        <p>${escape(catalogPricing.text)}</p>
+        ${link(catalogPricing.label, catalogPricing.href, 'yellow')}
+      </div>`
+    : priceTable(prices);
+  return `<section id="prices" class="svc-prices${catalogPricing ? ' svc-prices--catalog' : ''}" aria-labelledby="svc-prices-heading">
+    <h2 id="svc-prices-heading" class="svc-intro-heading">Цены и сроки</h2>
+    ${content}
   </section>`;
 }

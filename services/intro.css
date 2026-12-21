@@ -190,6 +190,31 @@
 .svc-needs a { display: inline-flex; align-items: center; gap: 9px; margin-top: auto; font-size: 17px; line-height: 22px; font-weight: 500; text-decoration: underline; letter-spacing: -.018em; }
 .svc-needs a svg { width: 16px; height: 16px; flex: none; }
 
+.svc-prices--catalog {
+  display: grid;
+  grid-template-columns: 34.64% minmax(0, 735px);
+  gap: 2.485%;
+}
+.svc-prices__catalog { padding-top: 4px; }
+.svc-prices__catalog p {
+  font-size: clamp(17px, 1.53vw, 22px);
+  line-height: 1.364;
+  letter-spacing: -.035em;
+  color: #535353;
+}
+.svc-prices__catalog .button {
+  position: relative;
+  width: 236px;
+  min-height: 50px;
+  margin-top: 28px;
+  padding-inline: 12px 36px;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: -.35px;
+  text-transform: none;
+}
+.svc-prices__catalog .button svg { position: absolute; right: 18px; width: 22px; height: 22px; }
+
 .svc-prices__table { width: 100%; margin-top: 38px; border-collapse: collapse; table-layout: fixed; border-top: 1px solid #111; border-bottom: 1px solid #111; }
 .svc-prices__table col:nth-child(1) { width: 26.81%; }
 .svc-prices__table col:nth-child(2) { width: 20.03%; }
@@ -262,6 +287,10 @@
   .svc-needs h3 { font-size: 22px; line-height: 26px; }
   .svc-needs li p { margin-bottom: 16px; font-size: 15px; line-height: 20px; }
   .svc-needs a { font-size: 15px; line-height: 19px; }
+  .svc-prices--catalog { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .svc-prices__catalog { padding-top: 0; }
+  .svc-prices__catalog p { line-height: 23px; letter-spacing: -.018em; }
+  .svc-prices__catalog .button { width: 100%; margin-top: 24px; }
   .svc-prices__table { margin-top: 24px; }
   .svc-prices__table col:nth-child(1) { width: 29.94%; }
   .svc-prices__table col:nth-child(2) { width: 16.38%; }

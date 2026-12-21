@@ -29,6 +29,18 @@ test('Восемь услуг доступны по прямым адресам 
     assert(!html.includes('undefined'));
     assert.equal((html.match(/class="rt-accordion__panel"[^>]+aria-hidden="false"/g) ?? []).length, 5);
     for (const id of service.cases) assert(html.includes(`href="${projectUrl(id)}"`));
+    const prices = html.match(/<section\b[^>]*\bid="prices"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert(prices, service.url);
+    if (service.slug === 'production') {
+      assert(!/<table\b/.test(prices), service.url);
+      assert.match(prices, /индивидуальн/i);
+      const catalogLink = prices.match(/<a\b[^>]*\bhref="products\/"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+      assert(catalogLink?.includes('Перейти в каталог'), service.url);
+    } else {
+      const rows = prices.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/)?.[1];
+      assert(rows, service.url);
+      assert.equal((rows.match(/<tr\b/g) ?? []).length, 4, service.url);
+    }
   }
   for (const path of ['services/missing/', 'services/details.js', 'services/approval/test/']) {
     assert.equal((await fetch(new URL(path, base))).status, 404);
@@ -80,16 +92,21 @@ test('Услуги на четырёх ширинах, портфолио, от�
           nav: one('.site-nav [aria-current]').href,
           blocks: all('.svc-sections > *').length,
           counts: ['#works li','#steps li','#needs li','#prices tbody tr','#portfolio .case-card','#reviews .review-card','#faq h3','form [name=consent]:required'].map(s => all(s).length),
+          priceTables: all('#prices table').length,
+          priceLinks: all('#prices a').map(link => [link.textContent.trim(), link.href]),
           images: all('#portfolio .case-card').map(a => a.href),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           columns: getComputedStyle(one('.portfolio-grid')).gridTemplateColumns.split(' ').length,
           visible: Math.round(one('.reviews-rail').clientWidth / one('.review-card').offsetWidth),
         };
       })()`);
+      const production = service.slug === 'production';
       assert.deepEqual(result, {
         h1: service.title, splitWords: [], fallback: Array(2).fill(new URL('contacts/', base).href),
         nav: url.href, blocks: 10,
-        counts: [service.works.length, 5, 3, 4, 4, 4, 5, 2],
+        counts: [service.works.length, 5, 3, production ? 0 : 4, 4, 4, 5, 2],
+        priceTables: production ? 0 : 1,
+        priceLinks: production ? [['Перейти в каталог', new URL('products/', base).href]] : [],
         images: service.cases.map(id => new URL(projectUrl(id), base).href),
         overflow: 0, columns: width <= 950 ? 2 : 4, visible: mobile ? 1 : 2,
       }, `${url.pathname} на ${width}px`);
@@ -101,6 +118,10 @@ test('Услуги на четырёх ширинах, портфолио, от�
       assert.deepEqual(await evaluate(`[...document.querySelectorAll('#faq [aria-expanded=true]')].map(b=>b.id)`), ['faq-item-2-button']);
       await click('#faq-item-2-button');
       assert.equal(await evaluate(`document.querySelectorAll('#faq [aria-expanded=true]').length`), 0);
+      if (production && [1440, 390].includes(width)) {
+        await click('#prices a[href="products/"]');
+        await until(`location.pathname === ${JSON.stringify(new URL('products/', base).pathname)} && document.readyState === 'complete'`);
+      }
       if (service !== servicePages[0]) continue;
       await click('#reviews [data-rail-step="1"]');
       await until("document.querySelector('.reviews-rail').scrollLeft > 50");
