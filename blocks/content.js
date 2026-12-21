@@ -115,26 +115,30 @@ function renderProducts({ data }) {
   </div>`;
 }
 
+function serviceRows(items, preview = false) {
+  return items.map((item, index) => {
+    const text = `<span class="service-title">${e(item.title)}</span>
+      <span class="service-text">${e(item.text)}</span>`;
+    if (!preview) return `<div class="service-row" data-service="${index}">${text}</div>`;
+    return `<button type="button" class="service-row" data-service="${index}" aria-expanded="false">
+      ${text}
+      <span class="service-frame" data-service-frame aria-hidden="true"><span class="service-frame__clip">${picture(item.image, '', 'service-picture', false, item.position)}</span></span>
+      ${icon('diagonal', 'service-arrow')}
+    </button>`;
+  }).join('');
+}
+
 function renderServices({ data }) {
   return `<div class="wrap">
     <h2 class="services-heading">${e(data.title)}</h2>
-    <div class="service-list">
-      ${data.items.map((item, index) => `<button type="button" class="service-row" data-service="${index}" aria-expanded="false">
-        <span class="service-title">${e(item.title)}</span>
-        <span class="service-text">${e(item.text)}</span>
-        <span class="service-frame" data-service-frame aria-hidden="true"><span class="service-frame__clip">${picture(item.image, '', 'service-picture', false, item.position)}</span></span>
-        ${icon('diagonal', 'service-arrow')}
-        <span class="service-chevron" aria-hidden="true"></span>
-      </button>`).join('')}
-    </div>
+    <div class="service-list">${serviceRows(data.items)}</div>
   </div>`;
 }
 
 function mountServices(root, { data }) {
   const list = root.querySelector('.service-list');
-  const rows = [...list.querySelectorAll('[data-service]')];
   const compact = matchMedia('(max-width: 650px), (pointer: coarse)');
-  const expanded = new Set();
+  let rows = [];
   let hovered = null;
   let focused = null;
   let keyboard = false;
@@ -143,7 +147,7 @@ function mountServices(root, { data }) {
   function paint() {
     const active = keyboard ? focused : hovered;
     for (const row of rows) {
-      const open = compact.matches ? expanded.has(row) : row === active;
+      const open = row === active;
       row.classList.toggle('is-active', open);
       row.setAttribute('aria-expanded', String(open));
     }
@@ -186,14 +190,6 @@ function mountServices(root, { data }) {
     keyboard = false;
     paint();
   });
-  compact.addEventListener('change', () => {
-    hovered = null;
-    lastPointer = undefined;
-    focused = list.contains(document.activeElement) ? document.activeElement.closest('[data-service]') : null;
-    keyboard = Boolean(focused?.matches(':focus-visible'));
-    paint();
-  });
-
   const preload = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     for (const image of list.querySelectorAll('img')) {
@@ -202,20 +198,25 @@ function mountServices(root, { data }) {
     }
     preload.disconnect();
   }, { rootMargin: '800px 0px' });
-  preload.observe(list);
 
-  rows.forEach((row, index) => {
-    row.addEventListener('click', () => {
-      if (compact.matches) {
-        if (expanded.has(row)) expanded.delete(row);
-        else expanded.add(row);
-        paint();
-        return;
-      }
-      inform(`Подробнее об услуге «${data.items[index].title.replaceAll('\u00ad', '')}» — скоро.`);
+  // The text-only list is also the fallback before JavaScript runs.
+  function syncLayout() {
+    preload.disconnect();
+    hovered = focused = null;
+    lastPointer = undefined;
+    keyboard = false;
+    list.innerHTML = serviceRows(data.items, !compact.matches);
+    rows = list.querySelectorAll('button[data-service]');
+    if (compact.matches) return;
+    preload.observe(list);
+    rows.forEach((row, index) => {
+      row.addEventListener('click', () => {
+        inform(`Подробнее об услуге «${data.items[index].title.replaceAll('\u00ad', '')}» — скоро.`);
+      });
     });
-  });
-  paint();
+  }
+  compact.addEventListener('change', syncLayout);
+  if (!compact.matches) syncLayout();
 }
 
 function renderClients({ data }) {
