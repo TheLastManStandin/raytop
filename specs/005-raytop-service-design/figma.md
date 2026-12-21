@@ -13,6 +13,14 @@
 | [Разработка электрической схемы](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-8554) | [1440](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-15740) | [390](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-16109) | [Световой импульс](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-17353) |
 | [Согласование с Москомархитектурой](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-17501) | [1440](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-18146) | [390](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-18491) | [Архитектурная разметка](https://www.figma.com/design/ZGb6LFXNuSE05IHDzU5mRg/raytop_my?node-id=190-18815) |
 
+## Проверка макетов
+
+21 декабря 2026 года после перезагрузки Figma совпали 12 075 узлов. Восемь пар экранов сохранили порядок под статьями. На всех 16 экранах проверены десять разделов, переходы к формам и высота вводного текста. На десктопах в шапке выделены «Услуги». Прежние страницы сохранили положение, высота библиотеки увеличена под новые компоненты.
+
+В прототипе проверены 50 состояний эффектов и 108 переходов между ними, а также 96 состояний блока вопросов и 480 переходов. Для согласования на обеих ширинах сохранён один ракурс фасада. Направляющие появляются во втором кадре, в третьем вывеска уменьшается до границ выделенной зоны.
+
+В локальном демо `.work/service-pages/design/motion.html` проверена прокрутка семи сцен в обоих направлениях в Chrome на 1440 и 390 пикселях. В ремонте показаны два статичных кадра. Демо хранится в рабочем каталоге и не входит в сборку. Проверки сохранены в `.work/service-pages/design/verification.txt` и `.work/service-pages/demo.test.mjs`.
+
 ## Что проверить перед разработкой
 
 1. Сверить [тексты](content.md) с Raytop. Получить цены и сроки либо оставить расчёт по запросу.
