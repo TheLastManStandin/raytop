@@ -186,11 +186,12 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 .service-row.is-active { background: var(--yellow); }
 .service-row.is-active .service-frame { grid-template-rows: 1fr; opacity: 1; }
 @media (min-width: 651px) and (pointer: fine), (min-width: 651px) and (pointer: none) {
-  .service-list { --service-photo-size: clamp(192px, 14.4vw, 205px); --service-panel-height: 180px; }
-  .service-row, .service-row.is-active { isolation: isolate; padding-block: 0; background: transparent; }
-  /* The row reserves the full tilted frame height; only its colored panel is capped at 170%. */
-  .service-row::before { content: ''; position: absolute; z-index: -1; inset-inline: 0; top: 50%; height: min(100%, var(--service-panel-height)); transform: translateY(-50%); border-radius: inherit; background: #e5e5e5; transition: background .2s; }
-  .service-row.is-active::before { background: var(--yellow); }
+  .service-list { --service-photo-size: clamp(192px, 14.4vw, 205px); isolation: isolate; }
+  .service-row { padding-block: 0; transition: background .2s, min-height .25s ease; }
+  .service-row.is-active { min-height: 159px; }
+  /* The photo can overlap either neighbor without enlarging the button's hit area. */
+  .service-frame { position: absolute; grid-area: auto; width: var(--service-photo-size); left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; }
+  .service-row.is-active .service-frame { z-index: 2; }
   .service-title, .service-text { padding-block: 10px; }
   .service-picture { width: 165px; height: 216px; aspect-ratio: auto; margin: 9.5px auto; transform: rotate(7deg); }
   @media (max-width: 920px) {
@@ -212,7 +213,7 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
   .service-row.is-active .service-chevron { transform: rotate(225deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .service-row, .service-row::before, .service-frame { transition: none; }
+  .service-row, .service-frame { transition: none; }
 }
 .block--clients { padding: var(--section) 0; }
 .clients-line { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 20px 24px; }

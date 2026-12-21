@@ -18,19 +18,18 @@ function geometry(index) {
   const photo = picture.getBoundingClientRect();
   const pictureStyle = getComputedStyle(picture);
   const transform = new DOMMatrixReadOnly(pictureStyle.transform === 'none' ? undefined : pictureStyle.transform);
-  const panelHeight = parseFloat(getComputedStyle(target, '::before').height);
-  const panelTop = bounds.top + (bounds.height - panelHeight) / 2;
+  const { top: panelTop, height: panelHeight } = bounds;
   const title = target.querySelector('.service-title').getBoundingClientRect();
   const description = target.querySelector('.service-text').getBoundingClientRect();
   return {
     height: bounds.height, photoHeight: frame.height,
     centered: Math.abs(frame.left + frame.width / 2 - (bounds.left + bounds.width / 2)) < 1,
     inside: frame.left >= bounds.left - 1 && frame.right <= bounds.right + 1 && frame.top >= bounds.top - 1 && frame.bottom <= bounds.bottom + 1,
+    verticalCenter: Math.abs(frame.top + frame.height / 2 - (bounds.top + bounds.height / 2)) < 1,
     separated: title.right <= photo.left + 1 && photo.right <= description.left + 1,
     mobileOrder: title.bottom <= description.top + 1 && description.bottom <= frame.top + 1,
     rowsSeparated: rows.every((item, i) => i === 0 || item.getBoundingClientRect().top >= rows[i - 1].getBoundingClientRect().bottom + 7),
     overflowing: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-    panelHeight,
     textInsidePanel: [title, description].every(box => box.top >= panelTop - 1 && box.bottom <= panelTop + panelHeight + 1),
     photoWidth: picture.offsetWidth, photoLayoutHeight: picture.offsetHeight,
     angle: Math.atan2(transform.b, transform.a) * 180 / Math.PI,
@@ -68,10 +67,20 @@ test('Услуги раскрываются по наведению, фокус�
     // Measure the next row only after the previous row has finished changing height.
     await until(`!document.querySelector('#services .service-list').getAnimations({subtree:true}).length`);
   }
-  async function pointer(index, scroll = true) {
-    if (scroll) await evaluate(`${row(index)}.scrollIntoView({block:'center',behavior:'instant'})`);
+  async function pointer(index) {
+    await evaluate(`${row(index)}.scrollIntoView({block:'center',behavior:'instant'})`);
     const point = await evaluate(`(() => {const r=${row(index)}.getBoundingClientRect();return {x:Math.round(r.left+30),y:Math.round(r.top+20)}})()`);
     await send('Input.dispatchMouseEvent', { type:'mouseMoved', ...point });
+  }
+  async function crossPhoto(index, direction) {
+    const point = await evaluate(`(() => {
+      const row = ${row(index)}.getBoundingClientRect();
+      const x = Math.round(row.left + row.width / 2);
+      const y = Math.round(${direction} > 0 ? row.bottom + 16 : row.top - 16);
+      return { x, y, target: document.elementFromPoint(x, y)?.closest('[data-service]')?.dataset.service };
+    })()`);
+    assert.equal(point.target, String(index + direction));
+    await send('Input.dispatchMouseEvent', { type:'mouseMoved', x:point.x, y:point.y });
   }
   async function tap(index) {
     await evaluate(`${row(index)}.scrollIntoView({block:'center',behavior:'instant'})`);
@@ -116,19 +125,19 @@ test('Услуги раскрываются по наведению, фокус�
       await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
       await settled();
       // Moving into the next row must leave it expanded throughout the relayout.
-      await pointer(1, false);
+      await crossPhoto(0, 1);
       for (let i = 0; i < 9; i++) {
         await sleep(35);
         assert.deepEqual(await active(), [1], `${width}px, переход к следующей строке`);
         const transition = await sample(1);
-        assert(transition.inside && transition.rowsSeparated, `${width}px, пересечение при переходе`);
+        assert(transition.verticalCenter && transition.rowsSeparated, `${width}px, пересечение при переходе`);
       }
-      await pointer(0, false);
+      await crossPhoto(1, -1);
       for (let i = 0; i < 9; i++) {
         await sleep(35);
         assert.deepEqual(await active(), [0], `${width}px, переход к предыдущей строке`);
         const transition = await sample(0);
-        assert(transition.inside && transition.rowsSeparated, `${width}px, пересечение при обратном переходе`);
+        assert(transition.verticalCenter && transition.rowsSeparated, `${width}px, пересечение при обратном переходе`);
       }
       for (const i of services.keys()) {
         // Move away first so an unchanged physical pointer position never drives a new row after scrolling.
@@ -140,18 +149,18 @@ test('Услуги раскрываются по наведению, фокус�
         await settled();
         const box = await sample(i);
         assert.deepEqual(await active(), [i]);
-        assert(box.photoHeight > 90 && box.inside && box.centered && box.separated && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
+        assert(box.photoHeight > 230 && box.verticalCenter && box.centered && box.separated && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
         assert.equal(box.photoWidth, 165);
         assert.equal(box.photoLayoutHeight, 216);
         assert(Math.abs(box.angle - 7) < 0.1);
-        assert(Math.abs(box.panelHeight - 106 * 1.7) < 1);
+        assert.equal(box.height, 106 * 1.5);
         assert(box.textInsidePanel, `${width}px, текст раскрытой услуги выходит за жёлтый фон`);
         assert(box.protrusionTop > 20 && box.protrusionBottom > 20 && Math.abs(box.protrusionTop - box.protrusionBottom) < 1);
         for (const gap of [box.previousGap, box.nextGap]) {
-          if (gap !== null) assert(gap >= 7 && gap <= 10, `${width}px, услуга ${i+1}: зазор ${gap}`);
+          if (gap !== null) assert(gap < -25 && gap > -35, `${width}px, услуга ${i+1}: зазор с учётом наложения ${gap}`);
         }
         observations.push({ width, service: i + 1, collapsedHeight: collapsed[i].height, ...box });
-        if (width === 1440) assert(box.height > collapsed[i].height);
+        if (width === 1440) assert.equal(box.height, collapsed[i].height * 1.5);
         if (i === 5) await screenshot(`${width}-expanded`);
       }
       await evaluate(`${row(services.length - 1)}.click()`);
