@@ -47,6 +47,7 @@ export function renderHeader(visible, { portfolioCurrent, articlesCurrent, conta
   return `<header class="site-header wrap">
     <a class="brand" href="${visible.has('hero') ? homeSection('hero') : './'}" aria-label="Raytop — главная"><img src="${asset('mark.svg')}" alt="" width="24" height="24">RAYTOP</a>
     <div class="header-address">${address}</div>
+    <div class="site-menu-backdrop" aria-hidden="true"></div>
     <nav id="site-nav" class="site-nav" aria-label="Главная навигация">
       <ul class="site-nav__list">${headerLinks.filter(item => item.href || visible.has(item.id))
         .map(item => renderSection(item, visible, current)).join('')}</ul>
@@ -64,27 +65,60 @@ export function mountHeader(root, visible, current) {
   if (!root.firstElementChild) root.innerHTML = renderHeader(visible, current);
   const menuButton = root.querySelector('.menu-toggle');
   const nav = root.querySelector('.site-nav');
+  const backdrop = root.querySelector('.site-menu-backdrop');
+  const brand = root.querySelector('.brand');
+  const menuLabel = menuButton.querySelector('.visually-hidden');
   const firstItem = nav.querySelector('.site-nav__item > :is(a, button)');
   const dropdowns = [...nav.querySelectorAll('[data-dropdown]')];
+  const compactQuery = matchMedia('(max-width: 890px)');
+  let compact = compactQuery.matches;
+  const inertBackground = new Set();
+  const scrollRoot = document.documentElement;
   const isExpanded = button => button.getAttribute('aria-expanded') === 'true';
   const panelOf = button => root.querySelector(`#${button.getAttribute('aria-controls')}`);
-  const isVisible = element => element.getClientRects().length > 0;
+  const isVisible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
 
   const setExpanded = (button, expanded) => {
     button.setAttribute('aria-expanded', String(expanded));
     panelOf(button).inert = !expanded;
   };
   const closeDropdowns = () => dropdowns.forEach(button => setExpanded(button, false));
-  const closeMenu = () => {
+  function setBackgroundInert(open) {
+    if (open) {
+      for (const element of [...document.body.children, brand]) {
+        if (element === root || element.inert || element.matches('script, style, link, noscript')) continue;
+        element.inert = true;
+        inertBackground.add(element);
+      }
+    } else {
+      for (const element of inertBackground) element.inert = false;
+      inertBackground.clear();
+    }
+    scrollRoot.toggleAttribute('data-mobile-menu-open', open);
+  }
+  const closeMenu = (restoreFocus = false) => {
+    const wasOpen = isExpanded(menuButton);
     menuButton.setAttribute('aria-expanded', 'false');
+    menuLabel.textContent = 'Меню';
+    root.removeAttribute('data-menu-open');
+    nav.inert = compact;
     closeDropdowns();
+    if (wasOpen) {
+      setBackgroundInert(false);
+      if (restoreFocus && compact) menuButton.focus({ preventScroll: true });
+    }
   };
 
   menuButton.addEventListener('click', () => {
-    if (isExpanded(menuButton)) closeMenu();
+    if (!compact) return;
+    if (isExpanded(menuButton)) closeMenu(true);
     else {
       menuButton.setAttribute('aria-expanded', 'true');
-      firstItem?.focus();
+      menuLabel.textContent = 'Закрыть меню';
+      root.setAttribute('data-menu-open', '');
+      nav.inert = false;
+      setBackgroundInert(true);
+      firstItem?.focus({ preventScroll: true });
     }
   });
   dropdowns.forEach(button => button.addEventListener('click', () => {
@@ -95,47 +129,83 @@ export function mountHeader(root, visible, current) {
   root.addEventListener('click', event => {
     if (event.target.closest('a')) closeMenu();
   });
+  backdrop.addEventListener('click', () => closeMenu(true));
   document.addEventListener('pointerdown', event => {
-    if (!nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+    if (!compact && !nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
   });
   root.addEventListener('focusout', event => {
-    if (event.relatedTarget && !root.contains(event.relatedTarget)) closeMenu();
+    if (!compact && event.relatedTarget && !root.contains(event.relatedTarget)) closeMenu();
   });
-  let compact = isVisible(menuButton);
-  const layout = new ResizeObserver(() => {
+
+  let swipe;
+  nav.addEventListener('pointerdown', event => {
+    if (compact && isExpanded(menuButton) && event.pointerType === 'touch') {
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  }, { passive: true });
+  nav.addEventListener('pointerup', event => {
+    if (!swipe || swipe.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = undefined;
+    if (dx >= 60 && dx > Math.abs(dy) * 1.3) closeMenu(true);
+  });
+  nav.addEventListener('pointercancel', () => { swipe = undefined; });
+
+  function syncLayout() {
     const focused = document.activeElement;
-    const nextCompact = isVisible(menuButton);
     const dropdown = dropdowns.find(isExpanded);
+    const nextCompact = compactQuery.matches;
     if (nextCompact !== compact) {
       compact = nextCompact;
       closeMenu();
+      syncHeader();
     }
     if (root.contains(focused) && (!isVisible(focused) || focused.closest('[inert]'))) {
       const target = compact ? menuButton : dropdown || firstItem;
       target?.focus({ preventScroll: true });
     }
-  });
+  }
+  const layout = new ResizeObserver(syncLayout);
+  compactQuery.addEventListener('change', syncLayout);
   for (const element of root.querySelectorAll('.menu-toggle, .site-header > .header-phone, .site-header > .social-links')) {
     layout.observe(element);
   }
   root.addEventListener('keydown', event => {
+    if (event.key === 'Tab' && compact && isExpanded(menuButton)) {
+      const items = [...nav.querySelectorAll('a[href], button:not([disabled])')]
+        .filter(item => isVisible(item) && !item.closest('[inert]'));
+      items.push(menuButton);
+      const index = items.indexOf(document.activeElement);
+      const next = index < 0 ? 0 : (index + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      event.preventDefault();
+      items[next]?.focus();
+      return;
+    }
     if (event.key !== 'Escape') return;
     const dropdown = dropdowns.find(isExpanded);
     const opener = dropdown || (isExpanded(menuButton) ? menuButton : null);
     if (!opener) return;
     event.preventDefault();
     if (dropdown) closeDropdowns();
-    else closeMenu();
-    opener.focus();
+    else closeMenu(true);
+    if (dropdown) opener.focus();
   });
 
   const viewport = document.scrollingElement;
   const touch = matchMedia('(pointer: coarse)');
   let extremeY = Math.max(0, viewport.scrollTop);
   let hidden = false;
-  window.addEventListener('scroll', () => {
+  function syncHeader() {
     const maxY = viewport.scrollHeight - viewport.clientHeight;
     const y = Math.max(0, Math.min(viewport.scrollTop, maxY));
+    root.toggleAttribute('data-compact', compact && y > 0);
+    if (compact) {
+      hidden = false;
+      extremeY = y;
+      root.removeAttribute('data-hidden');
+      return;
+    }
     if (y === 0 || isExpanded(menuButton) || dropdowns.some(isExpanded)) {
       hidden = false;
       extremeY = y;
@@ -151,5 +221,9 @@ export function mountHeader(root, visible, current) {
     hidden = !hidden;
     extremeY = y;
     root.toggleAttribute('data-hidden', hidden);
-  }, { passive: true });
+  }
+  nav.inert = compact;
+  root.setAttribute('data-menu-ready', '');
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
 }

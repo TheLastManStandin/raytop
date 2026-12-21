@@ -13,24 +13,28 @@ function geometry(index) {
   const rows = [...document.querySelectorAll('#services [data-service]')];
   const target = rows[index];
   const bounds = target.getBoundingClientRect();
-  const frame = target.querySelector('[data-service-frame]').getBoundingClientRect();
+  const frame = target.querySelector('[data-service-frame]')?.getBoundingClientRect();
+  const title = target.querySelector('.service-title').getBoundingClientRect();
+  const description = target.querySelector('.service-text').getBoundingClientRect();
+  const layout = {
+    height: bounds.height,
+    rowsSeparated: rows.every((item, i) => i === 0 || item.getBoundingClientRect().top >= rows[i - 1].getBoundingClientRect().bottom + 7),
+    overflowing: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    textInsidePanel: [title, description].every(box => box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1),
+  };
+  if (!frame) return { ...layout, mobileOrder: title.bottom <= description.top && title.left === description.left };
   const picture = target.querySelector('.service-picture');
   const photo = picture.getBoundingClientRect();
   const pictureStyle = getComputedStyle(picture);
   const transform = new DOMMatrixReadOnly(pictureStyle.transform === 'none' ? undefined : pictureStyle.transform);
   const { top: panelTop, height: panelHeight } = bounds;
-  const title = target.querySelector('.service-title').getBoundingClientRect();
-  const description = target.querySelector('.service-text').getBoundingClientRect();
   return {
-    height: bounds.height, photoHeight: frame.height,
+    ...layout,
+    photoHeight: frame.height,
     centered: Math.abs(frame.left + frame.width / 2 - (bounds.left + bounds.width / 2)) < 1,
     inside: frame.left >= bounds.left - 1 && frame.right <= bounds.right + 1 && frame.top >= bounds.top - 1 && frame.bottom <= bounds.bottom + 1,
     verticalCenter: Math.abs(frame.top + frame.height / 2 - (bounds.top + bounds.height / 2)) < 1,
     separated: title.right <= photo.left + 1 && photo.right <= description.left + 1,
-    mobileOrder: title.bottom <= description.top + 1 && description.bottom <= frame.top + 1,
-    rowsSeparated: rows.every((item, i) => i === 0 || item.getBoundingClientRect().top >= rows[i - 1].getBoundingClientRect().bottom + 7),
-    overflowing: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-    textInsidePanel: [title, description].every(box => box.top >= panelTop - 1 && box.bottom <= panelTop + panelHeight + 1),
     photoWidth: picture.offsetWidth, photoLayoutHeight: picture.offsetHeight,
     angle: Math.atan2(transform.b, transform.a) * 180 / Math.PI,
     protrusionTop: panelTop - photo.top, protrusionBottom: photo.bottom - panelTop - panelHeight,
@@ -39,7 +43,7 @@ function geometry(index) {
   };
 }
 
-test('Услуги раскрываются по наведению, фокусу или независимому нажатию', { timeout: 90000 }, async t => {
+test('Услуги показывают фото на компьютере и только текст на телефоне', { timeout: 90000 }, async t => {
   const base = await startSite(t);
   const { send, evaluate } = await startChrome(t, work);
   await send('Network.enable');
@@ -104,15 +108,15 @@ test('Услуги раскрываются по наведению, фокус�
     assert.equal(await evaluate('document.querySelectorAll("#services h2").length'), 1);
     assert.equal(await evaluate(`${row(0)}.querySelector('.service-text').textContent`), services[0].text);
     assert.deepEqual(await active(), []);
-    assert(await evaluate(`getComputedStyle(${row(0)}.querySelector('[data-service-frame]')).transitionProperty.includes('grid-template-rows') && getComputedStyle(${row(0)}.querySelector('[data-service-frame]')).transitionProperty.includes('opacity')`));
-    const images = await evaluate(`Promise.all([...document.querySelectorAll('#services .service-picture')].map(async img => {await img.decode(); return img.src;}))`);
-    assert.deepEqual(images, services.map(item => new URL('assets/' + item.image, base).href));
-    assert(await evaluate('[...document.querySelectorAll("#services .service-picture")].every(img => getComputedStyle(img).position !== "sticky")'));
     const collapsed = await Promise.all(services.map((_, i) => sample(i)));
-    assert(collapsed.every(box => box.photoHeight < 1 && box.rowsSeparated && !box.overflowing));
+    assert(collapsed.every(box => box.rowsSeparated && !box.overflowing && box.textInsidePanel));
 
     if (!mobile) {
-      assert(collapsed.every(box => box.textInsidePanel), `${width}px, текст свёрнутых услуг выходит за фон`);
+      assert(await evaluate(`getComputedStyle(${row(0)}.querySelector('[data-service-frame]')).transitionProperty.includes('grid-template-rows') && getComputedStyle(${row(0)}.querySelector('[data-service-frame]')).transitionProperty.includes('opacity')`));
+      const images = await evaluate(`Promise.all([...document.querySelectorAll('#services .service-picture')].map(async img => {await img.decode(); return img.src;}))`);
+      assert.deepEqual(images, services.map(item => new URL('assets/' + item.image, base).href));
+      assert(await evaluate('[...document.querySelectorAll("#services .service-picture")].every(img => getComputedStyle(img).position !== "sticky")'));
+      assert(collapsed.every(box => box.photoHeight < 1));
       await evaluate(`${row(0)}.focus()`);
       await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
       await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
@@ -169,33 +173,43 @@ test('Услуги раскрываются по наведению, фокус�
       await until('!document.querySelector("#services .service-row.is-active")');
     } else {
       const status = await evaluate('document.querySelector("#site-status").textContent');
+      assert(await evaluate(`!document.querySelector('#services :is(button, a, img, svg, [tabindex], [aria-expanded], .service-chevron, [data-service-frame])')`));
+      assert(collapsed.every(box => box.mobileOrder));
       for (const i of services.keys()) {
         await tap(i);
-        await until(`${row(i)}.getAttribute('aria-expanded') === 'true'`);
         await settled();
-        assert.deepEqual(await active(), Array.from({length:i+1}, (_, n)=>n));
-        const box = await sample(i);
-        assert(box.photoHeight > 90 && box.centered && box.inside && box.mobileOrder && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
-        assert(box.height > collapsed[i].height);
-        assert.equal(box.angle, 0);
-        assert(Math.abs(box.photoWidth / box.photoLayoutHeight - 326 / 189) < .02);
-        observations.push({ width, service: i + 1, collapsedHeight: collapsed[i].height, ...box });
-        if (i === 0) await screenshot(`${width}-expanded`);
-      }
-      for (const i of services.keys()) {
-        await tap(i);
-        await until(`${row(i)}.getAttribute('aria-expanded') === 'false'`);
-        await settled();
-        assert.deepEqual(await active(), services.map((_, n)=>n).slice(i+1));
+        assert.equal(await evaluate(`${row(i)}.querySelector('.service-title').textContent`), services[i].title);
+        assert.equal(await evaluate(`${row(i)}.querySelector('.service-text').textContent`), services[i].text);
+        assert.deepEqual(await active(), []);
+        assert.deepEqual(await sample(i), collapsed[i]);
+        if (i === 0) await screenshot(`${width}-text`);
       }
       assert.equal(await evaluate('document.querySelector("#site-status").textContent'), status);
     }
 
     await motion('reduce');
-    if (mobile) await tap(3); else await pointer(3);
-    await until(`${row(3)}.getAttribute('aria-expanded') === 'true'`);
-    assert(await evaluate(`parseFloat(getComputedStyle(${row(3)}.querySelector('[data-service-frame]')).transitionDuration) <= 0.001`));
-    assert((await sample(3)).photoHeight > 90);
+    if (mobile) {
+      await tap(3);
+      assert.deepEqual(await sample(3), collapsed[3]);
+    } else {
+      await pointer(3);
+      await until(`${row(3)}.getAttribute('aria-expanded') === 'true'`);
+      assert(await evaluate(`parseFloat(getComputedStyle(${row(3)}.querySelector('[data-service-frame]')).transitionDuration) <= 0.001`));
+      assert((await sample(3)).photoHeight > 90);
+    }
+  }
+
+  await send('Emulation.setTouchEmulationEnabled', { enabled:false });
+  for (const width of [800, 390, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height:844, mobile:false, deviceScaleFactor:1 });
+    await until(`document.querySelectorAll('#services button').length === ${width <= 650 ? 0 : services.length}`);
+    if (width > 650) {
+      await evaluate(`${row(0)}.focus()`);
+      await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
+    } else {
+      assert.deepEqual(await active(), []);
+      assert(await evaluate(`!document.querySelector('#services img')`));
+    }
   }
   if (process.env.RAYTOP_SERVICES_SCREENSHOTS) await writeFile(new URL('geometry.json', work), JSON.stringify(observations, null, 2));
 });
