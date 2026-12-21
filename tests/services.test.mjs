@@ -6,7 +6,7 @@ import { startChrome, startSite } from './browser.mjs';
 import { blocks } from '../data/page.js';
 
 const services = blocks.find(block => block.id === 'services').data.items;
-const work = new URL('../.work/services/', import.meta.url);
+const work = new URL('../.work/business/services/', import.meta.url);
 const row = index => `document.querySelector('#services [data-service="${index}"]')`;
 
 function geometry(index) {
@@ -14,7 +14,12 @@ function geometry(index) {
   const target = rows[index];
   const bounds = target.getBoundingClientRect();
   const frame = target.querySelector('[data-service-frame]').getBoundingClientRect();
-  const photo = target.querySelector('.service-picture').getBoundingClientRect();
+  const picture = target.querySelector('.service-picture');
+  const photo = picture.getBoundingClientRect();
+  const pictureStyle = getComputedStyle(picture);
+  const transform = new DOMMatrixReadOnly(pictureStyle.transform === 'none' ? undefined : pictureStyle.transform);
+  const panelHeight = parseFloat(getComputedStyle(target, '::before').height);
+  const panelTop = bounds.top + (bounds.height - panelHeight) / 2;
   const title = target.querySelector('.service-title').getBoundingClientRect();
   const description = target.querySelector('.service-text').getBoundingClientRect();
   return {
@@ -25,6 +30,13 @@ function geometry(index) {
     mobileOrder: title.bottom <= description.top + 1 && description.bottom <= frame.top + 1,
     rowsSeparated: rows.every((item, i) => i === 0 || item.getBoundingClientRect().top >= rows[i - 1].getBoundingClientRect().bottom + 7),
     overflowing: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    panelHeight,
+    textInsidePanel: [title, description].every(box => box.top >= panelTop - 1 && box.bottom <= panelTop + panelHeight + 1),
+    photoWidth: picture.offsetWidth, photoLayoutHeight: picture.offsetHeight,
+    angle: Math.atan2(transform.b, transform.a) * 180 / Math.PI,
+    protrusionTop: panelTop - photo.top, protrusionBottom: photo.bottom - panelTop - panelHeight,
+    previousGap: index > 0 ? photo.top - rows[index - 1].getBoundingClientRect().bottom : null,
+    nextGap: index < rows.length - 1 ? rows[index + 1].getBoundingClientRect().top - photo.bottom : null,
   };
 }
 
@@ -38,6 +50,7 @@ test('Услуги раскрываются по наведению, фокус�
   const motion = value => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
   const sample = index => evaluate(`(${geometry})(${index})`);
   const active = () => evaluate(`[...document.querySelectorAll('#services .service-row.is-active')].map(row => Number(row.dataset.service))`);
+  const observations = [];
   async function until(expression) {
     for (let i = 0; i < 100; i++) {
       if (await evaluate(expression)) return;
@@ -82,6 +95,7 @@ test('Услуги раскрываются по наведению, фокус�
     assert.equal(await evaluate('document.querySelectorAll("#services h2").length'), 1);
     assert.equal(await evaluate(`${row(0)}.querySelector('.service-text').textContent`), services[0].text);
     assert.deepEqual(await active(), []);
+    assert(await evaluate(`getComputedStyle(${row(0)}.querySelector('[data-service-frame]')).transitionProperty.includes('grid-template-rows') && getComputedStyle(${row(0)}.querySelector('[data-service-frame]')).transitionProperty.includes('opacity')`));
     const images = await evaluate(`Promise.all([...document.querySelectorAll('#services .service-picture')].map(async img => {await img.decode(); return img.src;}))`);
     assert.deepEqual(images, services.map(item => new URL('assets/' + item.image, base).href));
     assert(await evaluate('[...document.querySelectorAll("#services .service-picture")].every(img => getComputedStyle(img).position !== "sticky")'));
@@ -89,6 +103,7 @@ test('Услуги раскрываются по наведению, фокус�
     assert(collapsed.every(box => box.photoHeight < 1 && box.rowsSeparated && !box.overflowing));
 
     if (!mobile) {
+      assert(collapsed.every(box => box.textInsidePanel), `${width}px, текст свёрнутых услуг выходит за фон`);
       await evaluate(`${row(0)}.focus()`);
       await until(`${row(0)}.getAttribute('aria-expanded') === 'true'`);
       await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
@@ -105,6 +120,15 @@ test('Услуги раскрываются по наведению, фокус�
       for (let i = 0; i < 9; i++) {
         await sleep(35);
         assert.deepEqual(await active(), [1], `${width}px, переход к следующей строке`);
+        const transition = await sample(1);
+        assert(transition.inside && transition.rowsSeparated, `${width}px, пересечение при переходе`);
+      }
+      await pointer(0, false);
+      for (let i = 0; i < 9; i++) {
+        await sleep(35);
+        assert.deepEqual(await active(), [0], `${width}px, переход к предыдущей строке`);
+        const transition = await sample(0);
+        assert(transition.inside && transition.rowsSeparated, `${width}px, пересечение при обратном переходе`);
       }
       for (const i of services.keys()) {
         // Move away first so an unchanged physical pointer position never drives a new row after scrolling.
@@ -117,8 +141,18 @@ test('Услуги раскрываются по наведению, фокус�
         const box = await sample(i);
         assert.deepEqual(await active(), [i]);
         assert(box.photoHeight > 90 && box.inside && box.centered && box.separated && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
+        assert.equal(box.photoWidth, 165);
+        assert.equal(box.photoLayoutHeight, 216);
+        assert(Math.abs(box.angle - 7) < 0.1);
+        assert(Math.abs(box.panelHeight - 106 * 1.7) < 1);
+        assert(box.textInsidePanel, `${width}px, текст раскрытой услуги выходит за жёлтый фон`);
+        assert(box.protrusionTop > 20 && box.protrusionBottom > 20 && Math.abs(box.protrusionTop - box.protrusionBottom) < 1);
+        for (const gap of [box.previousGap, box.nextGap]) {
+          if (gap !== null) assert(gap >= 7 && gap <= 10, `${width}px, услуга ${i+1}: зазор ${gap}`);
+        }
+        observations.push({ width, service: i + 1, collapsedHeight: collapsed[i].height, ...box });
         if (width === 1440) assert(box.height > collapsed[i].height);
-        if (width === 1440 && i === 3) await screenshot('desktop-expanded');
+        if (i === 5) await screenshot(`${width}-expanded`);
       }
       await evaluate(`${row(services.length - 1)}.click()`);
       assert(await evaluate(`document.querySelector('#site-status').textContent.includes(${JSON.stringify(services.at(-1).title.replaceAll('\u00ad',''))})`));
@@ -134,7 +168,10 @@ test('Услуги раскрываются по наведению, фокус�
         const box = await sample(i);
         assert(box.photoHeight > 90 && box.centered && box.inside && box.mobileOrder && box.rowsSeparated && !box.overflowing, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
         assert(box.height > collapsed[i].height);
-        if (width === 390 && i === 0) await screenshot('mobile-expanded');
+        assert.equal(box.angle, 0);
+        assert(Math.abs(box.photoWidth / box.photoLayoutHeight - 326 / 189) < .02);
+        observations.push({ width, service: i + 1, collapsedHeight: collapsed[i].height, ...box });
+        if (i === 0) await screenshot(`${width}-expanded`);
       }
       for (const i of services.keys()) {
         await tap(i);
@@ -151,4 +188,5 @@ test('Услуги раскрываются по наведению, фокус�
     assert(await evaluate(`parseFloat(getComputedStyle(${row(3)}.querySelector('[data-service-frame]')).transitionDuration) <= 0.001`));
     assert((await sample(3)).photoHeight > 90);
   }
+  if (process.env.RAYTOP_SERVICES_SCREENSHOTS) await writeFile(new URL('geometry.json', work), JSON.stringify(observations, null, 2));
 });
