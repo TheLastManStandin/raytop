@@ -33,10 +33,16 @@
 .light-scene[data-raster] .light-scene__raster { display: block; }
 .light-scene[data-raster] :is(.light-scene__spill, .light-scene__reflection, .light-scene__fixture) { display: none; }
 .light-scene__raster--body { background: var(--light-raster-body, none) center / 100% 100% no-repeat; }
+.light-scene[data-photo] .light-scene__raster--body { background-color: #211b19; }
+.light-scene__raster--light { opacity: var(--light-intensity); }
+.light-scene__raster--light > * { position: absolute; inset: 0; }
 .light-scene__raster--surface {
   background: var(--light-color);
-  opacity: var(--light-intensity);
   mask: var(--light-raster-surface) center / 100% 100% no-repeat alpha;
+}
+.light-scene__raster--neutral {
+  background: var(--light-raster-neutral, none) center / 100% 100% no-repeat;
+  opacity: var(--light-neutral);
 }
 .light-scene__raster--spill {
   background: var(--light-color);
@@ -80,35 +86,6 @@
   color: var(--light-color);
   text-shadow: -1px 1px #34312c, -2px 2px #34312c, 0 0 .4em var(--light-color);
   transform: perspective(350px) rotateY(25deg) skewY(13deg);
-}
-
-.light-scene[data-type="box"] {
-  --light-spill-mask: radial-gradient(ellipse 28% 22% at 49% 24%, #0009, transparent 96%),
-    radial-gradient(ellipse 25% 19% at 48% 83%, #0005, transparent 95%);
-}
-[data-type="box"] .light-scene__fixture::before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: linear-gradient(#1b1a19 15%, #58514a 25%, #222 48%);
-  clip-path: polygon(36% 16%, 64% 16%, 57.6% 34.8%, 42.8% 34.8%, 36.1% 23%);
-}
-[data-type="box"] .light-scene__face {
-  clip-path: polygon(36.8% 22.8%, 63.1% 22.8%, 57.4% 34.2%, 43% 34.2%);
-  background: radial-gradient(ellipse 22% 12% at 50% 27%, var(--light-highlight, #fff3), transparent 88%), var(--light-color);
-}
-
-.light-scene[data-type="contour"] {
-  --light-spill-mask: radial-gradient(ellipse 21% 12% at 50% 40%, #0009, transparent 96%),
-    radial-gradient(ellipse 25% 21% at 25% 8%, #0007, transparent 97%),
-    radial-gradient(ellipse 25% 21% at 77% 8%, #0007, transparent 97%);
-}
-[data-type="contour"] .light-scene__fixture {
-  filter: drop-shadow(0 0 .45cqw var(--light-color));
-}
-[data-type="contour"] .light-scene__face {
-  clip-path: polygon(20.93% 0, 41.56% 43.26%, 59.81% 43.26%, 82.66% 0,
-    82.05% 0, 59.55% 42.77%, 41.81% 42.77%, 21.53% 0);
 }
 
 .light-controls {

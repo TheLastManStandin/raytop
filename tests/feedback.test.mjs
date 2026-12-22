@@ -81,10 +81,11 @@ test('Главная, цветовая палитра и воспроизвед�
         radio.click();
         const face = scene.querySelector(scene.hasAttribute('data-raster') ?
           '.light-scene__raster--surface' : '.light-scene__face');
+        const dimmer = scene.hasAttribute('data-raster') ? face.parentElement : face;
         return [0, 1, 37, 38, 83, 100].map(level => {
           change('brightness', level);
           const style = getComputedStyle(face);
-          return [style.backgroundColor, Number(style.opacity), readout.textContent, slider.getAttribute('aria-valuetext')];
+          return [style.backgroundColor, Number(getComputedStyle(dimmer).opacity), readout.textContent, slider.getAttribute('aria-valuetext')];
         });
       });
       change('temperature', 4500);
@@ -147,5 +148,118 @@ test('Главная, цветовая палитра и воспроизвед�
     await evaluate("document.querySelector('#team [data-rail-step=\"1\"]').click()");
     await sleep(300);
     assert(await evaluate(video + '.paused'));
+  }
+});
+
+test('Все четыре режима света сохраняют основу при 0% и меняют слои при переключении', async t => {
+  const base = await startSite(t);
+  const { evaluate, send, on } = await startChrome(t, new URL('../.work/feedback-test/', import.meta.url));
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', { urls: ['https://*'] });
+  for (const type of ['sign', 'ceiling', 'box', 'contour']) for (const width of [1440, 390]) {
+    const mobile = width === 390;
+    await send('Emulation.setDeviceMetricsOverride', { width, height: mobile ? 844 : 900, deviceScaleFactor: 1, mobile });
+    const ready = new Promise(resolve => on('Page.domContentEventFired', resolve));
+    await send('Page.navigate', { url: new URL('?light=' + type + '&check=' + width + '#light', base).href });
+    await ready;
+    const result = await evaluate(`(async () => {
+      const scene = document.querySelector('#light [data-light-scene]');
+      const layer = name => getComputedStyle(scene.querySelector('.light-scene__raster--' + name));
+      const change = (name, value) => {
+        const input = document.querySelector('#light [data-light-' + name + ']');
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      const initial = scene.dataset.type;
+      const photoTemperature = Number(document.querySelector('#light [data-light-temperature]').value);
+      const body = layer('body').backgroundImage;
+      const surface = layer('surface').maskImage;
+      const neutral = layer('neutral').backgroundImage;
+      const originalVisible = layer('light').opacity === '1' && layer('neutral').opacity === '1';
+      const images = await Promise.all([body, surface, neutral].map(async url => {
+        const image = new Image();
+        image.src = JSON.parse(url.slice(4, -1));
+        await image.decode();
+        return image;
+      }));
+      const sizes = images.map(img => [img.naturalWidth, img.naturalHeight]);
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = sizes[1];
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(images[1], 0, 0);
+      const alpha = ([x,y]) => ctx.getImageData(x,y,1,1).data[3];
+      // Interior of each front face, the reflection on the floor and the hole in O.
+      const faces = [[590,510],[706,518],[793,545],[882,545],[935,512],[1025,512]].map(alpha);
+      const mountain = [[716,543],[710,566]].map(alpha);
+      const floor = alpha(initial === 'box' ? [635,812] : [878,807]);
+      const counter = alpha([963,520]);
+      const panel = [[450,100],[835,190],[1240,100],[828,320]].map(alpha);
+      const relief = [[677,468],[757,525],[921,560]].map(alpha);
+      const contour = {
+        ceiling: [[35,289],[875,355],[1580,235]].map(alpha),
+        bench: [[100,831],[343,750]].map(alpha),
+        desk: [[1122,773],[1387,853]].map(alpha),
+        waves: [[736,504],[857,590],[963,545]].map(alpha),
+        dark: [[168,500],[785,160]].map(alpha),
+      };
+      const windowAlpha = alpha([1200,480]);
+      const box = {
+        pillars: [[129,520],[1376,420]].map(alpha),
+        bench: [[85,888],[225,857],[389,746]].map(alpha),
+        signs: [[1533,433],[1500,507]].map(alpha),
+        arrows: [[1495,444],[1536,519]].map(alpha),
+        cubes: [[702,483],[813,485]].map(alpha),
+        leftWindow: alpha([200,510]),
+      };
+      const levels = [];
+      for (const [control, value] of [['temperature', 3000], ['temperature', 4500], ['temperature', 9000], ['hue', 240]]) {
+        change(control, value);
+        const expected = control === 'hue' ? 0 : value === photoTemperature ? 1 :
+          initial === 'contour' && value === 4500 ? 0.75 : 0;
+        for (const n of [0, 1, 10, 50, 100]) {
+          change('brightness', n);
+          const baseVisible = layer('body').backgroundImage === body && layer('body').opacity === '1';
+          levels.push(baseVisible && Number(layer('light').opacity) === n / 100 && Number(layer('neutral').opacity) === expected);
+        }
+      }
+      change('temperature', photoTemperature);
+      const restored = layer('neutral').opacity === '1';
+      const switches = ['ceiling', 'box', 'contour', 'sign', initial].map(type => {
+        document.querySelector('#light [data-light-type][value="' + type + '"]').click();
+        const correct = (url, ending) => url.endsWith('/light/'+type+'-'+ending+'.webp")');
+        return scene.dataset.type === type &&
+          correct(layer('body').backgroundImage, 'off') &&
+          correct(layer('neutral').backgroundImage, 'neutral') &&
+          correct(layer('surface').maskImage, 'surface');
+      });
+      return { initial, photoTemperature, sizes, levels, switches, faces, mountain, floor, counter, originalVisible, panel, relief, contour, box, windowAlpha, restored };
+    })()`);
+    assert.equal(result.initial, type);
+    assert.equal(result.photoTemperature, type === 'contour' ? 3000 : 4500);
+    assert.ok(result.originalVisible && result.restored);
+    assert.deepEqual(result.sizes, Array(3).fill([1672, 941]));
+    assert.equal(result.windowAlpha, 0);
+    if (type === 'sign') {
+      assert.ok(result.faces.every(alpha => alpha > 210), result.faces.join(','));
+      assert.ok(result.mountain.every(alpha => alpha < 90), result.mountain.join(','));
+      assert.ok(result.counter < 90, result.counter);
+    } else if (type === 'box') {
+      const { pillars, bench, signs, arrows, cubes, leftWindow } = result.box;
+      assert.ok([...pillars, ...bench, ...signs].every(alpha => alpha > 210));
+      assert.ok(arrows.every(alpha => alpha < 60));
+      assert.ok(cubes[0] > 220 && cubes[1] > 30 && cubes[1] < 120);
+      assert.equal(leftWindow, 0);
+    } else if (type === 'contour') {
+      for (const zone of ['ceiling', 'bench', 'desk', 'waves']) {
+        assert.ok(result.contour[zone].every(alpha => alpha > 210), zone + ' ' + result.contour[zone]);
+      }
+      assert.deepEqual(result.contour.dark, [0, 0]);
+    } else {
+      assert.ok(result.panel.every(alpha => alpha > 220), result.panel.join(','));
+      assert.ok(result.relief.every(alpha => alpha > 30 && alpha < 220), result.relief.join(','));
+    }
+    assert.ok(result.floor > 35 && result.floor < 210, result.floor);
+    assert.ok(result.levels.every(Boolean));
+    assert.ok(result.switches.every(Boolean));
   }
 });

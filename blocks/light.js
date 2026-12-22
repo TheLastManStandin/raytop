@@ -28,7 +28,10 @@ export function renderLight({ id, data }) {
       </div>
       <div class="light-scene__raster light-scene__raster--spill" aria-hidden="true"></div>
       <div class="light-scene__raster light-scene__raster--body" aria-hidden="true"></div>
-      <div class="light-scene__raster light-scene__raster--surface" aria-hidden="true"></div>
+      <div class="light-scene__raster light-scene__raster--light" aria-hidden="true">
+        <div class="light-scene__raster--surface"></div>
+        <div class="light-scene__raster--neutral"></div>
+      </div>
     </div>
     <div class="wrap light-controls" role="group" aria-labelledby="${key}-title">
       <fieldset class="light-control light-control--types">
@@ -64,7 +67,7 @@ export function renderLight({ id, data }) {
     </div>`;
 }
 
-export function mountLight(root, { data: { types } }) {
+export function mountLight(root, { data: { types, defaults } }) {
   const scene = root.querySelector('[data-light-scene]');
   const temperature = root.querySelector('[data-light-temperature]');
   const temperatureValue = root.querySelector('[data-light-temperature-value]');
@@ -73,11 +76,21 @@ export function mountLight(root, { data: { types } }) {
   const hue = root.querySelector('[data-light-hue]');
   let palette = false;
 
+  const requested = new URLSearchParams(location.search).get(root.id);
+  const option = [...root.querySelectorAll('[data-light-type]')].find(input => input.value === requested);
+  if (option) option.checked = true;
+  const requestedType = types.find(type => type.id === requested);
+  if (option && requestedType?.layers?.neutral) {
+    brightness.value = brightness.max;
+    temperature.value = requestedType.photoTemperature ?? defaults.temperature;
+  }
+
   function updateType(type) {
     scene.dataset.type = type.id;
     scene.setAttribute('aria-label', `Визуализация освещения. ${type.label}`);
     scene.toggleAttribute('data-raster', Boolean(type.layers?.surface));
-    for (const layer of ['body', 'surface', 'spill']) {
+    scene.toggleAttribute('data-photo', Boolean(type.layers?.neutral));
+    for (const layer of ['body', 'surface', 'spill', 'neutral']) {
       const file = type.layers?.[layer];
       const url = file ? new URL(asset(file), document.baseURI).href : '';
       scene.style.setProperty(`--light-raster-${layer}`, url ? `url(${JSON.stringify(url)})` : '');
@@ -85,15 +98,22 @@ export function mountLight(root, { data: { types } }) {
   }
 
   function updateLighting() {
-    const type = root.querySelector('[data-light-type]:checked');
+    const selected = root.querySelector('[data-light-type]:checked').value;
+    const type = types.find(option => option.id === selected);
     const percent = brightness.value + '%';
     const temperatureText = `${temperature.value} К`;
     const color = palette ? `hsl(${hue.value} 100% 50%)` : whiteColor(temperature.valueAsNumber);
 
-    if (scene.dataset.type !== type.value) updateType(types.find(option => option.id === type.value));
+    if (scene.dataset.type !== selected) updateType(type);
     scene.toggleAttribute('data-palette', palette);
     scene.style.setProperty('--light-color', color);
     scene.style.setProperty('--light-intensity', brightness.valueAsNumber / 100);
+    // Blend the original photo towards the tinted mask away from its own white point.
+    const kelvin = temperature.valueAsNumber;
+    const reference = type.photoTemperature ?? defaults.temperature;
+    const limit = Number(kelvin < reference ? temperature.min : temperature.max);
+    const distance = kelvin === reference ? 0 : (kelvin - reference) / (limit - reference);
+    scene.style.setProperty('--light-neutral', palette ? 0 : 1 - distance);
 
     temperatureValue.textContent = temperatureText;
     temperature.setAttribute('aria-valuetext', `${temperature.value} кельвинов`);

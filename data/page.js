@@ -12,6 +12,14 @@ import { reviews } from './reviews.js';
 import { services } from './services.js';
 import { team } from './team.js';
 
+function photoLayers(name) {
+  return {
+    body: `light/${name}-off.webp`,
+    surface: `light/${name}-surface.webp`,
+    neutral: `light/${name}-neutral.webp`,
+  };
+}
+
 const content = {
   hero: {
     title: 'Производство световых конструкций полного цикла',
@@ -84,13 +92,10 @@ const content = {
     image: 'light-lobby.webp',
     signText: 'RAYTOP',
     types: [
-      {
-        id: 'sign', label: 'Вывеска',
-        layers: { surface: 'light/sign-surface.webp' },
-      },
-      { id: 'ceiling', label: 'Потолок', layers: { surface: 'light/ceiling-surface.webp' } },
-      { id: 'box', label: 'Световой короб' },
-      { id: 'contour', label: 'Контурная подсветка' },
+      { id: 'sign', label: 'Вывеска', layers: photoLayers('sign') },
+      { id: 'ceiling', label: 'Потолок', layers: photoLayers('ceiling') },
+      { id: 'box', label: 'Световой короб', layers: photoLayers('box') },
+      { id: 'contour', label: 'Контурная подсветка', layers: photoLayers('contour'), photoTemperature: 3000 },
     ],
     defaults: { type: 'ceiling', temperature: 4500, brightness: 83, hue: 180 },
   },
