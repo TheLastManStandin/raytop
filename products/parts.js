@@ -85,24 +85,6 @@ export function characteristics(product, heading = 'Характеристики
   </div></section>`;
 }
 
-export function variantCards(product) {
-  const variants = product.variants ?? [];
-  if (!variants.length) return '';
-  const material = product.id === 86 ? product.children.find(item => item.id === 87) : null;
-  return section('variants', 'Варианты исполнения', `<ul class="catalog-cards catalog-cards--variants${product.variantPhotos?.some(Boolean) ? '' : ' catalog-cards--variants-text'}">${variants.map(([name, description], index) => {
-    const child = material && /алюмини/i.test(name) ? material : null;
-    const photo = product.variantPhotos?.[index];
-    const href = child ? child.url : estimateHref(product);
-    return `<li class="catalog-card catalog-variant">
-      <a class="catalog-card__link" href="${escape(href)}"${child ? '' : ` data-variant-choice="${escape(name)}"`}>
-        ${photo ? picture(photo, product.variantAlts?.[index] ?? '', 'catalog-card__photo') : ''}
-        <span class="catalog-card__title"><span>${escape(name)}</span>${icon('diagonal')}</span>
-      </a>
-      <p class="catalog-card__intro">${escape(description)}</p>
-    </li>`;
-  }).join('')}</ul>`, '', 'Выберите вариант для расчёта');
-}
-
 export function examples(product) {
   const gallery = photosOf(product);
   const otherPhotos = gallery.slice(1).map((file, index) => ({ file, alt: altOf(product, index + 1) }));

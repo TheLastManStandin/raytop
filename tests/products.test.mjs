@@ -42,6 +42,8 @@ test('Структура каталога и прямые ссылки во вс
   assert.equal(byId.get(68).parentId, 67);
   assert.deepEqual(byId.get(87).ancestors.map(item => item.id), [3, 84, 86]);
   assert.equal(findProduct('/products/no-such-page/'), undefined);
+  const headings = new Set();
+  const paragraphs = new Set();
   for (const product of products) {
     const { url, title, ancestors, children, gallery, variantPhotos } = product;
     assert.equal(findProduct('/' + url), product);
@@ -63,6 +65,29 @@ test('Структура каталога и прямые ссылки во вс
       assert.ok(body.includes('href="' + link.url + '"'), url + ' → ' + link.url);
     }
     assert.ok(!body.includes('rt-price__audit'), url);
+    const sections = [...body.matchAll(/<section [^>]*? id="([^"]+)"/g)].map(match => match[1]);
+    const work = sections.includes('portfolio') ? 'portfolio' : 'examples';
+    const category = product.level <= 2 && children.length > 0;
+    const target = category ? 'price' : 'request';
+    const order = product.level === 1 ? ['price', 'industries', 'portfolio', 'reviews', 'seo-text', 'faq', 'articles']
+      : category ? ['process', product.id === 4 ? 'materials' : 'characteristics', work, 'reviews', 'price', 'seo-text', 'faq']
+      : ['characteristics', 'cost-factors', 'process', work, 'reviews', 'seo-text'];
+    const start = sections.indexOf(order[0]);
+    assert.deepEqual(sections.slice(start, start + order.length), order, url);
+    assert.doesNotMatch(body, /Варианты исполнения|data-variant-choice|id="variants"/, url);
+    const topic = body.split('id="seo-text"')[1].split('</section>')[0];
+    assert.equal(topic.match(/<h3>/g)?.length, 2, url);
+    assert.equal(topic.match(/<p>/g)?.length, 2, url);
+    assert(topic.includes(escape(product.topic.heading)), url);
+    headings.add(product.topic.heading);
+    for (const [heading, text] of product.topic.sections) {
+      assert(topic.includes('<h3>' + escape(heading) + '</h3><p>' + escape(text) + '</p>'), url);
+      paragraphs.add(text);
+    }
+    const help = body.split('class="expert-contact__bottom')[1];
+    assert(help.includes('href="' + url + '#' + target + '"'), url);
+    assert(help.includes('data-demo-form="catalog-callback"'), url);
+    assert(body.indexOf('class="expert-contact__bottom') > body.indexOf('id="' + target + '"'), url);
     const forms = [...body.matchAll(/<form\b[\s\S]*?<\/form>/g)];
     assert.ok(forms.length, url);
     for (const [form] of forms) {
@@ -75,6 +100,8 @@ test('Структура каталога и прямые ссылки во вс
       assert.ok(findProduct('/' + href), url + ' → ' + href);
     }
   }
+  assert.equal(headings.size, products.length);
+  assert.equal(paragraphs.size, products.length * 2);
 });
 
 test('Выбор конструкции, галерея и заявка на пяти шаблонах', { timeout: 90000 }, async t => {
@@ -89,6 +116,19 @@ test('Выбор конструкции, галерея и заявка на п�
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
   const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  async function checkHelp(target) {
+    assert(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'));
+    assert.equal(await evaluate('document.querySelectorAll(".expert-section-links a").length'), 4);
+    await click('.expert-help [data-dialog-open]');
+    assert(await evaluate('document.querySelector(".expert-help dialog").open'));
+    await evaluate('document.querySelector(".expert-help dialog").close()');
+    await click('.expert-actions a');
+    for (let retry = 0; retry < 60; retry++) {
+      if (await evaluate(`location.hash === '#${target}' && document.getElementById('${target}').getBoundingClientRect().top < innerHeight`)) return;
+      await sleep(40);
+    }
+    assert.fail('Кнопка расчёта не ведёт на #' + target);
+  }
   async function checkTelegram(kind = 'calculation') {
     const form = `document.querySelector('[data-demo-form="${kind}"]')`;
     const radio = kind === 'product-request';
@@ -139,8 +179,10 @@ test('Выбор конструкции, галерея и заявка на п�
     await checkTelegram();
     await checkTelegram('audit');
     await open(3);
+    await checkHelp('price');
     await checkTelegram();
     await open(4, '#signs a');
+    await checkHelp('price');
     await checkTelegram();
     assert.equal(await evaluate('document.querySelectorAll("#purposes a").length'), 23);
     await click('[data-price-choice="6"]');
@@ -150,11 +192,17 @@ test('Выбор конструкции, галерея и заявка на п�
 
     for (const id of [90, 6]) {
       await open(id);
+      await checkHelp('request');
       await checkTelegram('product-request');
       await click('[data-gallery-index="1"]');
       assert(await evaluate('document.querySelector(".catalog-gallery__main").src === document.querySelectorAll("[data-gallery-index]")[1].href'));
-      await click('[data-variant-choice]');
-      assert(await evaluate('document.querySelector("#request [name=variant]").value === document.querySelector("[data-variant-choice]").dataset.variantChoice'));
+      const selection = await evaluate(`(() => {
+        const input = document.querySelector('#request select[name=variant]');
+        input.selectedIndex = 1;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return new FormData(input.form).get('variant');
+      })()`);
+      assert.equal(selection, byId.get(id).variants[0][0]);
       assert(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'));
       await click('#request [type=submit]');
       assert(await evaluate('!!document.querySelector("#request [aria-invalid=true]")'));
@@ -169,6 +217,7 @@ test('Выбор конструкции, галерея и заявка на п�
     }
     await open(86);
     await open(87, '#characteristics a');
+    await checkHelp('request');
     await checkTelegram('product-request');
     assert(await evaluate('document.querySelector("#characteristics a").textContent.includes("Посмотреть другие материалы")'));
     await open(86, '#characteristics a');

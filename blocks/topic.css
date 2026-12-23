@@ -1,0 +1,12 @@
+.topic { display: grid; grid-template-columns: minmax(0, 41.46fr) minmax(0, 58.54fr); gap: clamp(24px, 2.78vw, 40px); }
+.topic h3 { font-size: clamp(21px, 1.95vw, 28px); line-height: 1.21; letter-spacing: -.035em; }
+.topic p { margin-top: 11px; font-size: clamp(16px, 1.39vw, 20px); line-height: 1.4; letter-spacing: -.035em; color: #535353; }
+.topic p + h3 { margin-top: 29px; }
+.topic { overflow-wrap: anywhere; }
+.topic h2, .topic h3 { text-wrap: balance; }
+.topic p { text-wrap: pretty; }
+@media (max-width: 700px) {
+  .topic { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .topic p { line-height: 22px; letter-spacing: -.018em; }
+  .topic p + h3 { margin-top: 22px; }
+}

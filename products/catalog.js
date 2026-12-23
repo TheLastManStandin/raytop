@@ -3,7 +3,10 @@ import { subpages } from './structure.js';
 import { signs } from './signs.js';
 import { types } from './types.js';
 import { images, photoAlts, variantPhotos as executions } from './images.js';
+import { seoSigns } from './seo-signs.js';
+import { seoTypes } from './seo-types.js';
 
+const topics = { ...seoSigns, ...seoTypes };
 const content = {
   3: {
     intro: 'Изготавливаем вывески, световые потолки и арт-объекты по вашему проекту. Поможем выбрать конструкцию и подготовим смету.',
@@ -65,7 +68,7 @@ function addPage({ id, title, url }, parent) {
     id, title, url, ancestors, level: ancestors.length + 1,
     parentId: parent?.id ?? null, children: [],
     image: gallery[0], gallery, alts: gallery.map(alt),
-    photoNote: photoNotes[id],
+    photoNote: photoNotes[id], topic: topics[id],
     variantPhotos, variantAlts: variantPhotos.map(alt),
     cases: cases[id] ?? [], ...content[id],
   };

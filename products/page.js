@@ -1,8 +1,10 @@
+import { mountSiteHelp } from '../blocks/help.js';
 import { mountDemoForm } from '../blocks/forms.js';
 import { mountPageShell, scrollToFragment } from '../blocks/page-shell.js';
 import { mountSwipe } from '../blocks/shared.js';
 
 mountPageShell('products');
+mountSiteHelp(document);
 
 for (const gallery of document.querySelectorAll('[data-catalog-gallery]')) {
   const mainPhoto = gallery.querySelector('.catalog-gallery__main');
@@ -50,14 +52,14 @@ const page = document.querySelector('.catalog-page');
 page?.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const priceLink = event.target.closest('[data-price-choice]');
-  const variantLink = event.target.closest('[data-variant-choice]');
-  const select = priceLink ? page.querySelector('select[data-price-construction]') : variantLink ? formArea?.querySelector('select[name="variant"]') : null;
-  const value = priceLink?.dataset.priceChoice ?? variantLink?.dataset.variantChoice;
+  if (!priceLink) return;
+  const select = page.querySelector('select[data-price-construction]');
+  const value = priceLink.dataset.priceChoice;
   if (select && [...select.options].some(option => option.value === value)) {
     event.preventDefault();
     select.value = value;
     select.dispatchEvent(new Event('change', { bubbles: true }));
-    const fragment = (priceLink ?? variantLink).hash;
+    const fragment = priceLink.hash;
     if (location.hash === fragment) {
       document.getElementById(fragment.slice(1))?.scrollIntoView();
     } else {

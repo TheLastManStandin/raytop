@@ -30,14 +30,14 @@ const sections = {
     } : faq,
   },
   industries: { ...contentBlocks.industries, data: () => industries },
-  reviews: { ...contentBlocks.reviews, data: () => reviews },
+  reviews: { ...contentBlocks.reviews, data: () => ({ title: 'Отзывы клиентов Raytop', items: reviews.items }) },
   articles: { ...contentBlocks.articles, data: () => ({ title: 'Экспертные статьи', items: articles }) },
   portfolio: {
     ...contentBlocks.portfolio,
     data: product => ({
-      title: product.level === 1 ? 'Портфолио' : 'Примеры работ',
+      title: product.otherProjects ? 'Другие проекты Raytop' : product.level === 1 ? 'Портфолио' : 'Примеры работ',
       more: 'portfolio/',
-      items: product.cases.map(id => {
+      items: product.otherProjects ? portfolioItems.slice(0, 2) : product.cases.map(id => {
         const entry = portfolioItems.find(item => item.url === projectUrl(id));
         return { ...entry, position: photoPositions[entry.image] };
       }),

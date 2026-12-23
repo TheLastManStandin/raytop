@@ -6,11 +6,11 @@ import { startChrome, startSite } from './browser.mjs';
 const work = new URL('../.work/consent/', import.meta.url);
 const pages = [
   ['', ['calculation', 'audit', 'industries-lead', 'contacts-excursion']],
-  ['products/', ['calculation', 'industries-lead']],
-  ['products/signs/', ['calculation']],
-  ['products/luminous-ceilings/', ['product-request']],
-  ['products/signs/neon/', ['product-request']],
-  ['products/interior-signs/metal-plates/aluminium/', ['product-request']],
+  ['products/', ['calculation', 'industries-lead', 'catalog-callback']],
+  ['products/signs/', ['calculation', 'catalog-callback']],
+  ['products/luminous-ceilings/', ['product-request', 'catalog-callback']],
+  ['products/signs/neon/', ['product-request', 'catalog-callback']],
+  ['products/interior-signs/metal-plates/aluminium/', ['product-request', 'catalog-callback']],
   ['contacts/', ['contact-callback']],
   ['cooperation/', ['partnership', 'help-callback']],
   ['about/', ['contacts-callback', 'help-callback']],
@@ -116,7 +116,7 @@ test('Обязательное согласие во всех видах фор�
   }
 
   await send('Emulation.setScriptExecutionDisabled', { value: true });
-  for (const [path, count] of [['products/', 2], ['products/signs/neon/', 1], ['articles/', 1]]) {
+  for (const [path, count] of [['products/', 3], ['products/signs/neon/', 2], ['articles/', 1]]) {
     await navigate(path);
     assert.equal(await evaluate('document.querySelectorAll("form[data-demo-form]").length'), count);
     assert(await evaluate('[...document.querySelectorAll("form[data-demo-form]")].every(form => form.inert && form.querySelector("button[type=submit]").disabled)'));

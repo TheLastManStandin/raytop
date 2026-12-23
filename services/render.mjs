@@ -1,3 +1,4 @@
+import { renderTopic } from '../blocks/topic.js';
 import { renderDocument } from '../blocks/document.mjs';
 import { contentBlocks } from '../blocks/content.js';
 import { renderLeadDialog } from '../blocks/forms.js';
@@ -51,11 +52,8 @@ function testimonials() {
   })}</section>`;
 }
 
-function description(service) {
-  return `<section class="svc-description">
-    <h2 class="svc-intro-heading">${escape(service.heading)}</h2>
-    <div>${service.seo.map(([title, text]) => `<h3>${escape(title)}</h3><p>${escape(text)}</p>`).join('')}</div>
-  </section>`;
+function description({ heading, seo }) {
+  return renderTopic({ heading, sections: seo }, { headingClass: 'svc-intro-heading' });
 }
 
 function questions(service) {

@@ -1,3 +1,4 @@
+@import url('../blocks/topic.css');
 @import url('./intro.css');
 @import url('../blocks/feedback.css');
 @import url('../blocks/help.css');
@@ -44,10 +45,6 @@
 .svc-main .review-card small { color: var(--muted); letter-spacing: -.02em; }
 .svc-main .review-card .play-icon { width: 44px; height: 44px; }
 .review-index { display: none; }
-.svc-description { display: grid; grid-template-columns: minmax(0, 41.46fr) minmax(0, 58.54fr); gap: clamp(24px, 2.78vw, 40px); }
-.svc-description h3 { font-size: clamp(21px, 1.95vw, 28px); line-height: 1.21; letter-spacing: -.035em; }
-.svc-description p { margin-top: 11px; font-size: clamp(16px, 1.39vw, 20px); line-height: 1.4; letter-spacing: -.035em; color: #535353; }
-.svc-description p + h3 { margin-top: 29px; }
 .svc-main .rt-accordion--faq .rt-accordion__layout { grid-template-columns: minmax(0, 40.14fr) minmax(0, 59.86fr); gap: 0; }
 .svc-main .rt-accordion__heading { max-width: 460px; padding-right: 24px; }
 .svc-main .rt-accordion__trigger { padding: 20px 0; font-size: clamp(18px, 1.53vw, 22px); line-height: 1.32; letter-spacing: -.035em; }
@@ -92,9 +89,6 @@
   .svc-main .block-heading .review-heading { font-size: 27px; }
   .svc-main .rail-arrows { gap: 8px; }
   .svc-main .rail-arrow { width: 35px; height: 35px; }
-  .svc-description { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .svc-description p { line-height: 22px; letter-spacing: -.018em; }
-  .svc-description p + h3 { margin-top: 22px; }
   .svc-main .rt-accordion--faq .rt-accordion__layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .svc-main .rt-accordion__layout .rt-accordion__heading { margin: 0; padding: 0; }
   .svc-main .rt-accordion__trigger { padding: 15px 0; line-height: 23px; gap: 14px; }
