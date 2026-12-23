@@ -3,9 +3,13 @@ import { mountCarousel } from './carousel.js';
 import { mountLeadDialog, renderLeadDialog } from './forms.js';
 import { escape as e, icon, picture } from './shared.js';
 
-function slide({ file, alt, project }) {
-  const image = picture(file, alt);
-  return project ? `<a href="${e(projectUrl(project))}">${image}</a>` : `<span>${image}</span>`;
+function slide({ file, alt, project, ratio, crop }) {
+  const size = ratio ? ` style="--ratio:${e(ratio)}"` : '';
+  const photo = picture(file, alt);
+  const image = crop
+    ? `<span class="industry-crop" style="--zoom:${e(crop.zoom)};--origin:${e(crop.origin)}">${photo}</span>`
+    : photo;
+  return project ? `<a${size} href="${e(projectUrl(project))}">${image}</a>` : `<span${size}>${image}</span>`;
 }
 
 function direction(item, id) {
@@ -13,14 +17,14 @@ function direction(item, id) {
     <summary aria-controls="${id}">${e(item.title)}</summary>
     <div class="industry-panel" id="${id}">
       <p class="industry-copy">${e(item.text)}</p>
-      <p class="industry-label">${item.analog ? 'Похожие решения Raytop' : 'Реализованные проекты'}</p>
       <div class="industry-gallery">
+        <p class="industry-label">${item.analog ? 'Похожие решения Raytop' : 'Реализованные проекты'}</p>
+        <button type="button" data-rail-step="-1" aria-label="Предыдущее фото"></button>
+        <span aria-live="polite">${counter(null, 1, item.photos.length)}</span>
+        <button type="button" data-rail-step="1" aria-label="Следующее фото"></button>
         <div class="industry-viewport" role="group" aria-label="Фото — ${e(item.title)}" tabindex="0">
           <div class="industry-track">${item.photos.map(slide).join('')}</div>
         </div>
-        <button type="button" data-rail-step="-1" aria-label="Предыдущее фото"></button>
-        <button type="button" data-rail-step="1" aria-label="Следующее фото"></button>
-        <span aria-live="polite">${counter(null, 1, item.photos.length)}</span>
       </div>
     </div>
   </details>`;
@@ -61,7 +65,7 @@ export function mountIndustries(root) {
     mounted.add(panel);
     mountCarousel(panel, {
       viewport: panel.querySelector('.industry-viewport'),
-      columns: '--industry-count', describe: counter, preloadNeighbors: true,
+      columns: '--industry-count', describe: counter, preloadNeighbors: true, variableWidth: true,
     });
   }
 

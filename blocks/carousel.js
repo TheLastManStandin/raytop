@@ -5,7 +5,7 @@ function preloadImage(slide) {
   if (image) image.loading = 'eager';
 }
 
-export function mountCarousel(root, { viewport, columns, describe, stopSlide, showSlide, preloadNeighbors = false }) {
+export function mountCarousel(root, { viewport, columns, describe, stopSlide, showSlide, preloadNeighbors = false, variableWidth = false }) {
   const track = viewport.firstElementChild;
   const slides = [...track.children];
   if (slides.length < 2) return;
@@ -53,6 +53,15 @@ export function mountCarousel(root, { viewport, columns, describe, stopSlide, sh
 
     if (reducedMotion.matches) {
       rotate();
+      return;
+    }
+
+    // Mixed aspect ratios change the width of both slides when the pair changes.
+    if (variableWidth) {
+      rotate();
+      track.animate([{ opacity: .5, transform: `translateX(${direction * 18}px)` }, { opacity: 1, transform: 'none' }], {
+        duration: 220, easing: 'ease-out',
+      });
       return;
     }
 

@@ -44,6 +44,7 @@
 .catalog-gallery { display: grid; align-content: start; gap: 12px; min-width: 0; }
 .catalog-gallery__note { font-size: 14px; line-height: 1.4; color: var(--muted); }
 .catalog-gallery__main { width: 100%; aspect-ratio: 644 / 458; border-radius: var(--radius); object-fit: cover; background: #eaeaea; }
+.catalog-opening--root .catalog-gallery__main { aspect-ratio: 3 / 4; max-width: 432px; justify-self: center; }
 .catalog-opening--detail .catalog-gallery__main, .catalog-opening--standalone .catalog-gallery__main { aspect-ratio: 644 / 390; }
 .catalog-opening--material .catalog-gallery__main { aspect-ratio: 644 / 362; }
 .catalog-gallery[data-catalog-gallery] .catalog-gallery__main { touch-action: pan-y; }

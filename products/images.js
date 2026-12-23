@@ -2,7 +2,7 @@ import { productCovers } from '../data/product-covers.js';
 
 // Первый кадр служит обложкой. Код pNNNN ведёт к оригиналу в photo-map.md.
 export const images = {
-  3: ['hero.webp'],
+  3: ['portfolio/tearsof-photo-19.webp'],
   4: [productCovers[4].image],
   5: ['products/p1165.webp', 'products/farsh-corner.webp', 'products/p0602.webp', 'portfolio/ordynka-theatre-photo-68.webp'],
   6: ['products/p0218.webp', 'products/metro-lines.webp', 'products/rudn-center.webp', 'products/blue-red-sign.webp'],
@@ -97,7 +97,7 @@ export const photoAlts = {
   'articles/effective-sign.webp': 'Световая вывеска «Лепим и варим» над открытой кухней',
   'articles/sign-estimate.webp': 'Золотистые буквы и крепёжные шпильки на рабочем столе',
   'company/assembly.webp': 'Мастер собирает красную объёмную букву в цехе',
-  'hero.webp': 'Вход в TearsOF под светящейся вывеской с рядами букв',
+  'portfolio/tearsof-photo-19.webp': 'Световой козырёк с красной вывеской TearsOF над входом',
   'photo-strip/elma.webp': 'Объёмные буквы на крыше здания, вид со стороны креплений',
   'portfolio/avgvst-ceiling.webp': 'Световой потолок из прямоугольных ячеек в помещении с кирпичными стенами',
   'portfolio/avgvst-office.webp': 'Световые секции потолка вдоль стеклянных перегородок',
@@ -265,7 +265,6 @@ export const variantPhotos = {
 };
 
 export const photoPositions = {
-  'hero.webp': '50% 25%',
   'portfolio/avgvst-ceiling.webp': '50% 41%',
   'portfolio/avgvst-office.webp': '50% 35%',
   'portfolio/moscow-situation-center-photo-01.webp': '50% 69%',
