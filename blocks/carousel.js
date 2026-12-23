@@ -1,11 +1,11 @@
 import { mountSwipe } from './shared.js';
 
-function preloadImage(slide) {
+function preloadImage(slide, eager = true) {
   const image = slide.matches('img') ? slide : slide.querySelector('img');
-  if (image) image.loading = 'eager';
+  if (image) image.loading = eager ? 'eager' : 'lazy';
 }
 
-export function mountCarousel(root, { viewport, columns, describe, stopSlide, showSlide, preloadNeighbors = false, variableWidth = false }) {
+export function mountCarousel(root, { viewport, columns, describe, stopSlide, showSlide, preloadNeighbors = false, windowSize }) {
   const track = viewport.firstElementChild;
   const slides = [...track.children];
   if (slides.length < 2) return;
@@ -16,11 +16,20 @@ export function mountCarousel(root, { viewport, columns, describe, stopSlide, sh
   let queued = 0;
   let nearViewport = false;
 
-  const visibleCount = () => Number(getComputedStyle(track).getPropertyValue(columns));
+  const capacity = () => windowSize ?? Number(getComputedStyle(track).getPropertyValue(columns));
   function syncVisibility() {
-    const count = visibleCount();
-    [...track.children].forEach((slide, index) => {
-      slide.inert = index >= count;
+    const ordered = [...track.children];
+    const count = capacity();
+    if (windowSize) {
+      // Keep the next photos ready without loading the entire strip.
+      ordered.forEach((slide, index) => {
+        slide.hidden = index >= count;
+        if (nearViewport) preloadImage(slide, !slide.hidden);
+      });
+    }
+    const right = windowSize ? viewport.getBoundingClientRect().right : null;
+    ordered.forEach((slide, index) => {
+      slide.inert = index >= count || (right !== null && slide.getBoundingClientRect().left >= right);
       if (slide.inert) {
         slide.setAttribute('aria-hidden', 'true');
         stopSlide?.(slide);
@@ -28,7 +37,7 @@ export function mountCarousel(root, { viewport, columns, describe, stopSlide, sh
         slide.removeAttribute('aria-hidden');
         showSlide?.(slide);
       }
-      if (nearViewport && (index <= count || index === slides.length - 1)) preloadImage(slide);
+      if (nearViewport && preloadNeighbors && (index <= count || index === slides.length - 1)) preloadImage(slide);
     });
   }
 
@@ -56,28 +65,25 @@ export function mountCarousel(root, { viewport, columns, describe, stopSlide, sh
       return;
     }
 
-    // Mixed aspect ratios change the width of both slides when the pair changes.
-    if (variableWidth) {
-      rotate();
-      track.animate([{ opacity: .5, transform: `translateX(${direction * 18}px)` }, { opacity: 1, transform: 'none' }], {
-        duration: 220, easing: 'ease-out',
-      });
-      return;
-    }
-
-    const [first, second] = track.children;
-    const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
     let copy;
-    if (!forward || slides.length <= visibleCount()) {
+    if (!forward || slides.length <= capacity()) {
       // Fill the gap at the wrap point with a static copy during the transition.
       copy = slide.cloneNode(true);
+      copy.hidden = false;
       copy.querySelector('video')?.remove();
       preloadImage(copy);
       copy.inert = true;
       copy.setAttribute('aria-hidden', 'true');
       if (forward) track.append(copy);
       else track.prepend(copy);
+    } else if (windowSize) {
+      const incoming = track.children[windowSize];
+      incoming.hidden = false;
+      preloadImage(incoming);
     }
+    // On a backward step the prepended slide determines the distance.
+    const [first, second] = track.children;
+    const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
     const offsets = forward ? [0, -stride] : [-stride, 0];
     animation = track.animate(offsets.map(offset => ({ transform: `translateX(${offset}px)` })), {
       duration: 440,
@@ -93,7 +99,7 @@ export function mountCarousel(root, { viewport, columns, describe, stopSlide, sh
   }
 
   syncVisibility();
-  if (preloadNeighbors) {
+  if (preloadNeighbors || windowSize) {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       nearViewport = true;

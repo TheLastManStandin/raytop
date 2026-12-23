@@ -3,16 +3,20 @@ import { mountCarousel } from './carousel.js';
 import { mountLeadDialog, renderLeadDialog } from './forms.js';
 import { escape as e, icon, picture } from './shared.js';
 
-function slide({ file, alt, project, ratio, crop }) {
-  const size = ratio ? ` style="--ratio:${e(ratio)}"` : '';
-  const photo = picture(file, alt);
+const photoRatio = photo => photo.ratio ?? 3 / 4;
+
+function slide(photo) {
+  const { file, alt, project, crop } = photo;
+  const size = ` style="--ratio:${e(photoRatio(photo))}"`;
+  const img = picture(file, alt);
   const image = crop
-    ? `<span class="industry-crop" style="--zoom:${e(crop.zoom)};--origin:${e(crop.origin)}">${photo}</span>`
-    : photo;
+    ? `<span class="industry-crop" style="--zoom:${e(crop.zoom)};--origin:${e(crop.origin)}">${img}</span>`
+    : img;
   return project ? `<a${size} href="${e(projectUrl(project))}">${image}</a>` : `<span${size}>${image}</span>`;
 }
 
 function direction(item, id) {
+  const totalRatio = item.photos.reduce((sum, photo) => sum + photoRatio(photo), 0);
   return `<details class="industry-item">
     <summary aria-controls="${id}">${e(item.title)}</summary>
     <div class="industry-panel" id="${id}">
@@ -23,7 +27,7 @@ function direction(item, id) {
         <span aria-live="polite">${counter(null, 1, item.photos.length)}</span>
         <button type="button" data-rail-step="1" aria-label="Следующее фото"></button>
         <div class="industry-viewport" role="group" aria-label="Фото — ${e(item.title)}" tabindex="0">
-          <div class="industry-track">${item.photos.map(slide).join('')}</div>
+          <div class="industry-track" style="--total-ratio:${totalRatio};--gaps:${item.photos.length - 1}">${item.photos.map(slide).join('')}</div>
         </div>
       </div>
     </div>
@@ -65,7 +69,7 @@ export function mountIndustries(root) {
     mounted.add(panel);
     mountCarousel(panel, {
       viewport: panel.querySelector('.industry-viewport'),
-      columns: '--industry-count', describe: counter, preloadNeighbors: true, variableWidth: true,
+      windowSize: 4, describe: counter,
     });
   }
 

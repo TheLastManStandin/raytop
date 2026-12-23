@@ -16,6 +16,9 @@ test('Сферы бизнеса на главной и в каталоге', { t
   const resize = width => send('Emulation.setDeviceMetricsOverride', {
     width, height: width > 900 ? 950 : 844, mobile: width < 600, deviceScaleFactor: 1,
   });
+  const motion = value => send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value }],
+  });
   const read = expression => evaluate(`(async () => {
     const root = document.querySelector('#industries');
     const items = [...(root?.querySelectorAll('summary') || [])];
@@ -52,34 +55,39 @@ test('Сферы бизнеса на главной и в каталоге', { t
           return cover.src.endsWith('/portfolio/tearsof-photo-19.webp') && cover.height > cover.width;
         })()`));
       }
+      await motion('reduce');
       for (let i = 0; i < industries.items.length; i++) {
         const { photos, text } = industries.items[i];
         await read(`items[${i}].click()`);
-        await until(`panel(${i}).offsetHeight && panel(${i}).querySelectorAll('.industry-track > :not([inert])').length === ${mobile ? 1 : 2}`);
+        await until(`panel(${i}).offsetHeight && panel(${i}).querySelector('.industry-track > :first-child:not([inert])')`);
         assert.equal(await read(`panel(${i}).querySelector('.industry-copy').textContent`), text);
         assert.equal(await read(`panel(${i}).parentElement.matches('${mobile ? 'details[open]' : '.industry-current'}')`), true);
         await read(`panel(${i}).scrollIntoView({block:"center",behavior:"instant"})`);
-        assert.deepEqual(await read(`Promise.all([...panel(${i}).querySelectorAll('img')].map(async img => {
-          img.loading = 'eager';
-          await img.decode();
-          return img.alt && img.getAttribute('src');
-        }))`), photos.map(photo => 'assets/' + photo.file));
-        if (mobile) {
-          const files = photos.map(photo => photo.file);
-          assert.equal(new Set(files).size, files.length);
-          assert.deepEqual(await read(`(() => {
-            const gallery = panel(${i});
-            const next = gallery.querySelector('[data-rail-step="1"]');
-            return Array.from({ length: ${photos.length} }, () => {
-              const img = gallery.querySelector('.industry-track > :not([inert]) img');
-              const upright = (img.height > img.width) === (img.naturalHeight > img.naturalWidth);
-              const file = upright && img.width > 0 && img.getAttribute('src');
-              next.click();
-              return file;
-            });
-          })()`), files.map(file => 'assets/' + file));
-          assert.equal(await read(`count(${i})`), '1 / ' + photos.length);
-        }
+        const files = photos.map(photo => 'assets/' + photo.file);
+        assert.equal(new Set(files).size, files.length);
+        const size = Math.min(4, photos.length);
+        await until(`panel(${i}).querySelectorAll('img[loading="eager"]').length === ${size}`);
+        assert.deepEqual(await read(`(async () => {
+          const gallery = panel(${i});
+          const viewport = gallery.querySelector('.industry-viewport');
+          const track = viewport.firstElementChild;
+          const next = gallery.querySelector('[data-rail-step="1"]');
+          const bounds = viewport.getBoundingClientRect();
+          const files = [];
+          for (let j = 0; j < ${photos.length}; j++) {
+            const ready = [...track.querySelectorAll(':scope > :not([hidden]) img[loading="eager"]')];
+            if (ready.length !== ${size}) throw Error('Неверное число подготовленных фото');
+            const img = ready[0];
+            await img.decode();
+            const box = track.firstElementChild.getBoundingClientRect();
+            const upright = (img.height > img.width) === (img.naturalHeight > img.naturalWidth);
+            const aligned = Math.abs(box.left - bounds.left) < 1 && Math.abs(box.height - bounds.height) < 1;
+            files.push(aligned && upright && img.alt && img.getAttribute('src'));
+            next.click();
+          }
+          return files;
+        })()`), files);
+        assert.equal(await read(`count(${i})`), '1 / ' + photos.length);
         assert.equal(await read('document.documentElement.scrollWidth <= innerWidth'), true);
         if (i === 0 && process.env.RAYTOP_INDUSTRIES_SCREENSHOTS) {
           await read("root.scrollIntoView({block:'start',behavior:'instant'})");
@@ -90,13 +98,27 @@ test('Сферы бизнеса на главной и в каталоге', { t
         }
         if (mobile && i > 0) await read(`items[${i}].click()`);
       }
+      await motion('no-preference');
       if (!mobile) {
         await read('items[0].focus()');
         await send('Input.dispatchKeyEvent', { type: 'keyDown', text: '\r', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
         await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
         await until("root.querySelector('.industry-current').contains(panel(0))");
       }
-      await read("panel(0).querySelector('[data-rail-step=\"-1\"]').click()");
+      assert.ok(await read(`(() => {
+        const track = panel(0).querySelector('.industry-track');
+        const [wide, portrait, third] = track.children;
+        const right = track.parentElement.getBoundingClientRect().right;
+        const edge = third.getBoundingClientRect();
+        if (portrait.offsetWidth >= wide.offsetWidth || wide.offsetHeight !== portrait.offsetHeight) return false;
+        if (!${mobile} && !(edge.left < right && edge.right > right)) return false;
+        panel(0).querySelector('[data-rail-step="-1"]').click();
+        const effect = track.getAnimations()[0].effect;
+        const [start, end] = effect.getKeyframes();
+        const distance = wide.getBoundingClientRect().left - track.firstElementChild.getBoundingClientRect().left;
+        return effect.getTiming().duration === 440 && !('opacity' in start)
+          && Math.abs(new DOMMatrix(start.transform).m41 + distance) < .1 && new DOMMatrix(end.transform).m41 === 0;
+      })()`));
       await until("count(0) === '7 / 7'");
       await read("panel(0).querySelector('.industry-viewport').focus()");
       await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight' });
@@ -104,7 +126,7 @@ test('Сферы бизнеса на главной и в каталоге', { t
       assert.equal(await read("panel(0).querySelector('a').href"), new URL('portfolio/moscow-situation-center/', base).href);
       if (mobile) {
         await read('items[1].click()');
-        await until('panel(1).querySelectorAll("[inert]").length === 3');
+        await until('panel(1).querySelector(".industry-track > :first-child:not([inert])")');
         const y = await read(`(async () => {
           const viewport = panel(1).querySelector('.industry-viewport');
           viewport.scrollIntoView({ behavior: 'instant', block: 'center' });

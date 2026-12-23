@@ -40,18 +40,24 @@
   align-items: center;
   margin-top: 12px;
 }
-.industry-viewport { grid-column: 1 / -1; overflow: hidden; touch-action: pan-y pinch-zoom; border-radius: 16px; }
-.industry-track { --industry-count: 1; display: flex; gap: 12px; }
+.industry-viewport { grid-column: 1 / -1; container-type: inline-size; overflow: clip; touch-action: pan-y pinch-zoom; border-radius: 16px; }
+.industry-track {
+  --gap: 12px;
+  display: flex;
+  gap: var(--gap);
+  height: min(100cqw * 2 / 3, 300px);
+  /* Fill short galleries without showing the same photo twice. */
+  min-height: calc((100cqw - var(--gaps) * var(--gap)) / var(--total-ratio));
+}
 .industry-track > * {
-  --ratio: .75;
-  flex: calc(2 * var(--ratio)) 0 0;
+  flex: none;
+  height: 100%;
   min-width: 0;
   aspect-ratio: var(--ratio);
   border-radius: 16px;
   overflow: hidden;
   outline-offset: -4px;
 }
-.industry-track > [inert] { display: none; }
 .industry-track img { width: 100%; height: 100%; object-fit: cover; }
 .industry-crop { display: block; height: 100%; }
 .industry-crop img { object-position: var(--origin); transform: scale(var(--zoom)); transform-origin: var(--origin); }
@@ -89,7 +95,6 @@
 .industry-cta p { max-width: 510px; margin: 10px 0 14px; font-size: 16px; line-height: 1.27; }
 .industry-cta .button { width: 100%; }
 @media (width < 901px) {
-  .industry-gallery { max-width: 420px; margin-inline: auto; }
   .industry-item summary::before { position: absolute; right: 22px; transform: translateY(-2px) rotate(45deg); }
   .industry-item[open] summary::before { transform: translateY(2px) rotate(225deg); }
   .industry-current { display: none; }
@@ -125,7 +130,7 @@
   .industry-copy { min-height: 63px; margin: 0; }
   .industry-label { line-height: 20px; margin: 0; }
   .industry-viewport, .industry-track > * { border-radius: 20px; }
-  .industry-track { --industry-count: 2; }
+  .industry-track { height: 36.1cqw; }
   .industry-gallery button { width: 42px; height: 42px; background: var(--shade); }
   .industry-cta { margin-top: 19px; }
   .industry-cta h3 { font-size: 25px; }
@@ -136,6 +141,5 @@
   .industry-layout { display: block; }
   .industry-viewport { touch-action: auto; }
   .industry-track { overflow-x: auto; align-items: center; }
-  .industry-track > * { flex: 0 0 100%; }
   .industry-gallery button, .industry-gallery [aria-live], .industry-cta { display: none; }
 }
