@@ -188,29 +188,44 @@ test('Все четыре режима света сохраняют основ�
       const ctx = canvas.getContext('2d');
       ctx.drawImage(images[1], 0, 0);
       const alpha = ([x,y]) => ctx.getImageData(x,y,1,1).data[3];
-      // Interior of each front face, the reflection on the floor and the hole in O.
-      const faces = [[590,510],[706,518],[793,545],[882,545],[935,512],[1025,512]].map(alpha);
-      const mountain = [[716,543],[710,566]].map(alpha);
+      // Shared tint for the notched emblem, RAYTOP, and the reflection on the floor.
+      const samples = [[827,448],[640,548],[720,555],[802,573],[869,554],[910,548],[980,547]];
+      const faces = samples.map(alpha);
+      const mountain = [[738,553],[730,574],[827,491]].map(alpha);
       const floor = alpha(initial === 'box' ? [635,812] : [878,807]);
-      const counter = alpha([963,520]);
+      const counter = alpha([931,551]);
       const panel = [[450,100],[835,190],[1240,100],[828,320]].map(alpha);
       const relief = [[677,468],[757,525],[921,560]].map(alpha);
       const contour = {
         ceiling: [[35,289],[875,355],[1580,235]].map(alpha),
-        bench: [[100,831],[343,750]].map(alpha),
+        reflections: [[1500,303],[1560,277]].map(alpha),
+        bench: [[100,830],[343,750]].map(alpha),
         desk: [[1122,773],[1387,853]].map(alpha),
         waves: [[736,504],[857,590],[963,545]].map(alpha),
         dark: [[168,500],[785,160]].map(alpha),
       };
-      const windowAlpha = alpha([1200,480]);
+      const windowAlpha = Math.max(alpha([1200,480]), initial === 'sign' ? alpha([365,602]) : 0);
       const box = {
         pillars: [[129,520],[1376,420]].map(alpha),
         bench: [[85,888],[225,857],[389,746]].map(alpha),
-        signs: [[1533,433],[1500,507]].map(alpha),
-        arrows: [[1495,444],[1536,519]].map(alpha),
+        signs: [[1609,430],[1576,516]].map(alpha),
+        margin: [[1665,451],[1665,543]].map(alpha),
+        arrows: [[1581,440],[1617,519]].map(alpha),
         cubes: [[702,483],[813,485]].map(alpha),
         leftWindow: alpha([200,510]),
       };
+      const sampleRGB = (image, points = samples) => {
+        ctx.drawImage(image, 0, 0);
+        return points.map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3)));
+      };
+      const colors = initial === 'sign' ? [sampleRGB(images[0]), sampleRGB(images[2])] : [];
+      if (initial === 'contour') {
+        const street = [[280,590],[365,602],[1200,480],[1526,478]];
+        const dim = sampleRGB(images[0], street).flat();
+        const bright = sampleRGB(images[2], street).flat();
+        contour.streetDelta = Math.max(...dim.map((v, i) => Math.abs(v - bright[i])));
+        contour.unlit = sampleRGB(images[0], [[875,355],[100,830],[1385,852],[736,504]]).flat();
+      }
       const levels = [];
       for (const [control, value] of [['temperature', 3000], ['temperature', 4500], ['temperature', 9000], ['hue', 240]]) {
         change(control, value);
@@ -232,7 +247,7 @@ test('Все четыре режима света сохраняют основ�
           correct(layer('neutral').backgroundImage, 'neutral') &&
           correct(layer('surface').maskImage, 'surface');
       });
-      return { initial, photoTemperature, sizes, levels, switches, faces, mountain, floor, counter, originalVisible, panel, relief, contour, box, windowAlpha, restored };
+      return { initial, photoTemperature, sizes, levels, switches, colors, faces, mountain, floor, counter, originalVisible, panel, relief, contour, box, windowAlpha, restored };
     })()`);
     assert.equal(result.initial, type);
     assert.equal(result.photoTemperature, type === 'contour' ? 3000 : 4500);
@@ -240,12 +255,18 @@ test('Все четыре режима света сохраняют основ�
     assert.deepEqual(result.sizes, Array(3).fill([1672, 941]));
     assert.equal(result.windowAlpha, 0);
     if (type === 'sign') {
+      for (const [emblem, ...letters] of result.colors) {
+        const mean = emblem.map((_, c) => letters.reduce((sum, rgb) => sum + rgb[c], 0) / letters.length);
+        assert.ok(emblem.every((channel, c) => Math.abs(channel - mean[c]) < 15), JSON.stringify(result.colors));
+      }
       assert.ok(result.faces.every(alpha => alpha > 210), result.faces.join(','));
       assert.ok(result.mountain.every(alpha => alpha < 90), result.mountain.join(','));
       assert.ok(result.counter < 90, result.counter);
     } else if (type === 'box') {
-      const { pillars, bench, signs, arrows, cubes, leftWindow } = result.box;
-      assert.ok([...pillars, ...bench, ...signs].every(alpha => alpha > 210));
+      const { pillars, bench, signs, margin, arrows, cubes, leftWindow } = result.box;
+      assert.ok([...pillars, ...signs].every(alpha => alpha > 210));
+      assert.ok(bench.every(alpha => alpha < 35), bench.join(','));
+      assert.ok(margin.every(alpha => alpha < 95), margin.join(','));
       assert.ok(arrows.every(alpha => alpha < 60));
       assert.ok(cubes[0] > 220 && cubes[1] > 30 && cubes[1] < 120);
       assert.equal(leftWindow, 0);
@@ -253,7 +274,10 @@ test('Все четыре режима света сохраняют основ�
       for (const zone of ['ceiling', 'bench', 'desk', 'waves']) {
         assert.ok(result.contour[zone].every(alpha => alpha > 210), zone + ' ' + result.contour[zone]);
       }
+      assert.ok(result.contour.reflections.every(alpha => alpha > 20));
       assert.deepEqual(result.contour.dark, [0, 0]);
+      assert.ok(result.contour.streetDelta < 12, 'Вид улицы меняется при регулировке света');
+      assert.ok(result.contour.unlit.every(v => v < 135), 'Остался свет при нулевой яркости');
     } else {
       assert.ok(result.panel.every(alpha => alpha > 220), result.panel.join(','));
       assert.ok(result.relief.every(alpha => alpha > 30 && alpha < 220), result.relief.join(','));
