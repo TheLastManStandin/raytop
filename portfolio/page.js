@@ -1,9 +1,12 @@
 import { contactFields, demoForm, mountDemoForm } from '../blocks/forms.js';
+import { mountSiteHelp, renderSiteHelp } from '../blocks/help.js';
 import { mountPageShell, scrollToFragment } from '../blocks/page-shell.js';
 import { asset, escape, icon, picture } from '../blocks/shared.js';
 import { projectUrl } from '../data/portfolio.js';
 import { mountPhotoCarousel, renderPhotoCarousel } from './gallery.js';
 import { projects } from './projects.js';
+import { renderClientReview } from './client-review.js';
+import { confirmedProjectReviews } from './client-reviews.js';
 
 function renderList(title, items) {
   return `${title ? `<p class="portfolio-case__list-title">${escape(title)}</p>` : ''}
@@ -70,6 +73,7 @@ function renderPortfolio() {
         </a>
       </article>`).join('')}
     </div>
+    ${renderSiteHelp({ id: 'portfolio' })}
   </section>`;
 }
 
@@ -85,7 +89,10 @@ function renderCase(project) {
         <h1 class="display-title">${escape(project.title)}</h1>
       </div>
     </header>
-    <div class="portfolio-detail__body wrap">${project.sections.map(section => renderSection(project.id, section)).join('')}</div>
+    <div class="portfolio-detail__body wrap">
+      ${project.sections.map(section => renderSection(project.id, section)).join('')}
+      ${renderClientReview(project.id, confirmedProjectReviews[project.id])}
+    </div>
     <section class="portfolio-contact wrap" aria-labelledby="portfolio-contact-title">
       <div class="portfolio-contact__content">
         <h2 id="portfolio-contact-title">Понравился этот проект? Рассчитайте решение под ваш объект</h2>
@@ -116,6 +123,8 @@ if (project) {
   document.querySelector('.skip-link').setAttribute('href', `${projectUrl(project.id)}#content`);
   mountDemoForm(document.querySelector('[data-demo-form="portfolio-lead"]'), project.id);
   document.querySelectorAll('[data-portfolio-gallery]').forEach(mountPhotoCarousel);
+} else {
+  mountSiteHelp(document.querySelector('#content'));
 }
 
 scrollToFragment();

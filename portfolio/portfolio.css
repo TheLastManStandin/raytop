@@ -1,3 +1,5 @@
+@import url('../blocks/help.css');
+
 .portfolio-page__main {
   padding-block: calc(var(--header-space) + clamp(32px, 6vw, 88px)) var(--section);
 }
@@ -124,6 +126,14 @@
 .portfolio-case__facts > div { display: grid; gap: 7px; padding: 14px; border-radius: 12px; background: #fff; }
 .portfolio-case__facts dt { justify-self: start; padding: 4px 9px; border-radius: 20px; background: var(--yellow); font-size: 13px; }
 .portfolio-case__facts dd { margin: 0; }
+
+.portfolio-case__review-content { display: grid; justify-items: start; gap: 18px; min-width: 0; }
+.portfolio-case__review figure { width: 100%; margin: 0; padding: clamp(20px, 3vw, 42px); border-radius: var(--radius); background: var(--shade); overflow-wrap: anywhere; }
+.portfolio-case__review blockquote { margin: 0 0 22px; font-size: clamp(19px, 2vw, 28px); line-height: 1.35; }
+.portfolio-case__review figcaption { display: grid; gap: 4px; }
+.portfolio-case__review figcaption span { color: var(--muted); }
+.portfolio-case__review a { display: inline-flex; gap: 8px; align-items: center; text-decoration: underline; }
+.portfolio-case__review a svg { width: 18px; height: 18px; flex: none; }
 
 .portfolio-contact {
   display: grid;
