@@ -29,7 +29,7 @@ export const headerLinks = [
   },
   { id: 'portfolio', label: 'Портфолио', href: 'portfolio/' },
   {
-    id: 'services', label: 'Услуги', overview: 'Все услуги', href: 'services/', homeAnchor: true,
+    id: 'services', label: 'Услуги', overview: 'Все услуги', href: 'services/',
     items: services.map(({ title, url }) => ({ label: title, href: url })),
   },
   { id: 'articles', label: 'Экспертные статьи', href: 'articles/' },

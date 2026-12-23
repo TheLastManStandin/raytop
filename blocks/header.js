@@ -8,9 +8,9 @@ function renderMenuLink(label, href, current) {
   return `<a href="${escape(href)}"${current ? ` aria-current="${escape(current)}"` : ''}>${escape(label)}</a>`;
 }
 
-function renderSection(entry, visible, current, { home, currentUrl }) {
-  const href = home && entry.homeAnchor ? homeSection(entry.id) : entry.href ?? homeSection(entry.id);
-  if (!entry.items || (home && entry.homeAnchor)) {
+function renderSection(entry, visible, current, { currentUrl }) {
+  const href = entry.href ?? homeSection(entry.id);
+  if (!entry.items) {
     return `<li class="site-nav__item">${renderMenuLink(entry.label, href, current[entry.id])}</li>`;
   }
 
@@ -55,7 +55,7 @@ export function renderHeader(visible, page = {}) {
     <div class="header-address">${address}</div>
     <div class="site-menu-backdrop" aria-hidden="true"></div>
     <nav id="site-nav" class="site-nav" aria-label="Главная навигация">
-      <ul class="site-nav__list">${headerLinks.filter(item => (page.home && item.homeAnchor) ? visible.has(item.id) : item.href || visible.has(item.id))
+      <ul class="site-nav__list">${headerLinks.filter(item => item.href || visible.has(item.id))
         .map(item => renderSection(item, visible, current, page)).join('')}</ul>
       <div class="site-nav__contacts"><div class="header-address">${address}</div>${phone}${messengers}</div>
     </nav>

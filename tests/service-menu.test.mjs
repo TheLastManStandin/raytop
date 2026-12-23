@@ -7,7 +7,7 @@ import { startChrome, startSite } from './browser.mjs';
 
 const work = new URL('../.work/services-menu/', import.meta.url);
 
-test('Ссылка на главной и меню услуг на внутренних страницах', { timeout: 60000 }, async t => {
+test('Единое меню услуг на главной и внутренних страницах', { timeout: 60000 }, async t => {
   const base = await startSite(t);
   const { send, evaluate } = await startChrome(t, work);
   await send('Network.enable');
@@ -38,15 +38,22 @@ test('Ссылка на главной и меню услуг на внутре�
   for (const width of [1440, 1411, 1161, 956, 891, 390, 320]) {
     const mobile = width <= 890;
     await send('Emulation.setDeviceMetricsOverride', { width, height: 844, mobile, deviceScaleFactor: 1 });
-    if (width === 1440 || mobile) {
-      await visit('');
-      assert.equal(await evaluate(query('.footer a[href="services/"]') + '.textContent.trim()'), 'Услуги');
-      if (mobile) await click('.menu-toggle');
-      assert(!await evaluate(query(button)));
-      await click('.site-nav__item > a[href="./#services"]');
-      await until(`location.hash === '#services' && Math.abs(document.querySelector('#services').getBoundingClientRect().top - parseFloat(getComputedStyle(document.querySelector('#services')).scrollMarginTop)) < 2`);
-      assert(!await evaluate("document.documentElement.hasAttribute('data-mobile-menu-open')"));
+    await visit('');
+    assert.equal(await evaluate(query('.footer a[href="services/"]') + '.textContent.trim()'), 'Услуги');
+    if (mobile) await click('.menu-toggle');
+    await click('[aria-controls="site-nav-products"]');
+    await click(button);
+    await until(`!${query(panel)}.inert && ${query('#site-nav-products')}.inert && getComputedStyle(${query(panel)}).opacity === '1'`);
+    assert.equal(await evaluate('location.hash'), '');
+    assert.deepEqual(await evaluate(`[...${query(panel)}.querySelectorAll('a')].map(a => [a.textContent.trim(), a.href])`),
+      [['Все услуги', new URL('services/', base).href], ...services.map(item => [item.title, new URL(item.url, base).href])]);
+    if (process.env.RAYTOP_SERVICES_SCREENSHOTS) {
+      await sleep(250);
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      await writeFile(new URL('home-' + width + '.png', work), Buffer.from(data, 'base64'));
     }
+    await click('#site-nav-services a[href="services/"]');
+    await until(`location.href === ${JSON.stringify(new URL('services/', base).href)} && document.querySelector('#site-nav-services a[aria-current="page"]')?.textContent === 'Все услуги'`);
 
     await visit('services/production/');
     assert.equal(await evaluate(query('.footer a[href="services/"]') + '.textContent.trim()'), 'Услуги');

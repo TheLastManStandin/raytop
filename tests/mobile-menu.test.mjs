@@ -10,6 +10,7 @@ const query = selector => `document.querySelector(${JSON.stringify(selector)})`;
 const menu = query('.menu-toggle');
 const nav = query('#site-nav');
 const dropdown = query('[data-dropdown]');
+const productsPanel = query('#site-nav-products');
 const servicesButton = '.site-nav__list > li > button[aria-controls="site-nav-services"]';
 const servicesPanel = query('#site-nav-services');
 const allServicesLink = '#site-nav-services a[href="services/"]';
@@ -61,6 +62,12 @@ test('Общая мобильная шапка, панель и управлен
     assert.equal(links.length, 9);
     assert.deepEqual(links, [['Все услуги', 'services/'], ...services.map(service => [service.title.replaceAll(String.fromCharCode(173), ''), service.url])]);
   }
+  async function followProduction() {
+    await openServices();
+    await click(productionLink);
+    await until(`location.href === ${JSON.stringify(new URL('services/production/',base).href)} && document.readyState === 'complete' && document.querySelector('.site-header')`);
+    assert(await evaluate(`document.querySelector('main h1')?.textContent.trim() === 'Производство' && !(${opened}) && !document.documentElement.hasAttribute('data-mobile-menu-open')`));
+  }
   async function press(key, code, number, modifiers=0) {
     await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:number,modifiers});
     await send('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:number,modifiers});
@@ -107,6 +114,10 @@ test('Общая мобильная шапка, панель и управлен
     assert(await evaluate(`document.activeElement === ${dropdown}`));
     await click('[data-dropdown]');
     assert(await evaluate(`${dropdown}.getAttribute('aria-expanded') === 'true'`));
+    await openServices();
+    assert(await evaluate(`${dropdown}.getAttribute('aria-expanded') === 'false' && ${productsPanel}.inert`));
+    await click('[data-dropdown]');
+    assert(await evaluate(`${dropdown}.getAttribute('aria-expanded') === 'true' && !${productsPanel}.inert && ${query(servicesButton)}.getAttribute('aria-expanded') === 'false' && ${servicesPanel}.inert`));
     await press('Escape','Escape',27);
     assert(await evaluate(`${dropdown}.getAttribute('aria-expanded') === 'false' && ${opened}`));
     await press('Escape','Escape',27);
@@ -142,7 +153,6 @@ test('Общая мобильная шапка, панель и управлен
 
   await media(390);
   await navigate('');
-  assert(await evaluate(`document.querySelector('.site-nav__list > li > a[href="./#services"]')?.textContent.trim() === 'Услуги' && !${query(servicesButton)} && !${servicesPanel}`));
   assert(await evaluate(`(() => {
     for (let i=0; i<10; i++) {
       ${menu}.click();
@@ -153,6 +163,8 @@ test('Общая мобильная шапка, панель и управлен
     return true;
   })()`));
   await settleClosed();
+  await click('.menu-toggle'); await settleOpen();
+  await followProduction();
   for(const path of ['portfolio/','portfolio/ordynka-theatre/','articles/','articles/effective-sign/','contacts/','about/','cooperation/','products/','products/signs/neon/','services/production/','consent/','404.html']){
     await navigate(path);
     await click('.menu-toggle');
@@ -164,10 +176,7 @@ test('Общая мобильная шапка, панель и управлен
   }
   await navigate('products/signs/neon/');
   await click('.menu-toggle'); await settleOpen();
-  await openServices();
-  await click(productionLink);
-  await until(`location.href === ${JSON.stringify(new URL('services/production/',base).href)} && document.readyState === 'complete' && document.querySelector('.site-header')`);
-  assert(await evaluate(`document.querySelector('main h1')?.textContent.trim() === 'Производство' && !(${opened}) && !document.documentElement.hasAttribute('data-mobile-menu-open')`));
+  await followProduction();
   await click('.menu-toggle'); await settleOpen();
   await openServices();
   await click(allServicesLink);
