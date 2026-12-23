@@ -43,16 +43,18 @@
 .industry-viewport { grid-column: 1 / -1; container-type: inline-size; overflow: clip; touch-action: pan-y pinch-zoom; border-radius: 16px; }
 .industry-track {
   --gap: 12px;
+  --photo-height: min(100cqw * 2 / 3, 300px);
+  --fit-height: calc((100cqw - var(--gaps) * var(--gap)) / var(--total-ratio));
   display: flex;
   gap: var(--gap);
-  height: min(100cqw * 2 / 3, 300px);
   /* Fill short galleries without showing the same photo twice. */
-  min-height: calc((100cqw - var(--gaps) * var(--gap)) / var(--total-ratio));
+  height: calc(max(var(--photo-height), var(--fit-height)) + var(--photo-extra));
 }
 .industry-track > * {
   flex: none;
   height: 100%;
   min-width: 0;
+  max-width: 100%;
   aspect-ratio: var(--ratio);
   border-radius: 16px;
   overflow: hidden;
@@ -95,16 +97,19 @@
 .industry-cta p { max-width: 510px; margin: 10px 0 14px; font-size: 16px; line-height: 1.27; }
 .industry-cta .button { width: 100%; }
 @media (width < 901px) {
+  .industry-panel { --photo-extra: 24px; padding-block: 8px; }
+  .industry-gallery { margin-top: 6px; row-gap: 4px; }
   .industry-item summary::before { position: absolute; right: 22px; transform: translateY(-2px) rotate(45deg); }
   .industry-item[open] summary::before { transform: translateY(2px) rotate(225deg); }
   .industry-current { display: none; }
   .industry-intro { margin-bottom: 4px; }
-  .industry-cta { margin-top: 8px; }
+  .industry-cta { margin-block: 24px -16px; }
   .industry-cta h3 { font-size: 22px; line-height: 25px; }
   .industry-cta p { margin: 12px 0; font-size: 15px; line-height: 20px; }
 }
 @media (min-width: 901px) {
   .industry-layout {
+    --photo-extra: min(4.5vw, 64px);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     gap: 0 clamp(26px, 3.4vw, 48px);
     grid-template-rows: auto auto 1fr;
@@ -130,9 +135,10 @@
   .industry-copy { min-height: 63px; margin: 0; }
   .industry-label { line-height: 20px; margin: 0; }
   .industry-viewport, .industry-track > * { border-radius: 20px; }
-  .industry-track { height: 36.1cqw; }
+  .industry-track { --photo-height: 36.1cqw; }
   .industry-gallery button { width: 42px; height: 42px; background: var(--shade); }
-  .industry-cta { margin-top: 19px; }
+  /* Use the gap before the next section for the taller photos. */
+  .industry-cta { margin-block: 19px calc(-1 * var(--photo-extra)); }
   .industry-cta h3 { font-size: 25px; }
   .industry-cta p { font-size: 17px; }
   .industry-cta .button { max-width: 320px; }

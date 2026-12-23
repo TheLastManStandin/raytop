@@ -107,9 +107,13 @@ test('Сферы бизнеса на главной и в каталоге', { t
       }
       assert.ok(await read(`(() => {
         const track = panel(0).querySelector('.industry-track');
-        const [wide, portrait, third] = track.children;
+        const [wide, portrait] = track.children;
         const right = track.parentElement.getBoundingClientRect().right;
-        const edge = third.getBoundingClientRect();
+        const edge = portrait.getBoundingClientRect();
+        const cta = root.querySelector('.industry-cta');
+        if (wide.offsetHeight < ${mobile ? 240 : 290}) return false;
+        if (cta.querySelector('h3').getBoundingClientRect().top <= edge.bottom) return false;
+        if (cta.querySelector('button').getBoundingClientRect().bottom >= root.nextElementSibling.getBoundingClientRect().top) return false;
         if (portrait.offsetWidth >= wide.offsetWidth || wide.offsetHeight !== portrait.offsetHeight) return false;
         if (!${mobile} && !(edge.left < right && edge.right > right)) return false;
         panel(0).querySelector('[data-rail-step="-1"]').click();
