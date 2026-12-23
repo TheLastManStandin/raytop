@@ -21,7 +21,7 @@ export const articles = [
     description: 'Сравниваем две сметы по строкам. Показываем, как на цену влияют толщина материала, тип подсветки и способ монтажа.',
     words: 1248,
     related: ['effective-sign', 'sign-before-production', 'light-ceiling-planning'],
-    links: [['Калькулятор и проверка сметы', './#price'], ['Услуги Raytop', './#services']],
+    links: [['Калькулятор и проверка сметы', './#price'], ['Услуги Raytop', 'services/']],
   },
   {
     slug: 'comfortable-lighting',
@@ -54,6 +54,6 @@ export const articles = [
     description: 'Проверяем макет на фотографии фасада, сверяем размеры и отмечаем места креплений. Короткий список для проверки проекта.',
     words: 1230,
     related: ['effective-sign', 'sign-estimate', 'comfortable-lighting'],
-    links: [['Проектирование и согласование', './#services'], ['Примеры готовых вывесок', 'portfolio/']],
+    links: [['Проектирование и согласование', 'services/'], ['Примеры готовых вывесок', 'portfolio/']],
   },
 ].map(article => ({ ...article, url: `articles/${article.slug}/` }));

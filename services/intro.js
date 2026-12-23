@@ -36,7 +36,7 @@ export function steps(service) {
       <span class="svc-steps__number" aria-hidden="true">${index + 1}</span>
       <div><h3>${escape(name)}</h3><p>${escape(description)}</p></div>
     </li>`).join('')}</ol>
-    <p class="svc-steps__note">Состав работ, стоимость и сроки фиксируем в договоре.</p>
+    <p class="svc-steps__note">${escape(service.note ?? 'Состав работ, стоимость и сроки фиксируем в договоре.')}</p>
   </section>`;
 }
 

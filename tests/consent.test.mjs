@@ -11,6 +11,7 @@ const pages = [
   ['products/luminous-ceilings/', ['product-request', 'catalog-callback']],
   ['products/signs/neon/', ['product-request', 'catalog-callback']],
   ['products/interior-signs/metal-plates/aluminium/', ['product-request', 'catalog-callback']],
+  ['services/', ['calculation', 'service-callback', 'estimate']],
   ['contacts/', ['contact-callback']],
   ['cooperation/', ['partnership', 'help-callback']],
   ['about/', ['contacts-callback', 'help-callback']],
@@ -116,7 +117,7 @@ test('Обязательное согласие во всех видах фор�
   }
 
   await send('Emulation.setScriptExecutionDisabled', { value: true });
-  for (const [path, count] of [['products/', 3], ['products/signs/neon/', 2], ['articles/', 1]]) {
+  for (const [path, count] of [['services/', 3], ['products/', 3], ['products/signs/neon/', 2], ['articles/', 1]]) {
     await navigate(path);
     assert.equal(await evaluate('document.querySelectorAll("form[data-demo-form]").length'), count);
     assert(await evaluate('[...document.querySelectorAll("form[data-demo-form]")].every(form => form.inert && form.querySelector("button[type=submit]").disabled)'));

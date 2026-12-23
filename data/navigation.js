@@ -3,7 +3,7 @@ import { services } from './services.js';
 const unavailable = '404.html';
 
 export const footerLinks = [
-  ['Продукция', 'products', productLinks.get(3).url], ['Услуги', 'services'], ['Портфолио проектов', 'portfolio'],
+  ['Продукция', 'products', productLinks.get(3).url], ['Услуги', 'services', 'services/'], ['Портфолио проектов', 'portfolio'],
   ['О производстве и цехе', 'about', 'about/#production'], ['Стать партнёром', 'partners', 'cooperation/#partner-form'],
   ['Экспертные статьи', 'articles', 'articles/'], ['Калькулятор стоимости', 'price'],
   ['Контакты', 'contacts', 'contacts/'],
@@ -29,7 +29,7 @@ export const headerLinks = [
   },
   { id: 'portfolio', label: 'Портфолио', href: 'portfolio/' },
   {
-    id: 'services', label: 'Услуги', overview: 'Все услуги', homeAnchor: true,
+    id: 'services', label: 'Услуги', overview: 'Все услуги', href: 'services/', homeAnchor: true,
     items: services.map(({ title, url }) => ({ label: title, href: url })),
   },
   { id: 'articles', label: 'Экспертные статьи', href: 'articles/' },

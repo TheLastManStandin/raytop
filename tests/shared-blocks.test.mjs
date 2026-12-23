@@ -138,7 +138,7 @@ test('Общие блоки на главной, внутренних стран
     await navigate('404.html');
     assertLightNavigation();
     assert.equal(await evaluate(query('.error-content h1') + '.textContent'), 'Страница не найдена');
-    assert.equal(await evaluate(query('.site-nav a[href="./#services"]') + '.href'), new URL('./#services', base).href);
+    assert.equal(await evaluate(query('#site-nav-services a[href="services/"]') + '.href'), new URL('services/', base).href);
   }
 
   // Serve the fixture from memory to this Chrome session. The source and built file stay untouched.

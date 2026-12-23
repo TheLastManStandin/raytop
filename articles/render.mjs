@@ -24,8 +24,7 @@ function metadata(article) {
     <span>${Math.ceil(article.words / 220)} мин чтения</span></div>`;
 }
 
-function renderCards(items, related = false) {
-  const heading = related ? 'h3' : 'h2';
+export function renderCards(items, { related = false, heading = related ? 'h3' : 'h2' } = {}) {
   return `<ul class="expert-cards${related ? ' expert-cards--related' : ''}">
     ${items.map(article => `<li>
       <a class="expert-card" href="${article.url}" aria-labelledby="title-${article.slug}">
@@ -96,7 +95,7 @@ async function renderArticle(article) {
     ${renderContact()}
     <section class="expert-related" aria-labelledby="expert-related-title">
       <h2 id="expert-related-title" class="display-title">Читайте также</h2>
-      ${renderCards(article.related.map(slug => bySlug.get(slug)), true)}
+      ${renderCards(article.related.map(slug => bySlug.get(slug)), { related: true })}
     </section>
   </div>`;
 }

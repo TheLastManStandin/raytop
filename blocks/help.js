@@ -1,9 +1,9 @@
 import { mountLeadDialog, renderLeadDialog } from './forms.js';
 import { escape, icon, link } from './shared.js';
 
-export function renderSiteHelp({ id = 'expert', wrap = false, estimateHref = './#price' } = {}) {
+export function renderSiteHelp({ id = 'expert', wrap = false, estimateHref = './#price', servicesHref = 'services/', industriesHref = './#industries' } = {}) {
   const links = [
-    ['Услуги', './#services'], ['Для бизнеса', './#industries'],
+    ['Услуги', servicesHref], ['Для бизнеса', industriesHref],
     ['Портфолио', 'portfolio/'], ['Контакты', 'contacts/'],
   ];
   return `<div class="expert-contact__bottom${wrap ? ' wrap' : ''}">

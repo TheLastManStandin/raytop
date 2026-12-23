@@ -77,7 +77,7 @@ test('Общий блок помощи в портфолио, обратный �
     })()`);
     assert.deepEqual(result, {
       cards: projects.length, last: true,
-      links: [['Услуги', './#services'], ['Для бизнеса', './#industries'], ['Портфолио', 'portfolio/'], ['Контакты', 'contacts/']]
+      links: [['Услуги', 'services/'], ['Для бизнеса', './#industries'], ['Портфолио', 'portfolio/'], ['Контакты', 'contacts/']]
         .map(([label, path]) => [label, new URL(path, base).href]),
       estimate: new URL('./#price', base).href, callback: 'Заказать звонок',
       columns: width === 390 ? 1 : 2, overflow: 0,

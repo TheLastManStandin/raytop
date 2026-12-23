@@ -5,6 +5,7 @@ import { renderArticlesPage } from './articles/render.mjs';
 import { renderContactsPage } from './contacts/render.mjs';
 import { renderConsentPage } from './consent/render.mjs';
 import { products } from './products/catalog.js';
+import { overview } from './services/overview.js';
 import { servicePages, renderServicePage, serviceFiles, withServiceLinks } from './services/render.mjs';
 import { renderProductPage } from './products/render.mjs';
 import { escape } from './blocks/shared.js';
@@ -68,6 +69,7 @@ await writeFile(join(consentOutput, 'index.html'), renderConsentPage(`${basePath
 
 const servicesOutput = join(output, 'services');
 await mkdir(servicesOutput);
+await writeFile(join(servicesOutput, 'index.html'), renderServicePage(overview, `${basePath}/`));
 for (const name of serviceFiles) {
   await cp(join(root, 'services', name), join(servicesOutput, name));
 }

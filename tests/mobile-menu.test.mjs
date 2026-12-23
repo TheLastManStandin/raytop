@@ -12,7 +12,7 @@ const nav = query('#site-nav');
 const dropdown = query('[data-dropdown]');
 const servicesButton = '.site-nav__list > li > button[aria-controls="site-nav-services"]';
 const servicesPanel = query('#site-nav-services');
-const allServicesLink = '#site-nav-services a[href="./#services"]';
+const allServicesLink = '#site-nav-services a[href="services/"]';
 const productionLink = '#site-nav-services a[href="services/production/"]';
 
 test('Общая мобильная шапка, панель и управление', { timeout: 90000 }, async t => {
@@ -59,7 +59,7 @@ test('Общая мобильная шапка, панель и управлен
     await until(`${button}.getAttribute('aria-expanded') === 'true' && !${servicesPanel}.inert && getComputedStyle(${servicesPanel}).visibility === 'visible'`);
     const links = await evaluate(`[...${servicesPanel}.querySelectorAll('a')].map(link => [link.textContent.trim().replaceAll(String.fromCharCode(173), ''), link.getAttribute('href')])`);
     assert.equal(links.length, 9);
-    assert.deepEqual(links, [['Все услуги', './#services'], ...services.map(service => [service.title.replaceAll(String.fromCharCode(173), ''), service.url])]);
+    assert.deepEqual(links, [['Все услуги', 'services/'], ...services.map(service => [service.title.replaceAll(String.fromCharCode(173), ''), service.url])]);
   }
   async function press(key, code, number, modifiers=0) {
     await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:number,modifiers});
@@ -171,11 +171,12 @@ test('Общая мобильная шапка, панель и управлен
   await click('.menu-toggle'); await settleOpen();
   await openServices();
   await click(allServicesLink);
-  await until(`location.href === ${JSON.stringify(new URL('./#services',base).href)} && document.querySelector('#services')`);
-  await until(`${query('#header')}.hasAttribute('data-compact')`);
+  await until(`location.href === ${JSON.stringify(new URL('services/',base).href)} && document.readyState === 'complete' && ${query('#header')}.hasAttribute('data-menu-ready')`);
   assert(await evaluate(`!document.documentElement.hasAttribute('data-mobile-menu-open') && !(${opened})`));
 
   await click('.menu-toggle'); await settleOpen();
+  await openServices();
+  assert.equal(await evaluate(`${query(allServicesLink)}.getAttribute('aria-current')`), 'page');
   await media(891,800,false);
   await until(`!${nav}.inert && getComputedStyle(${menu}).display==='none' && !document.documentElement.hasAttribute('data-mobile-menu-open')`);
   await media(1440,900,false);

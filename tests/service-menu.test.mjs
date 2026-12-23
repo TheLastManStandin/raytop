@@ -40,6 +40,7 @@ test('Ссылка на главной и меню услуг на внутре�
     await send('Emulation.setDeviceMetricsOverride', { width, height: 844, mobile, deviceScaleFactor: 1 });
     if (width === 1440 || mobile) {
       await visit('');
+      assert.equal(await evaluate(query('.footer a[href="services/"]') + '.textContent.trim()'), 'Услуги');
       if (mobile) await click('.menu-toggle');
       assert(!await evaluate(query(button)));
       await click('.site-nav__item > a[href="./#services"]');
@@ -48,6 +49,8 @@ test('Ссылка на главной и меню услуг на внутре�
     }
 
     await visit('services/production/');
+    assert.equal(await evaluate(query('.footer a[href="services/"]') + '.textContent.trim()'), 'Услуги');
+    assert.equal(await evaluate(query('.expert-section-links a[href="services/"]') + '.textContent.trim()'), 'Услуги');
     if (mobile) await click('.menu-toggle');
     await click('[aria-controls="site-nav-products"]');
     await evaluate(query(button) + '.focus()');
@@ -64,7 +67,7 @@ test('Ссылка на главной и меню услуг на внутре�
       await writeFile(new URL('menu-' + width + '.png', work), Buffer.from(data, 'base64'));
     }
     await key('Tab', 9);
-    assert.equal(await evaluate('document.activeElement.href'), new URL('./#services', base).href);
+    assert.equal(await evaluate('document.activeElement.href'), new URL('services/', base).href);
     await key('Escape', 27);
     assert(await evaluate(`${query(panel)}.inert && document.activeElement === ${query(button)}`));
     if (width === 1440) {
