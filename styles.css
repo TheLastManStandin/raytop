@@ -333,7 +333,7 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 .partner-card { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 285px; border-radius: var(--radius); padding: 16px; background: white; }
 .partner-card > div { margin-top: auto; }
 .partner-card h3 { font-weight: 650; margin-bottom: 12px; }
-.partner-card p { line-height: 1.22; }
+.partner-card p { overflow-wrap: anywhere; hyphens: auto; line-height: 1.22; }
 .partner-card img { width: 100%; height: auto; aspect-ratio: 1.5; border-radius: 12px; object-fit: cover; }
 .partner-card--dark { background: var(--ink); color: white; }
 .partner-card--gradient { background: radial-gradient(ellipse at 92% 84%, #fceb16 10%, #fff5a0 33%, white 75%); }
@@ -556,7 +556,7 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
   .review-card { flex-basis: 63%; }
   .partner-heading { grid-template-columns: 1fr; }
   .partner-card { min-height: 205px; padding: 13px; }
-  .partner-card h3 { font-size: 19px; hyphens: auto; overflow-wrap: anywhere; }
+  .partner-card h3 { font-size: clamp(16px, 5vw, 19px); text-wrap: balance; hyphens: auto; overflow-wrap: anywhere; }
   .partner-card p { font-size: 14px; }
   .partner-cta { margin-left: 0; }
   .block--team .block-heading h2 { font-size: clamp(19px, 5.6vw, 24px); }

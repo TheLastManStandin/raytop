@@ -54,6 +54,15 @@ test('Главная — фотографии, примеры проектов �
     await capture('#seo-text', width);
     await checkImage('#about .about-media', 'home-about.webp', '50% 0%');
     await capture('.about-media', width);
+    await checkImage('#partners .partner-card:last-child img', 'home-partners.webp', '50% 50%');
+    assert(await evaluate(`(() => {
+      const card = document.querySelector('#partners .partner-card:last-child');
+      const heading = card.querySelector('h3');
+      return heading.textContent === 'Работаем через вас' &&
+        card.querySelector('img').getBoundingClientRect().bottom < heading.getBoundingClientRect().top &&
+        card.scrollWidth <= card.clientWidth && card.scrollHeight <= card.clientHeight;
+    })()`), url);
+    await capture('.partners-grid', width);
   }
   for (const [, , link] of homeTopic.sections) {
     const response = await fetch(new URL(link.href, base));

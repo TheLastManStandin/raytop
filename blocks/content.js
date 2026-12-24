@@ -320,7 +320,7 @@ function renderPartners({ data }) {
     </header>
     <div class="partners-grid">${data.cards.map(card => `
       <article class="partner-card partner-card--${e(card.variant || 'plain')}">
-        ${card.image ? picture(card.image) : ''}
+        ${card.image ? picture(card.image, card.alt) : ''}
         ${card.tag ? `<span class="chip">${e(card.tag)}</span>` : ''}
         <div><h3>${e(card.title)}</h3><p>${e(card.text)}</p></div>
       </article>`).join('')}
