@@ -41,9 +41,14 @@
 .contacts-map-card .button { margin-top: auto; min-width: clamp(0px, 19.4vw, 279px); justify-content: space-between; }
 
 .contacts-requisites, .contacts-callback { display: flex; flex-direction: column; min-height: clamp(310px, 31.4vw, 452px); }
+.contacts-callback { align-self: start; }
+@media (min-width: 761px) and (min-height: 700px) {
+  .contacts-callback { position: sticky; top: calc(var(--header-space) + 10px); }
+}
 .contacts-requisites h2, .contacts-callback h2 { font-size: clamp(25px, 2.5vw, 36px); letter-spacing: -.048em; text-transform: uppercase; margin-bottom: clamp(24px, 2.65vw, 38px); }
 .contacts-requisites dl { padding: 0; margin: 0; }
-.contacts-requisites dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); border-top: 1px solid #d3d3d3; align-items: start; gap: 12px; padding-block: clamp(11px, 1.25vw, 18px); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.35; }
+.contacts-requisites dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); border-top: 1px solid #d3d3d3; align-items: start; gap: 12px; padding-block: 11px; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.35; }
+.contacts-requisites dt { overflow-wrap: anywhere; }
 .contacts-requisites dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .contacts-callback .rt-demo-form { gap: clamp(14px, 1.35vw, 19px); align-content: start; }
 .contacts-callback .rt-demo-form__radio, .contacts-callback .rt-demo-form__consent,
@@ -79,3 +84,9 @@
 .contacts-fallback a:hover { text-decoration: underline; }
 .contacts-fallback__callback { margin-top: 25px; }
 .contacts-fallback__callback h2 { margin-bottom: 12px; }
+
+@media (max-width: 470px), (min-width: 761px) and (max-width: 1120px) {
+  .contacts-requisites dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .contacts-requisites dt { color: var(--muted); font-size: 14px; }
+  .contacts-requisites dd { text-align: left; }
+}

@@ -37,7 +37,7 @@ test('Контакты, реквизиты, обратный звонок и о�
   }
 
   async function media(width) {
-    const mobile = width === 390;
+    const mobile = width <= 390;
     await send('Emulation.setDeviceMetricsOverride', { width, height: mobile ? 844 : 900, mobile, deviceScaleFactor: 1 });
     await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -47,7 +47,7 @@ test('Контакты, реквизиты, обратный звонок и о�
     if (!process.env.RAYTOP_CONTACTS_SCREENSHOTS) return;
     if (suffix === 'full') {
       const height = await evaluate("Math.ceil(document.querySelector('footer').getBoundingClientRect().bottom + scrollY)");
-      await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: width === 390, deviceScaleFactor: 1 });
+      await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: width <= 390, deviceScaleFactor: 1 });
       await evaluate("document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))");
     }
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
@@ -88,8 +88,26 @@ test('Контакты, реквизиты, обратный звонок и о�
     assert(await evaluate(query('#site-status') + '.textContent === ' + query(selector) + '.dataset.demoSuccess'));
   }
 
-  for (const width of [1440, 390]) {
-    const mobile = width === 390;
+  // Independent reference from https://ray-top.ru/contacts/ (24 December 2026).
+  assert.deepEqual(Object.fromEntries(contactRequisiteRows), {
+    'Юридическое лицо': 'ООО «ДКВ Групп»',
+    'Юридический адрес': '107014, Москва, ул. Матросская Тишина, д. 1А, стр. 2, оф. 23',
+    ИНН: '7701986560', ОГРН: '1137746062684',
+    'КПП': '771801001',
+    'Банк': 'АО «Тинькофф Банк»',
+    'БИК': '044525974',
+    'Расчётный счёт': '40702810910000674470',
+    'Корреспондентский счёт': '30101810145250000974',
+    'ОКПО': '17104815',
+    'ОКАТО': '45263591000',
+    'ОКТМО': '45315000',
+    'ОКОГУ': '4210014',
+    'ОКФС': '16',
+    'ОКОПФ': '12300',
+  });
+  assert.equal(contactRequisiteRows.length, 15);
+  for (const width of [1440, 390, 320]) {
+    const mobile = width <= 390;
     await media(width);
     await navigate('contacts/', 'document.querySelector("#callback form")');
     assert.equal(await evaluate(query('h1') + '.textContent'), 'Контакты');
@@ -106,6 +124,13 @@ test('Контакты, реквизиты, обратный звонок и о�
     assert.equal(await evaluate(query('.contacts-address__location') + '.textContent'), contact.address);
     assert.deepEqual(await evaluate('[...document.querySelectorAll(".contacts-requisites dl > div")].map(row => [row.querySelector("dt").textContent, row.querySelector("dd").textContent])'), contactRequisiteRows);
     assert(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'));
+    assert(await evaluate(`[...document.querySelectorAll('.contacts-requisites dl > div')].every(row => {
+      const value = row.querySelector('dd');
+      const label = row.querySelector('dt');
+      return value.offsetWidth > 0 && value.scrollWidth <= value.clientWidth &&
+        label.scrollWidth <= label.clientWidth &&
+        (value.textContent.length !== 20 || value.offsetHeight <= parseFloat(getComputedStyle(value).lineHeight) + 1);
+    })`));
     const photo = await evaluate(`(() => {const img=document.querySelector('.contacts-address__photo');return { height: img.offsetHeight, position: getComputedStyle(img).objectPosition};})()`);
     assert.equal(photo.height, mobile ? 181 : 276);
     assert.equal(photo.position, mobile ? '50% 0%' : '50% 13%');

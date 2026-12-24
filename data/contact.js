@@ -17,15 +17,37 @@ export const contact = {
 export const contactRequisites = {
   legalName: 'ООО «ДКВ Групп»',
   taxId: '7701986560',
+  kpp: '771801001',
   registrationId: '1137746062684',
   legalAddress: '107014, Москва, ул. Матросская Тишина, д. 1А, стр. 2, оф. 23',
+  bank: 'АО «Тинькофф Банк»',
+  bankId: '044525974',
+  settlementAccount: '40702810910000674470',
+  correspondentAccount: '30101810145250000974',
+  okpo: '17104815',
+  okato: '45263591000',
+  oktmo: '45315000',
+  okogu: '4210014',
+  okfs: '16',
+  okopf: '12300',
 };
 
 export const contactRequisiteRows = [
   ['Юридическое лицо', contactRequisites.legalName],
   ['ИНН', contactRequisites.taxId],
+  ['КПП', contactRequisites.kpp],
   ['ОГРН', contactRequisites.registrationId],
   ['Юридический адрес', contactRequisites.legalAddress],
+  ['Банк', contactRequisites.bank],
+  ['БИК', contactRequisites.bankId],
+  ['Расчётный счёт', contactRequisites.settlementAccount],
+  ['Корреспондентский счёт', contactRequisites.correspondentAccount],
+  ['ОКПО', contactRequisites.okpo],
+  ['ОКАТО', contactRequisites.okato],
+  ['ОКТМО', contactRequisites.oktmo],
+  ['ОКОГУ', contactRequisites.okogu],
+  ['ОКФС', contactRequisites.okfs],
+  ['ОКОПФ', contactRequisites.okopf],
 ];
 
 export const contacts = {
