@@ -163,13 +163,12 @@ test('Выбор конструкции, галерея и заявка на п�
   }
   async function open(id, selector) {
     const url = id === 'home' ? base.href : new URL(byId.get(id).url, base).href;
+    const loaded = new Promise(resolve => on('Page.loadEventFired', resolve));
     if (selector) await click(selector);
     else await send('Page.navigate', { url });
-    for (let retry = 0; retry < 150; retry++) {
-      if (await evaluate(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)) return;
-      await sleep(40);
-    }
-    assert.fail('Не удалось открыть ' + url);
+    await loaded;
+    assert.equal(await evaluate('location.href'), url);
+    assert.equal(await evaluate('document.readyState'), 'complete');
   }
 
   for (const width of [1440, 390]) {

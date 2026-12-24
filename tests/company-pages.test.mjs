@@ -137,10 +137,16 @@ test('Страницы компании, партнёрства и общая н
 
     for (const path of ['', 'portfolio/', 'portfolio/ordynka-theatre/', 'articles/', 'articles/effective-sign/', '404.html', 'about/', 'cooperation/', 'contacts/', 'products/', 'products/signs/']) {
       await navigate(path);
-      if (mobile) await click('.menu-toggle');
+      if (mobile) {
+        await click('.menu-toggle');
+        await until(`document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true'
+          && !document.querySelector('.site-nav').inert
+          && Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.site-nav')).transform).m41) < 0.1`);
+      }
       assert.deepEqual(await evaluate('[...document.querySelectorAll(".site-nav__list > li > :is(a,button)")].map(item => item.textContent.trim())'),
         ['Продукция', 'Портфолио', 'Услуги', 'Экспертные статьи', 'Сотрудничество', 'О компании', 'Контакты']);
-      assert.equal(await evaluate('document.querySelectorAll(".site-nav [data-dropdown]").length'), path ? 2 : 1);
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".site-nav [data-dropdown]"), item => item.textContent.trim())'),
+        ['Продукция', 'Услуги'], path || '/');
       for (const slug of ['about', 'cooperation', 'contacts']) {
         assert.equal(await evaluate(query('.site-nav a[href="' + slug + '/"]') + '.href'), new URL(slug + '/', base).href);
       }
