@@ -7,7 +7,7 @@ import { startChrome, startSite } from './browser.mjs';
 
 const work = new URL('../.work/home-content/', import.meta.url);
 
-test('Главная — примеры проектов и переходы с JavaScript и без него', { timeout: 60000 }, async t => {
+test('Главная — фотографии, примеры проектов и ссылки с JavaScript и без него', { timeout: 60000 }, async t => {
   const base = await startSite(t);
   const { send, evaluate } = await startChrome(t, work);
   await send('Network.enable');
@@ -19,6 +19,19 @@ test('Главная — примеры проектов и переходы с 
     await sleep(120);
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     await writeFile(new URL(`${selector.slice(1)}-${width}.png`, work), Buffer.from(data, 'base64'));
+  }
+
+  async function checkImage(selector, file, position) {
+    const info = await evaluate(`(async () => {
+      const img = document.querySelector('${selector}');
+      img.loading = 'eager';
+      await img.decode();
+      return { src: img.currentSrc, alt: img.alt, position: getComputedStyle(img).objectPosition,
+        visible: img.clientWidth > 0 && img.clientHeight > 0 };
+    })()`);
+    assert.equal(info.src, new URL('assets/' + file, base).href);
+    assert.equal(info.position, position);
+    assert(info.visible && info.alt, selector);
   }
 
   for (const [width, noJS] of [[1440, false], [390, false], [320, false], [390, true]]) {
@@ -39,6 +52,8 @@ test('Главная — примеры проектов и переходы с 
     if (noJS) continue;
     assert(await evaluate('!!document.querySelector("#articles + #seo-text + #faq")'));
     await capture('#seo-text', width);
+    await checkImage('#about .about-media', 'home-about.webp', '50% 0%');
+    await capture('.about-media', width);
   }
   for (const [, , link] of homeTopic.sections) {
     const response = await fetch(new URL(link.href, base));

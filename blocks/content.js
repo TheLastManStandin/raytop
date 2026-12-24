@@ -238,7 +238,7 @@ function renderAbout({ data }) {
       <p class="eyebrow">${e(data.label)}</p>
       <div><h2 class="display-title">${e(data.title)}</h2><p>${e(data.introduction)} <span class="muted">${e(data.description)}</span></p></div>
     </div>
-    ${picture(data.media, 'Производство световых конструкций Raytop', 'about-media')}
+    ${picture(data.media.file, data.media.alt, 'about-media', false, data.media.position)}
     <div class="about-split about-stats">
       <div></div>
       <div>
