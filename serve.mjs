@@ -1,3 +1,4 @@
+import { withHomeSections } from './home.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
@@ -5,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { articleSlug, renderArticlesPage } from './articles/render.mjs';
 import { contactsPagePath, renderContactsPage } from './contacts/render.mjs';
 import { consentPagePath, renderConsentPage } from './consent/render.mjs';
-import { findService, renderServicePage, serviceFiles, withServiceLinks } from './services/render.mjs';
+import { findService, renderServicePage, serviceFiles } from './services/render.mjs';
 import { findProduct, renderProductPage } from './products/render.mjs';
 import { projectUrl } from './data/portfolio.js';
 import { projects } from './portfolio/projects.js';
@@ -95,7 +96,7 @@ const server = http.createServer(async (request, response) => {
   if (file?.startsWith(resolve(root) + sep)) {
     try {
       content = await readFile(file);
-      if (relative === 'index.html') content = Buffer.from(withServiceLinks(content.toString()));
+      if (relative === 'index.html') content = Buffer.from(withHomeSections(content.toString()));
     } catch (error) {
       if (!['ENOENT', 'EISDIR', 'ENOTDIR'].includes(error.code)) {
         response.writeHead(500).end();

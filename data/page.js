@@ -1,3 +1,4 @@
+import { homeTopic } from './home-topic.js';
 import { industries } from './industries.js';
 import { productLinks } from './product-links.js';
 import { productCovers } from './product-covers.js';
@@ -132,7 +133,7 @@ const content = {
     title: 'Экспертные статьи',
     items: articles,
   },
-  'seo-text': { text: 'seo текст' },
+  'seo-text': homeTopic,
   faq,
   contacts,
 };

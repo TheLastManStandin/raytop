@@ -10,7 +10,6 @@ import { renderSiteHelp } from '../blocks/help.js';
 import { renderAccordion, renderPrice } from '../blocks/interactive.js';
 import { escape, icon, picture } from '../blocks/shared.js';
 import { projectSummaries, projectUrl } from '../data/portfolio.js';
-import { homeSectionIds } from '../data/home-layout.js';
 import { reviews } from '../data/reviews.js';
 import { services } from '../data/services.js';
 import { details } from './details.js';
@@ -23,14 +22,6 @@ export const servicePages = services.map(item => ({
   ...item, ...details[item.slug], ...visuals[item.slug],
   title: item.title.replaceAll('\u00ad', ''), meta: metadata[item.slug],
 }));
-
-// Keep the service links navigable from the home page even without JavaScript.
-export function withServiceLinks(html) {
-  const section = homeSectionIds.has('services') ? `<section class="block block--services" id="services">
-    ${contentBlocks.services.render({ data: { title: 'Услуги', items: services } })}
-  </section>` : '';
-  return html.replace('<!-- service-links -->', section);
-}
 
 export function findService(pathname) {
   if (/^\/services(?:\/(?:index\.html)?)?$/.test(pathname)) return overview;

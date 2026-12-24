@@ -1,6 +1,7 @@
 import {
   arrows, asset, escape, icon, link, mountDialog, mountRail, picture, placeholderLink,
 } from './shared.js';
+import { renderTopic } from './topic.js';
 import { renderContacts } from './contacts.js';
 import { mountLeadDialog } from './forms.js';
 import { mountIndustries, renderIndustries } from './industries.js';
@@ -341,7 +342,7 @@ function renderArticles({ data }) {
 }
 
 function renderSeoText({ data }) {
-  return `<p class="wrap">${e(data.text)}</p>`;
+  return renderTopic(data, { wrap: true, embedded: true });
 }
 
 export const contentBlocks = {

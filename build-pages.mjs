@@ -1,3 +1,4 @@
+import { withHomeSections } from './home.mjs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +7,7 @@ import { renderContactsPage } from './contacts/render.mjs';
 import { renderConsentPage } from './consent/render.mjs';
 import { products } from './products/catalog.js';
 import { overview } from './services/overview.js';
-import { servicePages, renderServicePage, serviceFiles, withServiceLinks } from './services/render.mjs';
+import { servicePages, renderServicePage, serviceFiles } from './services/render.mjs';
 import { renderProductPage } from './products/render.mjs';
 import { escape } from './blocks/shared.js';
 import { articles } from './data/articles.js';
@@ -35,7 +36,7 @@ for (const name of ['index.html', '404.html', 'portfolio/index.html', 'about/ind
     throw new Error(`The site root is missing from ${name}`);
   }
   const builtHtml = html.replace('<base href="/">', `<base href="${basePath}/">`);
-  await writeFile(join(output, name), name === 'index.html' ? withServiceLinks(builtHtml) : builtHtml);
+  await writeFile(join(output, name), name === 'index.html' ? withHomeSections(builtHtml) : builtHtml);
   if (name === 'portfolio/index.html') {
     for (const project of projects) {
       const directory = join(output, projectUrl(project.id));
