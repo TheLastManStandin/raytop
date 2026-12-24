@@ -207,9 +207,10 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 @media (max-width: 650px), (pointer: coarse) {
   .block--services { padding-top: var(--section); }
   .services-heading { font-size: 30px; }
-  .service-row { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 0; padding: 15px 16px 16px; }
-  .service-title { grid-column: 1; grid-row: 1; font-size: clamp(15px, 4.36vw, 17px); text-wrap: pretty; }
-  .service-text { grid-column: 1; grid-row: 2; padding: 0; margin-top: 9px; font-size: 14px; line-height: 1.29; }
+  .service-row { grid-template-columns: minmax(0, 1fr) 22px; min-height: 0; padding: 15px 16px 16px; }
+  .service-arrow { position: static; transform: none; grid-column: 2; grid-row: 1; align-self: start; height: 22px; }
+  .service-title { grid-column: 1; grid-row: 1; font-size: clamp(15px, 4.36vw, 17px); text-wrap: balance; }
+  .service-text { grid-column: 1 / -1; grid-row: 2; padding: 0; margin-top: 9px; font-size: 14px; line-height: 1.29; }
 }
 @media (prefers-reduced-motion: reduce) {
   .service-row, .service-frame { transition: none; }

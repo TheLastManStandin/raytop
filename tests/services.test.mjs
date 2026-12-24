@@ -22,7 +22,25 @@ function geometry(index) {
     overflowing: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     textInsidePanel: [title, description].every(box => box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1),
   };
-  if (!frame) return { ...layout, mobileOrder: title.bottom <= description.top && title.left === description.left };
+  if (!frame) {
+    const arrow = target.querySelector('.service-arrow');
+    if (!arrow) return { ...layout, arrowVisible: false };
+    const rect = arrow.getBoundingClientRect();
+    const style = getComputedStyle(arrow);
+    const clear = [...target.querySelectorAll('.service-title, .service-text')].every(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return [...range.getClientRects()].every(line =>
+        line.left >= bounds.left - 1 && line.right <= bounds.right + 1 &&
+        (line.right <= rect.left || rect.right <= line.left || line.bottom <= rect.top || rect.bottom <= line.top));
+    });
+    return {
+      ...layout, mobileOrder: title.bottom <= description.top && title.left === description.left,
+      arrowVisible: rect.width > 0 && rect.height > 0 && style.visibility === 'visible' && Number(style.opacity) > 0,
+      arrowInside: rect.left >= bounds.left && rect.right <= bounds.right && rect.top >= bounds.top && rect.bottom <= bounds.bottom,
+      clear,
+    };
+  }
   const picture = target.querySelector('.service-picture');
   const photo = picture.getBoundingClientRect();
   const pictureStyle = getComputedStyle(picture);
@@ -43,7 +61,7 @@ function geometry(index) {
   };
 }
 
-test('Услуги показывают фото на компьютере и только текст на телефоне', { timeout: 90000 }, async t => {
+test('Услуги показывают фото на компьютере и стрелки ссылок без фото на телефоне', { timeout: 90000 }, async t => {
   const base = await startSite(t);
   const { send, evaluate } = await startChrome(t, work);
   await send('Network.enable');
@@ -88,8 +106,15 @@ test('Услуги показывают фото на компьютере и т
   }
   async function tap(index) {
     await evaluate(`${row(index)}.scrollIntoView({block:'center',behavior:'instant'})`);
-    const point = await evaluate(`(() => {const r=${row(index)}.getBoundingClientRect();return {x:Math.round(r.left+30),y:Math.round(r.top+20)}})()`);
-    await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[point] });
+    const point = await evaluate(`(() => {
+      const link = ${row(index)};
+      const r = link.querySelector('.service-arrow').getBoundingClientRect();
+      const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+      return { x, y, hit: document.elementFromPoint(x, y)?.closest('a') === link };
+    })()`);
+    assert(point.hit, 'Центр стрелки должен вести на страницу услуги');
+    const { x, y } = point;
+    await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x, y}] });
     await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
   }
   async function screenshot(label) {
@@ -173,10 +198,13 @@ test('Услуги показывают фото на компьютере и т
       await until('!document.querySelector("#services .service-row.is-active")');
     } else {
       const status = await evaluate('document.querySelector("#site-status").textContent');
-      assert(await evaluate(`!document.querySelector('#services :is(button, img, svg, [tabindex], [aria-expanded], .service-chevron, [data-service-frame])')`));
-      assert(collapsed.every(box => box.mobileOrder));
+      assert(await evaluate(`!document.querySelector('#services :is(button, img, svg:not(.service-arrow), [tabindex], [aria-expanded], .service-chevron, .service-frame, [data-service-frame])')`));
+      assert.equal(await evaluate('document.querySelectorAll("#services .service-row .service-arrow").length'), 8);
+      assert(collapsed.every(box => box.mobileOrder && box.arrowVisible), `${width}px, порядок текста и стрелки всех услуг`);
       for (const i of services.keys()) {
         await evaluate(`${row(i)}.scrollIntoView({block:'center',behavior:'instant'})`);
+        const box = collapsed[i];
+        assert(box.arrowVisible && box.arrowInside && box.clear, `${width}px, услуга ${i+1}: ${JSON.stringify(box)}`);
         assert.equal(await evaluate(`${row(i)}.querySelector('.service-title').textContent`), services[i].title);
         assert.equal(await evaluate(`${row(i)}.querySelector('.service-text').textContent`), services[i].text);
         assert.deepEqual(await active(), []);
@@ -189,6 +217,7 @@ test('Услуги показывают фото на компьютере и т
     await motion('reduce');
     if (mobile) {
       await tap(3);
+      await until(`location.href === ${JSON.stringify(new URL(services[3].url, base).href)}`);
       await until(`document.querySelector('.svc-main h1')?.textContent === ${JSON.stringify(services[3].title)}`);
       await navigate();
     } else {

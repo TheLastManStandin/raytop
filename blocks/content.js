@@ -121,9 +121,8 @@ function serviceRows(items, preview = false) {
     const text = `<span class="service-title">${e(item.title)}</span>
       <span class="service-text">${e(item.text)}</span>`;
     const photo = preview ? `
-      <span class="service-frame" data-service-frame aria-hidden="true"><span class="service-frame__clip">${picture(item.image, '', 'service-picture', false, item.position)}</span></span>
-      ${icon('diagonal', 'service-arrow')}` : '';
-    return `<a class="service-row" data-service="${index}" href="${e(item.url)}">${text}${photo}</a>`;
+      <span class="service-frame" data-service-frame aria-hidden="true"><span class="service-frame__clip">${picture(item.image, '', 'service-picture', false, item.position)}</span></span>` : '';
+    return `<a class="service-row" data-service="${index}" href="${e(item.url)}">${text}${photo}${icon('diagonal', 'service-arrow')}</a>`;
   }).join('');
 }
 
@@ -197,7 +196,7 @@ function mountServices(root, { data }) {
     preload.disconnect();
   }, { rootMargin: '800px 0px' });
 
-  // The text-only list is also the fallback before JavaScript runs.
+  // The list without photos is also the fallback before JavaScript runs.
   function syncLayout() {
     preload.disconnect();
     hovered = focused = null;
