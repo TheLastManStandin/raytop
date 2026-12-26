@@ -363,7 +363,13 @@
   border-color: #9c211a;
 }
 
+.rt-price__audit .rt-demo-form__hint {
+  color: #565656;
+  line-height: 1.35;
+}
+
 .rt-demo-form__error {
+  overflow-wrap: anywhere;
   color: #851910;
   font-size: 0.85rem;
 }

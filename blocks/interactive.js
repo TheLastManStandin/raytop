@@ -1,3 +1,4 @@
+import { auditAttachment } from '../data/audit-file.js';
 import { constructions, getProfile, quote } from '../data/pricing.js';
 import { choice, contactFields, demoForm, mountDemoForm, telegramNicknameField } from './forms.js';
 import { escape, icon, picture } from './shared.js';
@@ -32,9 +33,9 @@ const priceDefaults = {
   },
   audit: {
     title: 'Уже получили расчёт от другой компании? Проверьте смету на скрытые переплаты',
-    description: 'Прикрепите PDF или фото коммерческого предложения от другого подрядчика и мы бесплатно разберём спецификацию, проверим соответствие материалов и сделаем встречный расчёт напрямую от нашего производства.',
+    description: 'Прикрепите смету или макет от другого подрядчика. Мы бесплатно разберём спецификацию, проверим соответствие материалов и сделаем встречный расчёт напрямую от нашего производства.',
     button: 'Отправить смету на аудит',
-    success: 'Форма аудита принята в демонстрационном режиме. Данные и файл не отправлены.',
+    success: 'Форма аудита принята в демонстрационном режиме. Данные и файлы не отправлены.',
   },
 };
 
@@ -121,7 +122,6 @@ export function renderPrice(block) {
     options: data.channels,
   };
   const fields = [...contactFields(), channel, telegramNicknameField];
-  const attachment = { name: 'attachment', label: 'Прикрепите смету', type: 'file', accept: '.pdf,image/*' };
 
   return `<div class="rt-price">
     <div class="wrap">
@@ -163,7 +163,7 @@ export function renderPrice(block) {
           <h3>${escape(audit.title)}</h3>
           <p>${escape(audit.description)}</p>
         </div>
-        ${demoForm({ ...audit, kind: 'audit', fields: [...fields, attachment] })}
+        ${demoForm({ ...audit, kind: 'audit', fields: [...fields, auditAttachment] })}
       </div>`}
     </div>
   </div>`;

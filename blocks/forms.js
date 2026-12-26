@@ -1,3 +1,4 @@
+import { auditAttachment, auditFileError } from '../data/audit-file.js';
 import { escape, icon, inform, mountDialog } from './shared.js';
 
 export const contactFields = (namePlaceholder = 'Иван Иванов') => [
@@ -51,7 +52,7 @@ function renderField(field, autofocus = false) {
     </select>`;
   } else if (type === 'file') {
     input = `<span class="rt-demo-form__control rt-demo-form__file">
-      <input class="ym-disable-keys" type="file" ${inputAttributes}${field.accept ? ` accept="${escape(field.accept)}"` : ''}>
+      <input class="ym-disable-keys" type="file" ${inputAttributes}${field.multiple ? ' multiple' : ''}${field.accept ? ` accept="${escape(field.accept)}"` : ''}>
       <span data-demo-filename aria-hidden="true">${escape(placeholder ?? 'Выбрать файл')}</span>
     </span>`;
   } else if (type === 'textarea') {
@@ -79,6 +80,10 @@ export function demoForm({ kind, fields, button, success, autofocus = false, arr
 }
 
 function fieldError(input) {
+  if (input.type === 'file' && input.name === auditAttachment.name) {
+    const message = auditFileError(input.files);
+    if (message) return message;
+  }
   if (input.validity.valueMissing || (input.name === 'name' && input.required && !input.value.trim())) {
     if (input.name === 'name') return 'Введите имя.';
     if (input.type === 'tel') return 'Введите телефон.';
@@ -115,15 +120,21 @@ export function mountDemoForm(form, id, onSuccess) {
     const field = input.closest('.rt-demo-form__field');
     const error = field.querySelector('[data-demo-error]');
     error.id = `${id}-error-${index + 1}`;
+    const hint = field.querySelector('.rt-demo-form__hint');
+    if (hint) {
+      hint.id = `${id}-hint-${index + 1}`;
+      input.setAttribute('aria-describedby', hint.id);
+    }
     const setError = message => {
       error.hidden = !message;
       error.textContent = message;
       if (message) {
         input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', error.id);
+        input.setAttribute('aria-describedby', hint ? hint.id + ' ' + error.id : error.id);
       } else {
         input.removeAttribute('aria-invalid');
-        input.removeAttribute('aria-describedby');
+        if (hint) input.setAttribute('aria-describedby', hint.id);
+        else input.removeAttribute('aria-describedby');
       }
     };
     input.addEventListener('input', () => {
@@ -133,11 +144,20 @@ export function mountDemoForm(form, id, onSuccess) {
     const filename = field.querySelector('[data-demo-filename]');
     const emptyFilename = filename?.textContent;
     if (filename) {
+      error.setAttribute('role', 'alert');
+      form.addEventListener('reset', () => {
+        filename.textContent = emptyFilename;
+        setError('');
+      });
       input.addEventListener('change', () => {
-        filename.textContent = input.files[0]?.name ?? emptyFilename;
+        const { files } = input;
+        filename.textContent = files.length > 1
+          ? `Выбрано файлов: ${files.length}`
+          : files[0]?.name ?? emptyFilename;
+        setError(fieldError(input));
       });
     }
-    return { input, setError, filename, emptyFilename };
+    return { input, setError };
   });
 
   form.addEventListener('submit', event => {
@@ -155,9 +175,6 @@ export function mountDemoForm(form, id, onSuccess) {
 
     form.reset();
     syncTelegram();
-    for (const { filename, emptyFilename } of controls) {
-      if (filename) filename.textContent = emptyFilename;
-    }
     onSuccess?.();
     inform(form.dataset.demoSuccess);
   });
