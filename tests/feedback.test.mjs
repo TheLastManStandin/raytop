@@ -55,13 +55,16 @@ test('Главная, цветовая палитра и воспроизвед�
         process: q('#process h2').innerText,
         photos: q('.photo-strip-sequence').children.length,
         note: !!q('.photo-strip-note'),
+        afterLight: q('#light').nextElementSibling?.id,
+        removed: !!q('#energy, #quiz, .placeholder-panel, a[href$="#quiz"], a[href$="#energy"]'),
         rgb: !!q('#light [type=checkbox]'),
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
       };
     })()`);
     assert.deepEqual(result, {
       prompt: !mobile, buttons: 2, trust: 3, heading: 'Продукция на заказ',
-      process: 'ПРОЗРАЧНЫЙ ПРОЦЕСС РАБОТЫ И СРОКИ', photos: 8, note: false, rgb: false, overflow: false,
+      process: 'ПРОЗРАЧНЫЙ ПРОЦЕСС РАБОТЫ И СРОКИ', photos: 8, note: false,
+      afterLight: 'clients', removed: false, rgb: false, overflow: false,
     });
     const light = await evaluate(`(() => {
       const root = document.querySelector('#light');

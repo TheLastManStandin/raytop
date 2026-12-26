@@ -100,10 +100,6 @@ const content = {
     ],
     defaults: { type: 'ceiling', temperature: 4500, brightness: 83, hue: 180 },
   },
-  energy: {
-    title: 'Калькулятор энергосбережения', message: 'Расчёт появится в следующей версии.', dark: true,
-  },
-  quiz: { title: 'Квиз', message: 'Квиз появится в следующей версии.', dark: true },
   clients,
   about: {
     label: 'О компании',

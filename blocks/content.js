@@ -305,14 +305,6 @@ function mountReviews(root, { data }) {
   mountRail(root);
 }
 
-function renderPlaceholder({ data }) {
-  return `<div class="wrap">
-    <div class="placeholder-panel ${data.dark ? 'placeholder-panel--dark' : ''}">
-      <h2>${e(data.title)}</h2><p>${e(data.message)}</p>
-    </div>
-  </div>`;
-}
-
 function renderPartners({ data }) {
   return `<div class="wrap">
     <header class="partner-heading"><h2 class="display-title">${e(data.title)}</h2>
@@ -355,7 +347,6 @@ export const contentBlocks = {
   industries: { render: renderIndustries, mount: mountIndustries },
   portfolio: { render: renderPortfolio },
   reviews: { render: renderReviews, mount: mountReviews },
-  placeholder: { render: renderPlaceholder },
   partners: { render: renderPartners },
   team: { render: renderTeam, mount: mountTeam },
   articles: { render: renderArticles, mount: mountRail },

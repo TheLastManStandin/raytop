@@ -11,8 +11,6 @@ export const homeLayout = [
   { id: 'geography', type: 'map' },
   { id: 'reviews', type: 'reviews' },
   { id: 'light', type: 'light' },
-  { id: 'energy', type: 'placeholder' },
-  { id: 'quiz', type: 'placeholder' },
   { id: 'clients', type: 'clients' },
   { id: 'about', type: 'about' },
   { id: 'team', type: 'team' },

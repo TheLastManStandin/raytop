@@ -321,10 +321,6 @@ main:has(> .block:first-child:not(.block--hero)) { padding-top: var(--header-spa
 .review-dialog p + p { margin-top: 10px; }
 .review-dialog small { display: block; margin-top: 8px; }
 
-.block--placeholder { padding: 10px 0; }
-.placeholder-panel { display: grid; align-content: center; justify-items: start; gap: 12px; min-height: clamp(125px, 13vw, 200px); padding: clamp(20px, 4vw, 50px); border-radius: var(--radius); background: var(--shade); }
-.placeholder-panel--dark { background: var(--ink); color: #fff; }
-.placeholder-panel--dark p { color: #bbb; }
 .block--partners, .block--team, .block--articles, .block--contacts { background: var(--shade); }
 .block--partners { padding: var(--section) 0 35px; }
 .partner-heading { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: start; margin-bottom: clamp(30px, 5vw, 68px); }
