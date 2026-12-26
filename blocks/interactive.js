@@ -17,12 +17,11 @@ const priceDefaults = {
     value: 'standard',
     options: [
       { value: 'standard', label: 'Стандарт (10–14 дней)' },
-      { value: 'urgent', label: 'Срочно (1–3 дня, +15%)' },
+      { value: 'urgent', label: 'Срочно (1–3 дня)' },
     ],
   },
   estimate: {
     title: 'Предварительный расчёт',
-    description: 'Точную стоимость уточним после обсуждения проекта.',
     unknown: 'Для расчёта нужны размеры. Оставьте заявку на замер.',
   },
   channels: ['Телефон', 'Telegram', 'WhatsApp'],
@@ -64,12 +63,13 @@ function priceChoices(id, key, group) {
       </select>
     </label>`;
   }
+  const checked = option => group.multiple ? group.value.includes(option.value) : option === selected;
   return `<fieldset class="rt-price__card">
     <legend class="rt-interactive-legend">${escape(group.label)}</legend>
     <div class="rt-price__caption" aria-hidden="true">${escape(group.label)}</div>
     <div class="rt-price__choices rt-price__choices--${key}">
       ${options.map(option => `<label class="rt-price__choice">
-        <input type="radio" name="${escape(id)}-${key}" value="${escape(option.value)}" data-price-option="${key}"${option === selected ? ' checked' : ''}>
+        <input type="${group.multiple ? 'checkbox' : 'radio'}" name="${escape(id)}-${key}" value="${escape(option.value)}" data-price-option="${key}"${checked(option) ? ' checked' : ''}>
         <span>${escape(option.label)}</span>
       </label>`).join('')}
     </div>
@@ -101,7 +101,7 @@ function estimateResult({ type, profile, estimate, values, light, urgency, unkno
     : 'Введите размеры больше нуля. Дробные значения можно указать через запятую.'];
   const amount = quote(type, values, light, urgency);
   if (!amount) return ['По запросу', 'Рассчитаем стоимость этого исполнения индивидуально.'];
-  return [amount, [profile.hint, urgency === 'urgent' && 'В сумму включена доплата 15% за срочность.', estimate.description].filter(Boolean).join(' ')];
+  return [amount, ''];
 }
 
 export function renderPrice(block) {
@@ -150,7 +150,7 @@ export function renderPrice(block) {
           <div class="rt-price__estimate">
             <h3 id="${escape(id)}-estimate-title">${escape(estimate.title)}</h3>
             <output class="rt-price__total" data-price-total aria-labelledby="${escape(id)}-estimate-title">${escape(amount)}</output>
-            <p data-price-hint>${escape(hint)}</p>
+            <p data-price-hint${hint ? '' : ' hidden'}>${escape(hint)}</p>
           </div>
           <div class="rt-price__calculation">
             <h3>${escape(calculation.title)}</h3>
@@ -201,10 +201,14 @@ export function mountPrice(root, block) {
       values[key] = value;
       range.style.setProperty('--range-progress', `${rangeProgress(range.valueAsNumber, range.min, range.max)}%`);
     }
+    const light = profile.lighting?.multiple
+      ? Array.from(lighting.querySelectorAll('input:checked'), input => input.value)
+      : selected('lighting');
     const [amount, description] = estimateResult({
-      type, profile, estimate, values, light: selected('lighting'), urgency: selected('urgency'), unknown: unknown.checked, invalid: !valid,
+      type, profile, estimate, values, light, urgency: selected('urgency'), unknown: unknown.checked, invalid: !valid,
     });
     if (total.textContent !== amount) total.textContent = amount;
+    hint.hidden = !description;
     if (hint.textContent !== description) hint.textContent = description;
   }
   settings.addEventListener('input', ({ target }) => {

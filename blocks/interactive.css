@@ -120,6 +120,15 @@
   box-shadow: inset 0 0 0 2px #262626;
 }
 
+[data-price-lighting] .rt-price__choice input[type="checkbox"] {
+  appearance: auto;
+  accent-color: var(--yellow, #fae923);
+  flex-basis: 16px;
+  width: 16px;
+  height: 16px;
+  box-shadow: none;
+}
+
 .rt-price__unknown {
   margin-top: 12px;
 }
