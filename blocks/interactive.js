@@ -22,6 +22,7 @@ const priceDefaults = {
   },
   estimate: {
     title: 'Предварительный расчёт',
+    description: 'Точная цена зависит от фасада и сложности монтажа.',
     unknown: 'Для расчёта нужны размеры. Оставьте заявку на замер.',
   },
   channels: ['Телефон', 'Telegram', 'WhatsApp'],
@@ -101,7 +102,7 @@ function estimateResult({ type, profile, estimate, values, light, urgency, unkno
     : 'Введите размеры больше нуля. Дробные значения можно указать через запятую.'];
   const amount = quote(type, values, light, urgency);
   if (!amount) return ['По запросу', 'Рассчитаем стоимость этого исполнения индивидуально.'];
-  return [amount, ''];
+  return [amount, estimate.description];
 }
 
 export function renderPrice(block) {

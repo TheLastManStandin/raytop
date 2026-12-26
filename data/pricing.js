@@ -6,7 +6,7 @@ const letterSizes = [
   { key: 'height', label: 'Высота буквы, см', min: 1, max: 200, step: 1, value: 30 },
   { key: 'count', label: 'Количество букв', min: 1, max: 50, step: 1, value: 10 },
 ];
-const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 
 function lighting(label, ...choices) {
   return { label, value: choices[0][0], options: choices.map(([value, label]) => ({ value, label })) };
@@ -84,7 +84,9 @@ export function quote(value, dimensions, light, urgency) {
   for (const option of lighting?.options ?? []) {
     if (option.extra && selected.includes(option.value)) amount = amount * (100 + option.extra) / 100;
   }
-  const kopecks = Math.round(amount * (urgency === 'urgent' ? 115 : 100));
-  if (!Number.isSafeInteger(kopecks) || kopecks < 1) return null;
-  return `от ${rubles.format(kopecks / 100)} ₽`;
+  const total = urgency === 'urgent' ? amount * 115 / 100 : amount;
+  // Убираем погрешность дробных размеров на границе округления (1,13 × 25 000 = 28 250).
+  const rounded = Math.round(Number(total.toPrecision(15)) / 100) * 100;
+  if (!Number.isSafeInteger(rounded) || rounded < 1) return null;
+  return `от ${rubles.format(rounded)} ₽`;
 }

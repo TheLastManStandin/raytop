@@ -7,27 +7,31 @@ import { startChrome, startSite } from './browser.mjs';
 const compact = text => text?.replaceAll(/\s/g, '');
 test('Расчёт по тарифам, единицам и срочности без накопления надбавки', () => {
   for (const [type, sizes, regular, urgent] of [
-    ['letters', { height: 30, count: 10 }, 'от45000₽', 'от51750₽'],
-    ['lightbox', { width: 2, height: 1.5 }, 'от75000₽', 'от86250₽'],
+    ['letters', { height: 30, count: 10 }, 'от45000₽', 'от51800₽'],
+    ['lightbox', { width: 2, height: 1.5 }, 'от75000₽', 'от86300₽'],
     ['ceiling', { length: 3, width: 2 }, 'от180000₽', 'от207000₽'],
-    ['contour', { length: 4.5 }, 'от13500₽', 'от15525₽'],
-    ['39', { width: 1.25, height: 1.5 }, 'от46875₽', 'от53906,25₽'],
-    ['49', { height: 25, count: 4 }, 'от15000₽', 'от17250₽'],
-    ['69', { height: 30, count: 10 }, 'от52500₽', 'от60375₽'],
-    ['70', { height: 30, count: 10 }, 'от52500₽', 'от60375₽'],
+    ['contour', { length: 4.5 }, 'от13500₽', 'от15500₽'],
+    ['39', { width: 1.25, height: 1.5 }, 'от46900₽', 'от53900₽'],
+    ['49', { height: 25, count: 4 }, 'от15000₽', 'от17300₽'],
+    ['69', { height: 30, count: 10 }, 'от52500₽', 'от60400₽'],
+    ['70', { height: 30, count: 10 }, 'от52500₽', 'от60400₽'],
   ]) {
     const light = getProfile(type).lighting?.value;
     assert.equal(compact(quote(type, sizes, light, 'urgent')), urgent);
     assert.equal(compact(quote(type, sizes, light, 'standard')), regular);
   }
+  assert.equal(compact(quote('lightbox', { width: 1, height: 1.00199 }, [])), 'от25000₽');
+  assert.equal(compact(quote('lightbox', { width: 1, height: 1.002 }, [])), 'от25100₽');
+  assert.equal(quote('contour', { length: 0.01 }, 'single'), null);
+  assert.equal(compact(quote('lightbox', { width: 1.13, height: 1 }, [])), 'от28300₽');
   for (const count of [NaN, 0, -2, 1.5, Infinity]) assert.equal(quote('letters', { height: 30, count }, 'front'), null);
   for (const type of ['bracket', 6, 50, 82]) assert.equal(quote(type, { height: 30, width: 1, count: 5 }, 'front'), null);
   assert.equal(quote('letters', { height: 30, count: 5 }, 'none'), null);
-  assert.equal(compact(quote('letters', { height: 30, count: 5 }, 'halo')), 'от26250₽');
+  assert.equal(compact(quote('letters', { height: 30, count: 5 }, 'halo')), 'от26300₽');
   for (const type of ['lightbox', 39, 46]) {
     const box = { width: 2, height: 1.5 };
-    assert.equal(compact(quote(type, box, ['rgb', 'withLetters'])), 'от90750₽');
-    assert.equal(compact(quote(type, box, ['withLetters', 'rgb'], 'urgent')), 'от104362,5₽');
+    assert.equal(compact(quote(type, box, ['rgb', 'withLetters'])), 'от90800₽');
+    assert.equal(compact(quote(type, box, ['withLetters', 'rgb'], 'urgent')), 'от104400₽');
   }
   assert.equal(compact(quote(90, { length: 3, width: 2 }, ['rgb'])), 'от198000₽');
   assert.equal(compact(quote(92, { length: 5 }, 'rgb')), 'от16500₽');
@@ -45,6 +49,8 @@ test('Общий калькулятор меняет поля и тарифы н
   async function checkPrice(expected) {
     assert.equal(await result(), expected);
     const copy = await evaluate(`document.querySelector('.rt-price__grid').innerText`);
+    const note = 'Точная цена зависит от фасада и сложности монтажа.';
+    assert.equal(copy.includes(note), expected !== 'Позапросу');
     assert.doesNotMatch(copy, /%|×|\+15|доплат|надбав|за (?:1 |каждую )?(?:см|м²|погонный метр)|формул/i);
   }
   const fill = (key, value) => evaluate(`(() => {
@@ -87,21 +93,21 @@ test('Общий калькулятор меняет поля и тарифы н
       const boxOptions = [['checkbox', 'withLetters', false], ['checkbox', 'rgb', false]];
       assert.deepEqual(await lighting(), boxOptions);
       await fill('width', '1,25');
-      await checkPrice('от53906,25₽');
+      await checkPrice('от53900₽');
       await choose('standard');
-      await checkPrice('от46875₽');
+      await checkPrice('от46900₽');
       await choose('withLetters');
-      await checkPrice('от51562,5₽');
+      await checkPrice('от51600₽');
       await choose('rgb');
-      await checkPrice('от56718,75₽');
+      await checkPrice('от56700₽');
       await choose('urgent');
-      await checkPrice('от65226,56₽');
+      await checkPrice('от65200₽');
       await choose('withLetters');
-      await checkPrice('от59296,88₽');
+      await checkPrice('от59300₽');
       await choose('standard');
-      await checkPrice('от51562,5₽');
+      await checkPrice('от51600₽');
       await choose('rgb');
-      await checkPrice('от46875₽');
+      await checkPrice('от46900₽');
       await choose('rgb');
       await choose('withLetters');
       await checkFit();
@@ -125,15 +131,15 @@ test('Общий калькулятор меняет поля и тарифы н
       await fill('length', '4.5');
       await checkPrice('от13500₽');
       await choose('rgb');
-      await checkPrice('от14850₽');
+      await checkPrice('от14900₽');
       await choose('urgent');
-      await checkPrice('от17077,5₽');
+      await checkPrice('от17100₽');
       await choose('standard');
       await evaluate('document.querySelector("[data-price-unknown]").click()');
       assert.equal(await result(), 'Позапросу');
       assert(await evaluate('document.querySelector("[data-price-value]").disabled'));
       await evaluate('document.querySelector("[data-price-unknown]").click()');
-      await checkPrice('от14850₽');
+      await checkPrice('от14900₽');
       await choose('single');
       await checkPrice('от13500₽');
       await checkFit();
