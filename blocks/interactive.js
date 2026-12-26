@@ -1,55 +1,34 @@
+import { constructions, getProfile, quote } from '../data/pricing.js';
 import { choice, contactFields, demoForm, mountDemoForm, telegramNicknameField } from './forms.js';
 import { escape, icon, picture } from './shared.js';
 
 const number = new Intl.NumberFormat('ru-RU');
 const priceDefaults = {
-  title: 'Рассчитайте стоимость вывески под ваш бюджет за 1 минуту',
+  title: 'Рассчитайте стоимость конструкции',
   description: 'Выберите ключевые параметры вашей конструкции. Мы подберём 2–3 варианта исполнения (от базового до премиального) и пришлём расчёт в удобный мессенджер без навязчивых звонков.',
-  construction: {
-    label: 'Тип конструкции',
-    value: 'bracket',
-    options: [
-      { value: 'letters', label: 'Объёмные буквы' },
-      { value: 'bracket', label: 'Панель-кронштейн' },
-      { value: 'lightbox', label: 'Лайтбокс' },
-      { value: 'ceiling', label: 'Световой потолок' },
-    ],
-  },
+  construction: { label: 'Тип конструкции', ...constructions },
   dimensions: {
     label: 'Размеры',
-    length: { label: 'Длина, метр', min: 1, max: 20, step: 1, value: 14 },
-    height: { label: 'Высота, метр', min: 1, max: 20, step: 1, value: 11 },
     unknownLabel: 'Пока не знаю точные размеры (нужен замерщик)',
-  },
-  lighting: {
-    label: 'Тип подсветки',
-    value: 'halo',
-    options: [
-      { value: 'front', label: 'Лицевая' },
-      { value: 'halo', label: 'Контражур' },
-      { value: 'none', label: 'Без подсветки' },
-    ],
   },
   urgency: {
     label: 'Срочность',
     value: 'standard',
     options: [
       { value: 'standard', label: 'Стандарт (10–14 дней)' },
-      { value: 'urgent', label: 'Срочно (1–3 дня)' },
+      { value: 'urgent', label: 'Срочно (1–3 дня, +15%)' },
     ],
   },
   estimate: {
     title: 'Предварительный расчёт',
-    description: 'Демонстрационная вилка. Точная цена зависит от фасада и сложности монтажа.',
-    unknown: 'Размеры уточнит замерщик',
-    min: 17500,
-    max: 36000,
+    description: 'Точную стоимость уточним после обсуждения проекта.',
+    unknown: 'Для расчёта нужны размеры. Оставьте заявку на замер.',
   },
   channels: ['Телефон', 'Telegram', 'WhatsApp'],
   calculation: {
-    title: 'Зафиксируйте вилку цен и получите 3D-макет',
-    button: 'Зафиксировать расчёт',
-    success: 'Расчёт зафиксирован в демонстрационном режиме. Данные не отправлены.',
+    title: 'Получите точный расчёт и 3D-макет',
+    button: 'Запросить расчёт',
+    success: 'Заявка принята в демонстрационном режиме. Данные не отправлены.',
   },
   audit: {
     title: 'Уже получили расчёт от другой компании? Проверьте смету на скрытые переплаты',
@@ -65,17 +44,11 @@ function priceData(data = {}) {
     ...defaults,
     ...data,
     construction: { ...defaults.construction, ...data.construction },
-    lighting: { ...defaults.lighting, ...data.lighting },
     urgency: { ...defaults.urgency, ...data.urgency },
     estimate: { ...defaults.estimate, ...data.estimate },
     calculation: { ...defaults.calculation, ...data.calculation },
     audit: { ...defaults.audit, ...data.audit },
-    dimensions: {
-      ...defaults.dimensions,
-      ...data.dimensions,
-      length: { ...defaults.dimensions.length, ...data.dimensions?.length },
-      height: { ...defaults.dimensions.height, ...data.dimensions?.height },
-    },
+    dimensions: { ...defaults.dimensions, ...data.dimensions },
   };
 }
 
@@ -95,7 +68,7 @@ function priceChoices(id, key, group) {
     <div class="rt-price__caption" aria-hidden="true">${escape(group.label)}</div>
     <div class="rt-price__choices rt-price__choices--${key}">
       ${options.map(option => `<label class="rt-price__choice">
-        <input type="radio" name="${escape(id)}-${key}" value="${escape(option.value)}"${option === selected ? ' checked' : ''}>
+        <input type="radio" name="${escape(id)}-${key}" value="${escape(option.value)}" data-price-option="${key}"${option === selected ? ' checked' : ''}>
         <span>${escape(option.label)}</span>
       </label>`).join('')}
     </div>
@@ -106,28 +79,40 @@ function rangeProgress(value, min, max) {
   return max > min ? Math.max(0, Math.min(100, (value - min) / (max - min) * 100)) : 0;
 }
 
-function priceSlider(key, { label, min, max, step, value }, disabled) {
-  return `<label class="rt-price__slider">
-    <span class="rt-price__slider-heading">
+function priceSlider({ key, label, min, max, step, value }, disabled) {
+  const limits = `value="${escape(value)}"${disabled ? ' disabled' : ''}`;
+  return `<div class="rt-price__slider">
+    <label class="rt-price__slider-heading">
       <span>${escape(label)}</span>
-      <span class="rt-price__slider-value" data-price-value aria-hidden="true">${number.format(value)}</span>
-    </span>
-    <input type="range" min="${escape(min)}" max="${escape(max)}" step="${escape(step)}" value="${escape(value)}"
-      data-price-range="${key}" style="--range-progress: ${rangeProgress(value, min, max)}%"${disabled ? ' disabled' : ''}>
+      <input type="text" inputmode="${Number.isInteger(step) ? 'numeric' : 'decimal'}" class="rt-price__slider-value"
+        data-price-value="${escape(key)}" required ${limits}>
+    </label>
+    <input type="range" min="${escape(min)}" max="${escape(max)}" step="${escape(step)}" aria-label="${escape(label)}" ${limits}
+      data-price-range="${escape(key)}" style="--range-progress: ${rangeProgress(value, min, max)}%">
     <span class="rt-price__slider-limits" aria-hidden="true"><span>${number.format(min)}</span><span>${number.format(max)}</span></span>
-  </label>`;
+  </div>`;
 }
 
-function priceRange(estimate, factor = 1) {
-  const min = number.format(Math.round(estimate.min * factor));
-  const max = number.format(Math.round(estimate.max * factor));
-  return `от ${min} до ${max} ₽`;
+function estimateResult({ type, profile, estimate, values, light, urgency, unknown, invalid }) {
+  if (unknown) return ['По запросу', estimate.unknown];
+  if (invalid) return ['По запросу', profile.fields.some(field => field.key === 'count')
+    ? 'Укажите положительную высоту и целое число букв больше нуля.'
+    : 'Введите размеры больше нуля. Дробные значения можно указать через запятую.'];
+  const amount = quote(type, values, light, urgency);
+  if (!amount) return ['По запросу', 'Рассчитаем стоимость этого исполнения индивидуально.'];
+  return [amount, [profile.hint, urgency === 'urgent' && 'В сумму включена доплата 15% за срочность.', estimate.description].filter(Boolean).join(' ')];
 }
 
 export function renderPrice(block) {
   const { id } = block;
   const data = priceData(block.data);
   const { dimensions, estimate, calculation, audit } = data;
+  const type = String(data.construction.value);
+  const profile = getProfile(type);
+  const initial = Object.fromEntries(profile.fields.map(field => [field.key, field.value]));
+  const [amount, hint] = estimateResult({
+    type, profile, estimate, values: initial, light: profile.lighting?.value, urgency: data.urgency.value, unknown: dimensions.unknown,
+  });
   const channel = {
     name: 'channel',
     label: 'Предпочитаемый способ связи',
@@ -147,26 +132,25 @@ export function renderPrice(block) {
       <div class="rt-price__grid" inert>
         <div class="rt-price__settings">
           ${priceChoices(id, 'construction', data.construction)}
-          <fieldset class="rt-price__card">
+          <fieldset class="rt-price__card" data-price-dimensions${profile.fields.length ? '' : ' hidden'}>
             <legend class="rt-interactive-legend">${escape(dimensions.label)}</legend>
             <div class="rt-price__caption" aria-hidden="true">${escape(dimensions.label)}</div>
             <div class="rt-price__dimensions">
-              ${priceSlider('length', dimensions.length, dimensions.unknown)}
-              ${priceSlider('height', dimensions.height, dimensions.unknown)}
+              ${profile.fields.map(field => priceSlider(field, dimensions.unknown)).join('')}
             </div>
             <label class="rt-price__choice rt-price__unknown">
               <input type="checkbox" data-price-unknown${dimensions.unknown ? ' checked' : ''}>
               <span>${escape(dimensions.unknownLabel)}</span>
             </label>
           </fieldset>
-          ${priceChoices(id, 'lighting', data.lighting)}
+          <div data-price-lighting${profile.lighting ? '' : ' hidden'}>${profile.lighting ? priceChoices(id, 'lighting', profile.lighting) : ''}</div>
           ${priceChoices(id, 'urgency', data.urgency)}
         </div>
         <div class="rt-price__results">
           <div class="rt-price__estimate">
             <h3 id="${escape(id)}-estimate-title">${escape(estimate.title)}</h3>
-            <output class="rt-price__total" data-price-total aria-labelledby="${escape(id)}-estimate-title">${escape(dimensions.unknown ? estimate.unknown : priceRange(estimate))}</output>
-            <p>${escape(estimate.description)}</p>
+            <output class="rt-price__total" data-price-total aria-labelledby="${escape(id)}-estimate-title">${escape(amount)}</output>
+            <p data-price-hint>${escape(hint)}</p>
           </div>
           <div class="rt-price__calculation">
             <h3>${escape(calculation.title)}</h3>
@@ -188,29 +172,60 @@ export function renderPrice(block) {
 export function mountPrice(root, block) {
   const price = root.matches('.rt-price') ? root : root.querySelector('.rt-price');
   if (!price) return;
-  const { estimate, dimensions } = priceData(block.data);
-  const ranges = [...price.querySelectorAll('[data-price-range]')].map(input => ({
-    input,
-    label: input.closest('label').querySelector('[data-price-value]'),
-  }));
-  const unknown = price.querySelector('[data-price-unknown]');
+  const { estimate } = priceData(block.data);
+  const settings = price.querySelector('.rt-price__settings');
+  const dimensions = settings.querySelector('[data-price-dimensions]');
+  const lighting = settings.querySelector('[data-price-lighting]');
+  const unknown = settings.querySelector('[data-price-unknown]');
   const total = price.querySelector('[data-price-total]');
-  const baseSize = Number(dimensions.length.value) + Number(dimensions.height.value);
+  const hint = price.querySelector('[data-price-hint]');
+  const selected = key => settings.querySelector(`[data-price-option="${key}"]:checked`)?.value ?? '';
+  const construction = () => settings.querySelector('[data-price-construction]')?.value ?? selected('construction');
+  let type = construction();
+  let profile = getProfile(type);
 
-  const update = () => {
-    let size = 0;
-    for (const { input, label } of ranges) {
-      const value = input.valueAsNumber;
-      size += value;
-      label.textContent = number.format(value);
-      input.style.setProperty('--range-progress', `${rangeProgress(value, input.min, input.max)}%`);
-      input.disabled = unknown.checked;
+  function update() {
+    const values = {};
+    let valid = true;
+    for (const slider of dimensions.querySelectorAll('.rt-price__slider')) {
+      const exact = slider.querySelector('[data-price-value]');
+      const range = slider.querySelector('[data-price-range]');
+      exact.disabled = range.disabled = unknown.checked;
+      const key = exact.dataset.priceValue;
+      const value = Number(exact.value.trim().replace(',', '.'));
+      const correct = /^\d+(?:[.,]\d+)?$/.test(exact.value.trim()) && Number.isFinite(value) && value > 0 &&
+        (key !== 'count' || Number.isInteger(value));
+      exact.setAttribute('aria-invalid', String(!unknown.checked && !correct));
+      if (correct) range.value = String(value);
+      valid &&= correct;
+      values[key] = value;
+      range.style.setProperty('--range-progress', `${rangeProgress(range.valueAsNumber, range.min, range.max)}%`);
     }
-    const value = unknown.checked ? estimate.unknown : priceRange(estimate, size / (baseSize || 1));
-    if (total.textContent !== value) total.textContent = value;
-  };
-  ranges.forEach(({ input }) => input.addEventListener('input', update));
-  unknown.addEventListener('change', update);
+    const [amount, description] = estimateResult({
+      type, profile, estimate, values, light: selected('lighting'), urgency: selected('urgency'), unknown: unknown.checked, invalid: !valid,
+    });
+    if (total.textContent !== amount) total.textContent = amount;
+    if (hint.textContent !== description) hint.textContent = description;
+  }
+  settings.addEventListener('input', ({ target }) => {
+    const slider = target.closest('.rt-price__slider');
+    if (!slider) return;
+    if (target.matches('[data-price-range]')) {
+      slider.querySelector('[data-price-value]').value = target.value;
+    }
+    update();
+  });
+  settings.addEventListener('change', () => {
+    if (type !== construction()) {
+      type = construction();
+      profile = getProfile(type);
+      dimensions.hidden = !profile.fields.length;
+      dimensions.querySelector('.rt-price__dimensions').innerHTML = profile.fields.map(field => priceSlider(field, unknown.checked)).join('');
+      lighting.hidden = !profile.lighting;
+      lighting.innerHTML = profile.lighting ? priceChoices(block.id, 'lighting', profile.lighting) : '';
+    }
+    update();
+  });
   update();
   for (const form of price.querySelectorAll('[data-demo-form]')) {
     mountDemoForm(form, `${block.id}-${form.dataset.demoForm}`);
